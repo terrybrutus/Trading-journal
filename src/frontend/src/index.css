@@ -339,3 +339,269 @@
     background-color: oklch(var(--success) / 0.12);
   }
 }
+body,
+.font-display {
+  font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+}
+.py-view,
+.py-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.py-view {
+  --ink: #f2f4f8;
+  --sub: #acb6c6;
+  --line: #29303b;
+  --gold: #ffd05a;
+  color: var(--ink);
+  font-size: 15px;
+}
+.py-view .gain {
+  color: #53deb0;
+}
+.py-view .loss {
+  color: #ff8791;
+}
+.py-view small,
+.py-view output,
+.py-view p,
+.py-extra summary {
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 400;
+  line-height: 1.55;
+}
+.py-view h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 18px;
+  font-weight: 650;
+}
+.py-view h2 small {
+  margin-left: auto;
+}
+.py-view button,
+.py-extra summary {
+  color: #ffd05a;
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 600;
+}
+.py-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.py-tools select,
+.py-tools input {
+  background: #111720;
+  color: var(--ink);
+  padding: 10px 14px;
+  border: 1px solid #394354;
+  border-radius: 9px;
+  max-width: 100%;
+  color-scheme: dark;
+  min-width: 0;
+}
+.py-tools input[type="search"] {
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+.py-view :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.py-tools output {
+  overflow-wrap: anywhere;
+}
+.py-tools output.gain:before {
+  content: "";
+  display: inline-block;
+  background: currentColor;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.py-metrics {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.py-metrics > div,
+.py-days,
+.py-plot,
+.py-extra {
+  background: #10151d;
+  border: 1px solid #29303b;
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+.py-metrics > div:first-child {
+  border-top: 2px solid var(--gold);
+  background: linear-gradient(145deg, #211f19, #10151d 80%);
+}
+.py-metrics span {
+  color: #c1cad7;
+  font-weight: 500;
+}
+.py-metrics strong {
+  display: block;
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: -.035em;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+.py-days h2 {
+  margin-bottom: 14px;
+}
+.py-days .py-tools {
+  margin-bottom: 18px;
+}
+.py-bars {
+  display: flex;
+  height: 146px;
+  margin: 12px 0 24px;
+  background: linear-gradient(
+    transparent calc(50% - .5px),
+    #475363 50%,
+    transparent calc(50% + .5px)
+  );
+}
+.py-bars > div {
+  position: relative;
+  flex: 1;
+}
+.py-bars i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(65%, 50px);
+  border-radius: 4px;
+  background: currentColor;
+}
+.py-bars span {
+  font-size: 12px;
+  color: var(--sub);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.py-bars:has(> :nth-child(16)) > div:not(:nth-child(3n + 1)) span {
+  display: none;
+}
+.py-day {
+  border-top: 1px solid var(--line);
+}
+.py-day summary {
+  display: grid;
+  grid-template-columns: 16px minmax(130px, 1fr) 2fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 16px 0;
+  cursor: pointer;
+}
+.py-day summary:before {
+  content: "›";
+  color: var(--gold);
+  font-size: 21px;
+  line-height: 1;
+  width: 12px;
+}
+.py-day[open] summary:before {
+  transform: rotate(90deg);
+}
+.py-day summary:hover {
+  background: #171e28;
+}
+.py-body {
+  display: grid;
+  gap: 12px;
+  padding: 0 0 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.py-body p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.py-body em {
+  font-style: normal;
+  color: var(--gold);
+}
+.py-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #30291a;
+  border-radius: 20px;
+  color: var(--gold);
+  margin: 0 6px 6px 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.py-scroll {
+  overflow: auto;
+  max-height: 370px;
+}
+.py-view table {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 14px;
+  text-align: left;
+}
+.py-view td,
+.py-view th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.py-view th {
+  background: #1a212c;
+  position: sticky;
+  top: 0;
+  color: #c1cad7;
+  font-weight: 500;
+}
+.py-view td:last-child,
+.py-view th:last-child {
+  text-align: right;
+}
+.py-extra {
+  margin-top: 20px;
+  padding: 10px 18px;
+}
+@media (max-width: 700px) {
+  .py-day summary {
+    grid-template-columns: 12px 1fr auto;
+  }
+  .py-day summary small {
+    grid-row: 2;
+    grid-column: 2 / 4;
+  }
+  .py-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .py-metrics > div,
+  .py-days,
+  .py-plot {
+    padding: 12px;
+  }
+  .py-metrics strong {
+    font-size: 20px;
+  }
+  .py-view h2 small {
+    margin: 0;
+  }
+  .py-bars:has(> :nth-child(7)) > div:not(:nth-child(5n + 1)) span {
+    display: none;
+  }
+}

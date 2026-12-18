@@ -1,4 +1,5 @@
 import { BiasSignatureCard } from "@/components/BiasSignatureCard";
+import { SyncedJournal } from "@/components/Overview";
 import { SelfAssessmentPanel } from "@/components/SelfAssessmentPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +41,17 @@ function StatRow({ label, value }: { label: string; value: string }) {
 }
 
 export function Analytics() {
+  return (
+    <>
+      <SyncedJournal mode="analytics" />
+      <details className="py-extra">
+        <summary>Website entries · Bias & self-assessment</summary>
+        <WebsiteAnalytics />
+      </details>
+    </>
+  );
+}
+function WebsiteAnalytics() {
   const [range, setRange] = useState<Range>("weekly");
 
   const week = useMemo(() => weekBounds(), []);
@@ -80,7 +92,7 @@ export function Analytics() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">
-            Analytics
+            Website analysis
           </h1>
           <p className="text-sm text-muted-foreground">
             Bias signatures, confidence outcomes, and self-assessment.

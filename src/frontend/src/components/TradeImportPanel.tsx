@@ -127,8 +127,7 @@ export function TradeImportPanel() {
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
               Upload a TradingView notification CSV or paste broker panel rows
-              here. Caffeine owns execution matching; the extension only
-              captures charts and voice notes.
+              here to review entries before saving.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
