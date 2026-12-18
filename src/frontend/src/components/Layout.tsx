@@ -153,9 +153,9 @@ function SidebarContent({
 function Brand() {
   return (
     <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5">
-      <div className="bg-gradient-primary size-7 rounded-md shadow-subtle" />
+      <img src="/profit-yellow.png" alt="" className="size-7 rounded-md" />
       <div className="font-display text-lg font-semibold tracking-tight">
-        QUANTUM
+        Profit Yellow
       </div>
       <span className="text-muted-foreground ml-auto font-mono text-[10px] uppercase tracking-widest">
         Journal
@@ -265,7 +265,7 @@ function routeTitle(pathname: string): string {
   if (pathname.startsWith("/trades/")) return "Trade Detail";
   if (pathname === "/analytics") return "Bias Analytics";
   if (pathname === "/settings") return "Settings";
-  return "QUANTUM";
+  return "Profit Yellow";
 }
 
 function AuthBadge() {
@@ -298,7 +298,7 @@ function AuthBadge() {
 function Footer() {
   const year = new Date().getFullYear();
   const href = `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(
-    typeof window !== "undefined" ? window.location.hostname : "quantum",
+    typeof window !== "undefined" ? window.location.hostname : "profit-yellow",
   )}`;
   return (
     <footer className="bg-card border-t border-border px-4 py-4 md:px-8">
@@ -314,7 +314,7 @@ function Footer() {
             caffeine.ai
           </a>
         </span>
-        <span className="hidden sm:inline">QUANTUM Trading Journal</span>
+        <span className="hidden sm:inline">Profit Yellow</span>
       </div>
     </footer>
   );

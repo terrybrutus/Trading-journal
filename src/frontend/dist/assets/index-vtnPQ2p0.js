@@ -214,7 +214,7 @@ function base32Decode(input) {
   let skip = 0;
   let byte = 0;
   const output = new Uint8Array(input.length * 4 / 3 | 0);
-  let o2 = 0;
+  let o = 0;
   function decodeChar(char) {
     let val = lookupTable[char.toLowerCase()];
     if (val === void 0) {
@@ -224,7 +224,7 @@ function base32Decode(input) {
     byte |= val >>> skip;
     skip += 5;
     if (skip >= 8) {
-      output[o2++] = byte;
+      output[o++] = byte;
       skip -= 8;
       if (skip > 0) {
         byte = val << 5 - skip & 255;
@@ -236,7 +236,7 @@ function base32Decode(input) {
   for (const c2 of input) {
     decodeChar(c2);
   }
-  return output.slice(0, o2);
+  return output.slice(0, o);
 }
 const lookUpTable = new Uint32Array([
   0,
@@ -4500,16 +4500,16 @@ function N() {
 function p(t, e) {
   const n = h(t);
   if (n === 1 / 0) {
-    const o2 = [];
+    const o = [];
     let i = B();
     for (; i !== R; )
-      o2.push(i), i = B();
-    return o2;
+      o.push(i), i = B();
+    return o;
   }
   const s = new Array(n);
-  for (let o2 = 0; o2 < n; o2++) {
+  for (let o = 0; o < n; o++) {
     const i = B();
-    s[o2] = i;
+    s[o] = i;
   }
   return s;
 }
@@ -4531,14 +4531,14 @@ function b(t) {
 function j(t, e) {
   const n = h(t), s = {};
   if (n === 1 / 0) {
-    let [o2, i] = N();
-    for (; o2 !== c.Simple && i !== u.Break; ) {
+    let [o, i] = N();
+    for (; o !== c.Simple && i !== u.Break; ) {
       const A = F(i), I = B();
-      s[A] = I, [o2, i] = N();
+      s[A] = I, [o, i] = N();
     }
     return s;
   }
-  for (let o2 = 0; o2 < n; o2++) {
+  for (let o = 0; o < n; o++) {
     const [i, A] = N();
     if (i !== c.TextString)
       throw new w("Map keys must be text strings");
@@ -5167,7 +5167,7 @@ const FIELD_FIELDS = [
   "sqrN"
 ];
 function validateField$1(field) {
-  const initial = {
+  const initial2 = {
     ORDER: "bigint",
     MASK: "bigint",
     BYTES: "number",
@@ -5176,7 +5176,7 @@ function validateField$1(field) {
   const opts = FIELD_FIELDS.reduce((map, val) => {
     map[val] = "function";
     return map;
-  }, initial);
+  }, initial2);
   _validateObject(field, opts);
   return field;
 }
@@ -5743,8 +5743,8 @@ function createHasher(Point, mapToCurve, defaults) {
   function map(num) {
     return Point.fromAffine(mapToCurve(num));
   }
-  function clear(initial) {
-    const P2 = initial.clearCofactor();
+  function clear(initial2) {
+    const P2 = initial2.clearCofactor();
     if (P2.equals(Point.ZERO))
       return Point.ZERO;
     P2.assertValidity();
@@ -6274,7 +6274,7 @@ function pprefix(hasEvenY) {
 function SWUFpSqrtRatio(Fp3, Z2) {
   const q2 = Fp3.ORDER;
   let l2 = _0n$4;
-  for (let o2 = q2 - _1n$5; o2 % _2n$5 === _0n$4; o2 /= _2n$5)
+  for (let o = q2 - _1n$5; o % _2n$5 === _0n$4; o /= _2n$5)
     l2 += _1n$5;
   const c1 = l2;
   const _2n_pow_c1_1 = _2n$5 << c1 - _1n$5 - _1n$5;
@@ -16313,11 +16313,11 @@ function shallowEqualObjects(a2, b2) {
 function isPlainArray$1(value) {
   return Array.isArray(value) && value.length === Object.keys(value).length;
 }
-function isPlainObject$2(o2) {
-  if (!hasObjectPrototype$1(o2)) {
+function isPlainObject$2(o) {
+  if (!hasObjectPrototype$1(o)) {
     return false;
   }
-  const ctor = o2.constructor;
+  const ctor = o.constructor;
   if (ctor === void 0) {
     return true;
   }
@@ -16328,13 +16328,13 @@ function isPlainObject$2(o2) {
   if (!prot.hasOwnProperty("isPrototypeOf")) {
     return false;
   }
-  if (Object.getPrototypeOf(o2) !== Object.prototype) {
+  if (Object.getPrototypeOf(o) !== Object.prototype) {
     return false;
   }
   return true;
 }
-function hasObjectPrototype$1(o2) {
-  return Object.prototype.toString.call(o2) === "[object Object]";
+function hasObjectPrototype$1(o) {
+  return Object.prototype.toString.call(o) === "[object Object]";
 }
 function sleep(timeout2) {
   return new Promise((resolve) => {
@@ -19045,10 +19045,10 @@ react_production.version = "19.1.5";
   react.exports = react_production;
 }
 var reactExports = react.exports;
-const o = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
-const React$4 = /* @__PURE__ */ _mergeNamespaces({
+const React$4 = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
+const React$5 = /* @__PURE__ */ _mergeNamespaces({
   __proto__: null,
-  default: o
+  default: React$4
 }, [reactExports]);
 var QueryClientContext = reactExports.createContext(
   void 0
@@ -22394,8 +22394,8 @@ function claimNextRetryLane() {
   0 === (nextRetryLane & 62914560) && (nextRetryLane = 4194304);
   return lane;
 }
-function createLaneMap(initial) {
-  for (var laneMap = [], i = 0; 31 > i; i++) laneMap.push(initial);
+function createLaneMap(initial2) {
+  for (var laneMap = [], i = 0; 31 > i; i++) laneMap.push(initial2);
   return laneMap;
 }
 function markRootUpdated$1(root2, updateLane) {
@@ -34966,20 +34966,20 @@ function to_candid_record_n93(_uploadFile, _downloadFile, value) {
 }
 function to_candid_record_n98(_uploadFile, _downloadFile, value) {
   return {
-    direction: value.direction ? candid_some(to_candid_Direction_n33(_uploadFile, _downloadFile, value.direction)) : candid_none(),
+    direction: value.direction !== void 0 ? candid_some(to_candid_Direction_n33(_uploadFile, _downloadFile, value.direction)) : candid_none(),
     token: value.token,
-    timeframe: value.timeframe ? candid_some(value.timeframe) : candid_none(),
-    outcomeNotes: value.outcomeNotes ? candid_some(value.outcomeNotes) : candid_none(),
-    size: value.size ? candid_some(value.size) : candid_none(),
-    realizedPnl: value.realizedPnl ? candid_some(value.realizedPnl) : candid_none(),
-    caption: value.caption ? candid_some(value.caption) : candid_none(),
+    timeframe: value.timeframe !== void 0 ? candid_some(value.timeframe) : candid_none(),
+    outcomeNotes: value.outcomeNotes !== void 0 ? candid_some(value.outcomeNotes) : candid_none(),
+    size: value.size !== void 0 ? candid_some(value.size) : candid_none(),
+    realizedPnl: value.realizedPnl !== void 0 ? candid_some(value.realizedPnl) : candid_none(),
+    caption: value.caption !== void 0 ? candid_some(value.caption) : candid_none(),
     mediaType: to_candid_MediaType_n13(_uploadFile, _downloadFile, value.mediaType),
-    entryPrice: value.entryPrice ? candid_some(value.entryPrice) : candid_none(),
-    targetTradeId: value.targetTradeId ? candid_some(value.targetTradeId) : candid_none(),
-    price: value.price ? candid_some(value.price) : candid_none(),
-    exitPrice: value.exitPrice ? candid_some(value.exitPrice) : candid_none(),
+    entryPrice: value.entryPrice !== void 0 ? candid_some(value.entryPrice) : candid_none(),
+    targetTradeId: value.targetTradeId !== void 0 ? candid_some(value.targetTradeId) : candid_none(),
+    price: value.price !== void 0 ? candid_some(value.price) : candid_none(),
+    exitPrice: value.exitPrice !== void 0 ? candid_some(value.exitPrice) : candid_none(),
     mediaStorageKey: value.mediaStorageKey,
-    symbol: value.symbol ? candid_some(value.symbol) : candid_none()
+    symbol: value.symbol !== void 0 ? candid_some(value.symbol) : candid_none()
   };
 }
 function to_candid_record_n99(_uploadFile, _downloadFile, value) {
@@ -35014,10 +35014,10 @@ function to_candid_variant_n31(_uploadFile, _downloadFile, value) {
   } : value;
 }
 function to_candid_variant_n34(_uploadFile, _downloadFile, value) {
-  return value == Direction.long ? {
-    long_: null
-  } : value == Direction.short ? {
-    short_: null
+  return value == "long" ? {
+    long: null
+  } : value == "short" ? {
+    short: null
   } : value;
 }
 function to_candid_variant_n36(_uploadFile, _downloadFile, value) {
@@ -35091,10 +35091,11 @@ function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
 }
 const DEFAULT_JOURNAL_SEARCH = {
   sort: "dateDesc",
-  page: 1
+  page: 1,
+  view: "active"
 };
 const JOURNAL_PAGE_SIZE = 25;
-const OPENAI_API_KEY_STORAGE = "quantum.openaiApiKey";
+const OPENAI_API_KEY_STORAGE = "profitYellow.openaiApiKey";
 const VOICE_ROUTING_MODEL = "gpt-4o-mini";
 function getOpenAiApiKey() {
   if (typeof window === "undefined") return null;
@@ -35390,7 +35391,7 @@ async function transcribeBlob(blob) {
 function getApiKey() {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem("quantum.openaiApiKey");
+    return window.localStorage.getItem("profitYellow.openaiApiKey");
   } catch {
     return null;
   }
@@ -35399,13 +35400,13 @@ function r(e) {
   var t, f2, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
   else if ("object" == typeof e) if (Array.isArray(e)) {
-    var o2 = e.length;
-    for (t = 0; t < o2; t++) e[t] && (f2 = r(e[t])) && (n && (n += " "), n += f2);
+    var o = e.length;
+    for (t = 0; t < o; t++) e[t] && (f2 = r(e[t])) && (n && (n += " "), n += f2);
   } else for (f2 in e) e[f2] && (n && (n += " "), n += f2);
   return n;
 }
 function clsx() {
-  for (var e, t, f2 = 0, n = "", o2 = arguments.length; f2 < o2; f2++) (e = arguments[f2]) && (t = r(e)) && (n && (n += " "), n += t);
+  for (var e, t, f2 = 0, n = "", o = arguments.length; f2 < o; f2++) (e = arguments[f2]) && (t = r(e)) && (n && (n += " "), n += t);
   return n;
 }
 const CLASS_PART_SEPARATOR = "-";
@@ -37975,29 +37976,41 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$l = [
+const __iconNode$o = [
+  ["rect", { width: "20", height: "5", x: "2", y: "3", rx: "1", key: "1wp1u1" }],
+  ["path", { d: "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8", key: "1s80jp" }],
+  ["path", { d: "M10 12h4", key: "a56b0p" }]
+];
+const Archive = createLucideIcon("archive", __iconNode$o);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$n = [
   ["path", { d: "m7 7 10 10", key: "1fmybs" }],
   ["path", { d: "M17 7v10H7", key: "6fjiku" }]
 ];
-const ArrowDownRight = createLucideIcon("arrow-down-right", __iconNode$l);
+const ArrowDownRight = createLucideIcon("arrow-down-right", __iconNode$n);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$k = [
+const __iconNode$m = [
   ["path", { d: "M7 7h10v10", key: "1tivn9" }],
   ["path", { d: "M7 17 17 7", key: "1vkiza" }]
 ];
-const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$k);
+const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$m);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$j = [
+const __iconNode$l = [
   ["path", { d: "M12 7v14", key: "1akyts" }],
   [
     "path",
@@ -38007,44 +38020,68 @@ const __iconNode$j = [
     }
   ]
 ];
-const BookOpen = createLucideIcon("book-open", __iconNode$j);
+const BookOpen = createLucideIcon("book-open", __iconNode$l);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$i = [
+const __iconNode$k = [
   ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
   ["path", { d: "M18 17V9", key: "2bz60n" }],
   ["path", { d: "M13 17V5", key: "1frdt8" }],
   ["path", { d: "M8 17v-3", key: "17ska0" }]
 ];
-const ChartColumn = createLucideIcon("chart-column", __iconNode$i);
+const ChartColumn = createLucideIcon("chart-column", __iconNode$k);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$h = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$h);
+const __iconNode$j = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$j);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$g = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$g);
+const __iconNode$i = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$i);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$f = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
-const ChevronUp = createLucideIcon("chevron-up", __iconNode$f);
+const __iconNode$h = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+const ChevronUp = createLucideIcon("chevron-up", __iconNode$h);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$g = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M8 12h8", key: "1wcyev" }],
+  ["path", { d: "M12 8v8", key: "napkw2" }]
+];
+const CirclePlus = createLucideIcon("circle-plus", __iconNode$g);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$f = [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+];
+const ExternalLink = createLucideIcon("external-link", __iconNode$f);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38052,30 +38089,6 @@ const ChevronUp = createLucideIcon("chevron-up", __iconNode$f);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$e = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M8 12h8", key: "1wcyev" }],
-  ["path", { d: "M12 8v8", key: "napkw2" }]
-];
-const CirclePlus = createLucideIcon("circle-plus", __iconNode$e);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$d = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("external-link", __iconNode$d);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$c = [
   [
     "path",
     {
@@ -38093,14 +38106,14 @@ const __iconNode$c = [
   ],
   ["path", { d: "m2 2 20 20", key: "1ooewy" }]
 ];
-const EyeOff = createLucideIcon("eye-off", __iconNode$c);
+const EyeOff = createLucideIcon("eye-off", __iconNode$e);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$b = [
+const __iconNode$d = [
   [
     "path",
     {
@@ -38110,14 +38123,14 @@ const __iconNode$b = [
   ],
   ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ];
-const Eye = createLucideIcon("eye", __iconNode$b);
+const Eye = createLucideIcon("eye", __iconNode$d);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$a = [
+const __iconNode$c = [
   [
     "path",
     {
@@ -38127,20 +38140,40 @@ const __iconNode$a = [
   ],
   ["circle", { cx: "16.5", cy: "7.5", r: ".5", fill: "currentColor", key: "w0ekpg" }]
 ];
-const KeyRound = createLucideIcon("key-round", __iconNode$a);
+const KeyRound = createLucideIcon("key-round", __iconNode$c);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$9 = [
+const __iconNode$b = [
   ["rect", { width: "7", height: "9", x: "3", y: "3", rx: "1", key: "10lvy0" }],
   ["rect", { width: "7", height: "5", x: "14", y: "3", rx: "1", key: "16une8" }],
   ["rect", { width: "7", height: "9", x: "14", y: "12", rx: "1", key: "1hutg5" }],
   ["rect", { width: "7", height: "5", x: "3", y: "16", rx: "1", key: "ldoo1y" }]
 ];
-const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$9);
+const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$b);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$a = [
+  ["path", { d: "M9 17H7A5 5 0 0 1 7 7h2", key: "8i5ue5" }],
+  ["path", { d: "M15 7h2a5 5 0 1 1 0 10h-2", key: "1b9ql8" }],
+  ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
+];
+const Link2 = createLucideIcon("link-2", __iconNode$a);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$9 = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+const LoaderCircle = createLucideIcon("loader-circle", __iconNode$9);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38148,19 +38181,23 @@ const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$9);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$8 = [
-  ["path", { d: "M9 17H7A5 5 0 0 1 7 7h2", key: "8i5ue5" }],
-  ["path", { d: "M15 7h2a5 5 0 1 1 0 10h-2", key: "1b9ql8" }],
-  ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
+  ["path", { d: "M4 12h16", key: "1lakjw" }],
+  ["path", { d: "M4 18h16", key: "19g7jn" }],
+  ["path", { d: "M4 6h16", key: "1o0s65" }]
 ];
-const Link2 = createLucideIcon("link-2", __iconNode$8);
+const Menu = createLucideIcon("menu", __iconNode$8);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$7 = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
-const LoaderCircle = createLucideIcon("loader-circle", __iconNode$7);
+const __iconNode$7 = [
+  ["path", { d: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z", key: "131961" }],
+  ["path", { d: "M19 10v2a7 7 0 0 1-14 0v-2", key: "1vc78b" }],
+  ["line", { x1: "12", x2: "12", y1: "19", y2: "22", key: "x3vr5v" }]
+];
+const Mic = createLucideIcon("mic", __iconNode$7);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38168,11 +38205,16 @@ const LoaderCircle = createLucideIcon("loader-circle", __iconNode$7);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$6 = [
-  ["path", { d: "M4 12h16", key: "1lakjw" }],
-  ["path", { d: "M4 18h16", key: "19g7jn" }],
-  ["path", { d: "M4 6h16", key: "1o0s65" }]
+  [
+    "path",
+    {
+      d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+      key: "1a8usu"
+    }
+  ],
+  ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
 ];
-const Menu = createLucideIcon("menu", __iconNode$6);
+const Pencil = createLucideIcon("pencil", __iconNode$6);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38180,11 +38222,10 @@ const Menu = createLucideIcon("menu", __iconNode$6);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$5 = [
-  ["path", { d: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z", key: "131961" }],
-  ["path", { d: "M19 10v2a7 7 0 0 1-14 0v-2", key: "1vc78b" }],
-  ["line", { x1: "12", x2: "12", y1: "19", y2: "22", key: "x3vr5v" }]
+  ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
+  ["path", { d: "M3 3v5h5", key: "1xhq8a" }]
 ];
-const Mic = createLucideIcon("mic", __iconNode$5);
+const RotateCcw = createLucideIcon("rotate-ccw", __iconNode$5);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38195,13 +38236,13 @@ const __iconNode$4 = [
   [
     "path",
     {
-      d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
-      key: "1a8usu"
+      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+      key: "1qme2f"
     }
   ],
-  ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ];
-const Pencil = createLucideIcon("pencil", __iconNode$4);
+const Settings$1 = createLucideIcon("settings", __iconNode$4);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38209,23 +38250,6 @@ const Pencil = createLucideIcon("pencil", __iconNode$4);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$3 = [
-  [
-    "path",
-    {
-      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
-      key: "1qme2f"
-    }
-  ],
-  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
-];
-const Settings$1 = createLucideIcon("settings", __iconNode$3);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$2 = [
   [
     "path",
     {
@@ -38238,7 +38262,21 @@ const __iconNode$2 = [
   ["path", { d: "M4 17v2", key: "vumght" }],
   ["path", { d: "M5 18H3", key: "zchphs" }]
 ];
-const Sparkles = createLucideIcon("sparkles", __iconNode$2);
+const Sparkles = createLucideIcon("sparkles", __iconNode$3);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$2 = [
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
+  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
+  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
+  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+];
+const Trash2 = createLucideIcon("trash-2", __iconNode$2);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -38246,13 +38284,11 @@ const Sparkles = createLucideIcon("sparkles", __iconNode$2);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1 = [
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
-  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
-  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
-  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+  ["path", { d: "M12 3v12", key: "1x0j5s" }],
+  ["path", { d: "m17 8-5-5-5 5", key: "7q97r8" }],
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }]
 ];
-const Trash2 = createLucideIcon("trash-2", __iconNode$1);
+const Upload = createLucideIcon("upload", __iconNode$1);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -39047,25 +39083,25 @@ function replaceEqualDeep(prev, _next) {
   }
   return prevSize === nextSize && equalItems === prevSize ? prev : copy;
 }
-function getEnumerableOwnKeys(o2) {
+function getEnumerableOwnKeys(o) {
   const keys = [];
-  const names = Object.getOwnPropertyNames(o2);
+  const names = Object.getOwnPropertyNames(o);
   for (const name of names) {
-    if (!Object.prototype.propertyIsEnumerable.call(o2, name)) return false;
+    if (!Object.prototype.propertyIsEnumerable.call(o, name)) return false;
     keys.push(name);
   }
-  const symbols = Object.getOwnPropertySymbols(o2);
+  const symbols = Object.getOwnPropertySymbols(o);
   for (const symbol of symbols) {
-    if (!Object.prototype.propertyIsEnumerable.call(o2, symbol)) return false;
+    if (!Object.prototype.propertyIsEnumerable.call(o, symbol)) return false;
     keys.push(symbol);
   }
   return keys;
 }
-function isPlainObject$1(o2) {
-  if (!hasObjectPrototype(o2)) {
+function isPlainObject$1(o) {
+  if (!hasObjectPrototype(o)) {
     return false;
   }
-  const ctor = o2.constructor;
+  const ctor = o.constructor;
   if (typeof ctor === "undefined") {
     return true;
   }
@@ -39078,8 +39114,8 @@ function isPlainObject$1(o2) {
   }
   return true;
 }
-function hasObjectPrototype(o2) {
-  return Object.prototype.toString.call(o2) === "[object Object]";
+function hasObjectPrototype(o) {
+  return Object.prototype.toString.call(o) === "[object Object]";
 }
 function isPlainArray(value) {
   return Array.isArray(value) && value.length === Object.keys(value).length;
@@ -42265,10 +42301,10 @@ function ErrorComponent({ error }) {
   ] });
 }
 function ClientOnly({ children, fallback = null }) {
-  return useHydrated() ? /* @__PURE__ */ jsxRuntimeExports.jsx(o.Fragment, { children }) : /* @__PURE__ */ jsxRuntimeExports.jsx(o.Fragment, { children: fallback });
+  return useHydrated() ? /* @__PURE__ */ jsxRuntimeExports.jsx(React$4.Fragment, { children }) : /* @__PURE__ */ jsxRuntimeExports.jsx(React$4.Fragment, { children: fallback });
 }
 function useHydrated() {
-  return o.useSyncExternalStore(
+  return React$4.useSyncExternalStore(
     subscribe,
     () => true,
     () => false
@@ -42952,7 +42988,7 @@ class Route extends BaseRoute {
     this.useNavigate = () => {
       return useNavigate({ from: this.fullPath });
     };
-    this.Link = o.forwardRef(
+    this.Link = React$4.forwardRef(
       (props, ref) => {
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { ref, from: this.fullPath, ...props });
       }
@@ -43006,7 +43042,7 @@ class RootRoute extends BaseRootRoute {
     this.useNavigate = () => {
       return useNavigate({ from: this.fullPath });
     };
-    this.Link = o.forwardRef(
+    this.Link = React$4.forwardRef(
       (props, ref) => {
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { ref, from: this.fullPath, ...props });
       }
@@ -43652,8 +43688,8 @@ function SidebarContent({
 }
 function Brand() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-gradient-primary size-7 rounded-md shadow-subtle" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-display text-lg font-semibold tracking-tight", children: "QUANTUM" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: "/profit-yellow.png", alt: "", className: "size-7 rounded-md" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-display text-lg font-semibold tracking-tight", children: "Profit Yellow" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground ml-auto font-mono text-[10px] uppercase tracking-widest", children: "Journal" })
   ] });
 }
@@ -43726,7 +43762,7 @@ function routeTitle(pathname) {
   if (pathname.startsWith("/trades/")) return "Trade Detail";
   if (pathname === "/analytics") return "Bias Analytics";
   if (pathname === "/settings") return "Settings";
-  return "QUANTUM";
+  return "Profit Yellow";
 }
 function AuthBadge() {
   const { isAuthenticated, login, logout, isLoggingIn } = useAuth();
@@ -43757,7 +43793,7 @@ function AuthBadge() {
 function Footer() {
   const year = (/* @__PURE__ */ new Date()).getFullYear();
   const href = `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(
-    typeof window !== "undefined" ? window.location.hostname : "quantum"
+    typeof window !== "undefined" ? window.location.hostname : "profit-yellow"
   )}`;
   return /* @__PURE__ */ jsxRuntimeExports.jsx("footer", { className: "bg-card border-t border-border px-4 py-4 md:px-8", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-muted-foreground flex items-center justify-between text-xs", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-mono", children: [
@@ -43776,7 +43812,7 @@ function Footer() {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hidden sm:inline", children: "QUANTUM Trading Journal" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hidden sm:inline", children: "Profit Yellow" })
   ] }) });
 }
 function RequireAuth({ children }) {
@@ -43866,7 +43902,7 @@ function useComposedRefs(...refs) {
   return reactExports.useCallback(composeRefs(...refs), refs);
 }
 var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-var use = React$4[" use ".trim().toString()];
+var use = React$5[" use ".trim().toString()];
 function isPromiseLike(value) {
   return typeof value === "object" && value !== null && "then" in value;
 }
@@ -45332,14 +45368,14 @@ function createCollection(name) {
   );
   const CollectionProvider = (props) => {
     const { scope, children } = props;
-    const ref = o.useRef(null);
-    const itemMap = o.useRef(/* @__PURE__ */ new Map()).current;
+    const ref = React$4.useRef(null);
+    const itemMap = React$4.useRef(/* @__PURE__ */ new Map()).current;
     return /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionProviderImpl, { scope, itemMap, collectionRef: ref, children });
   };
   CollectionProvider.displayName = PROVIDER_NAME;
   const COLLECTION_SLOT_NAME = name + "CollectionSlot";
   const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
-  const CollectionSlot = o.forwardRef(
+  const CollectionSlot = React$4.forwardRef(
     (props, forwardedRef) => {
       const { scope, children } = props;
       const context = useCollectionContext(COLLECTION_SLOT_NAME, scope);
@@ -45351,13 +45387,13 @@ function createCollection(name) {
   const ITEM_SLOT_NAME = name + "CollectionItemSlot";
   const ITEM_DATA_ATTR = "data-radix-collection-item";
   const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
-  const CollectionItemSlot = o.forwardRef(
+  const CollectionItemSlot = React$4.forwardRef(
     (props, forwardedRef) => {
       const { scope, children, ...itemData } = props;
-      const ref = o.useRef(null);
+      const ref = React$4.useRef(null);
       const composedRefs = useComposedRefs(forwardedRef, ref);
       const context = useCollectionContext(ITEM_SLOT_NAME, scope);
-      o.useEffect(() => {
+      React$4.useEffect(() => {
         context.itemMap.set(ref, { ref, ...itemData });
         return () => void context.itemMap.delete(ref);
       });
@@ -45367,7 +45403,7 @@ function createCollection(name) {
   CollectionItemSlot.displayName = ITEM_SLOT_NAME;
   function useCollection2(scope) {
     const context = useCollectionContext(name + "CollectionConsumer", scope);
-    const getItems = o.useCallback(() => {
+    const getItems = React$4.useCallback(() => {
       const collectionNode = context.collectionRef.current;
       if (!collectionNode) return [];
       const orderedNodes = Array.from(collectionNode.querySelectorAll(`[${ITEM_DATA_ATTR}]`));
@@ -45875,7 +45911,7 @@ function removeLinks(items) {
 }
 var useLayoutEffect2 = (globalThis == null ? void 0 : globalThis.document) ? reactExports.useLayoutEffect : () => {
 };
-var useReactId = React$4[" useId ".trim().toString()] || (() => void 0);
+var useReactId = React$5[" useId ".trim().toString()] || (() => void 0);
 var count = 0;
 function useId(deterministicId) {
   const [id, setId] = reactExports.useState(useReactId());
@@ -48132,7 +48168,7 @@ var Portal$2 = reactExports.forwardRef((props, forwardedRef) => {
   return container ? vt.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Primitive.div, { ...portalProps, ref: forwardedRef }), container) : null;
 });
 Portal$2.displayName = PORTAL_NAME$3;
-var useInsertionEffect = React$4[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
+var useInsertionEffect = React$5[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
 function useControllableState({
   prop,
   defaultProp,
@@ -50360,7 +50396,7 @@ function TradeFilters({ values, onChange, onReset, className }) {
             onValueChange: (v2) => onChange({ origin: v2 }),
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(SelectTrigger, { "data-ocid": "trade.origin_select", className: "w-full", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SelectValue, {}) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(SelectContent, { children: ORIGIN_FILTER_OPTIONS.map((o2) => /* @__PURE__ */ jsxRuntimeExports.jsx(SelectItem, { value: o2.value, children: o2.label }, o2.value)) })
+              /* @__PURE__ */ jsxRuntimeExports.jsx(SelectContent, { children: ORIGIN_FILTER_OPTIONS.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(SelectItem, { value: o.value, children: o.label }, o.value)) })
             ]
           }
         ) }),
@@ -50371,7 +50407,7 @@ function TradeFilters({ values, onChange, onReset, className }) {
             onValueChange: (v2) => onChange({ emotion: v2 }),
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(SelectTrigger, { "data-ocid": "trade.emotion_select", className: "w-full", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SelectValue, {}) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(SelectContent, { children: EMOTION_FILTER_OPTIONS.map((o2) => /* @__PURE__ */ jsxRuntimeExports.jsx(SelectItem, { value: o2.value, children: o2.label }, o2.value)) })
+              /* @__PURE__ */ jsxRuntimeExports.jsx(SelectContent, { children: EMOTION_FILTER_OPTIONS.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(SelectItem, { value: o.value, children: o.label }, o.value)) })
             ]
           }
         ) }),
@@ -50400,7 +50436,7 @@ function TradeFilters({ values, onChange, onReset, className }) {
             onValueChange: (v2) => onChange({ sort: v2 }),
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(SelectTrigger, { "data-ocid": "trade.sort_select", className: "w-full", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SelectValue, {}) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(SelectContent, { children: SORT_OPTIONS.map((o2) => /* @__PURE__ */ jsxRuntimeExports.jsx(SelectItem, { value: o2.value, children: o2.label }, o2.value)) })
+              /* @__PURE__ */ jsxRuntimeExports.jsx(SelectContent, { children: SORT_OPTIONS.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(SelectItem, { value: o.value, children: o.label }, o.value)) })
             ]
           }
         ) }),
@@ -50426,6 +50462,959 @@ function FilterField({
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-muted-foreground mb-1 block text-[10px] font-medium uppercase tracking-widest", children: label }),
     children
+  ] });
+}
+function Textarea({ className, ...props }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "textarea",
+    {
+      "data-slot": "textarea",
+      className: cn(
+        "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        className
+      ),
+      ...props
+    }
+  );
+}
+function cleanNumber$1(value) {
+  if (!value) return void 0;
+  const parsed = Number(value.replace(/[$,%\s,]/g, ""));
+  return Number.isFinite(parsed) ? parsed : void 0;
+}
+function directionFor(side) {
+  return side.toLowerCase() === "sell" ? Direction.short_ : Direction.long_;
+}
+function makeId(parts) {
+  return parts.filter((part) => part !== void 0 && `${part}`.length > 0).join("|");
+}
+function parseBrokerImport(input, source) {
+  return source === "csv" ? parseCsvNotifications(input) : parsePastedTradingPanel(input);
+}
+function parseCsvNotifications(input) {
+  const rows = parseCsv(input.trim());
+  if (rows.length < 2) return [];
+  const [header, ...body] = rows;
+  const indexes = new Map(header.map((name, index2) => [name.trim().toLowerCase(), index2]));
+  const fills = body.flatMap((row) => {
+    var _a2, _b2, _c2, _d2, _e2;
+    const symbol = (_a2 = row[indexes.get("symbol") ?? -1]) == null ? void 0 : _a2.trim();
+    const occurredAt = (_b2 = row[indexes.get("time") ?? -1]) == null ? void 0 : _b2.trim();
+    const title = ((_c2 = row[indexes.get("title") ?? -1]) == null ? void 0 : _c2.trim()) ?? "";
+    const text = ((_d2 = row[indexes.get("text") ?? -1]) == null ? void 0 : _d2.trim()) ?? "";
+    const match2 = text.match(/\b(Buy|Sell)\s+([\d.]+)\s+at\s+([\d,]+(?:\.\d+)?)/i);
+    const orderId = (_e2 = title.match(/\((\d+)\)/)) == null ? void 0 : _e2[1];
+    if (!symbol || !occurredAt || !match2 || !/executed/i.test(title)) return [];
+    const side = match2[1].toLowerCase();
+    const size2 = cleanNumber$1(match2[2]);
+    const price = cleanNumber$1(match2[3]);
+    if (!size2 || price === void 0) return [];
+    return [{
+      symbol,
+      side,
+      orderType: title.replace(/\s+on\s+.*$/i, "").replace(/\s+executed/i, "").trim() || "Order",
+      size: size2,
+      price,
+      status: "filled",
+      occurredAt,
+      orderId,
+      raw: [title, text].join(" - "),
+      source: "csv"
+    }];
+  });
+  return fillsToTrades(fills);
+}
+function parsePastedTradingPanel(input) {
+  var _a2, _b2;
+  const lines = input.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const fills = [];
+  for (let index2 = 0; index2 < lines.length; index2 += 1) {
+    const symbol = lines[index2];
+    const side = (_a2 = lines[index2 + 1]) == null ? void 0 : _a2.toLowerCase();
+    if (!/^[A-Z0-9._:-]+$/i.test(symbol) || side !== "buy" && side !== "sell") {
+      continue;
+    }
+    const orderLine = lines[index2 + 2] ?? "";
+    const orderParts = orderLine.split(/\s+/);
+    const numericParts = orderParts.map((part) => cleanNumber$1(part)).filter((value) => value !== void 0);
+    const orderType = orderLine.replace(/[\d.\s]+/g, " ").trim() || "Order";
+    const size2 = numericParts[0];
+    numericParts[1];
+    if (!size2) continue;
+    let cursor = index2 + 3;
+    const prices = [];
+    while (cursor < lines.length) {
+      const value = cleanNumber$1(lines[cursor]);
+      if (value === void 0) break;
+      prices.push(value);
+      cursor += 1;
+    }
+    const status = ((_b2 = lines[cursor]) == null ? void 0 : _b2.toLowerCase()) ?? "";
+    const detail = lines[cursor + 1] ?? "";
+    const detailParts = detail.split(/\t+/).map((part) => part.trim());
+    const occurredAt = detailParts.find((part) => /^\d{4}-\d{2}-\d{2}/.test(part)) ?? "";
+    const linkedOrderId = detailParts.find((part) => /^[A-Z0-9._:-]+:\d+$/i.test(part));
+    const orderId = detailParts.find((part) => /^\d{6,}$/.test(part));
+    const pnl = pnlFromDetailParts(detailParts);
+    const price = prices.at(-1);
+    if (!occurredAt || price === void 0 || status !== "filled") continue;
+    fills.push({
+      symbol,
+      side,
+      orderType,
+      size: size2,
+      price,
+      status,
+      occurredAt,
+      orderId,
+      linkedOrderId,
+      pnl,
+      raw: lines.slice(index2, Math.min(cursor + 2, lines.length)).join("\n"),
+      source: "text"
+    });
+    index2 = cursor + 1;
+  }
+  return fillsToTrades(fills);
+}
+function pnlFromDetailParts(parts) {
+  var _a2;
+  const numeric = parts.map((part) => ({ raw: part, value: cleanNumber$1(part) })).filter((part) => part.value !== void 0);
+  const withoutIds = numeric.filter(
+    (part) => !/^\d{6,}$/.test(part.raw) && !/^\d{4}-\d{2}-\d{2}/.test(part.raw)
+  );
+  if (withoutIds.length <= 1) return void 0;
+  return (_a2 = withoutIds.at(-1)) == null ? void 0 : _a2.value;
+}
+function fillsToTrades(fills) {
+  var _a2, _b2;
+  const positions = /* @__PURE__ */ new Map();
+  const trades = [];
+  const sorted = [...fills].filter((fill) => fill.status === "filled").sort((a2, b2) => Date.parse(a2.occurredAt.replace(" ", "T")) - Date.parse(b2.occurredAt.replace(" ", "T")));
+  const used = /* @__PURE__ */ new Set();
+  for (const close of sorted) {
+    const linkedOrderId = (_a2 = close.linkedOrderId) == null ? void 0 : _a2.split(":").pop();
+    if (!linkedOrderId || linkedOrderId === close.orderId || close.pnl === void 0) {
+      continue;
+    }
+    const entry = sorted.find(
+      (fill) => !used.has(fill) && fill !== close && fill.symbol === close.symbol && fill.orderId === linkedOrderId && fill.side !== close.side && Date.parse(fill.occurredAt.replace(" ", "T")) <= Date.parse(close.occurredAt.replace(" ", "T"))
+    );
+    if (!entry) continue;
+    used.add(entry);
+    used.add(close);
+    trades.push({
+      id: makeId([close.symbol, entry.occurredAt, close.occurredAt, entry.orderId, close.orderId, entry.size]),
+      symbol: close.symbol,
+      direction: directionFor(entry.side),
+      entryOrderType: entry.orderType,
+      exitOrderType: close.orderType,
+      size: Math.min(entry.size, close.size),
+      entryPrice: entry.price,
+      exitPrice: close.price,
+      status: "closed",
+      occurredAt: entry.occurredAt,
+      closedAt: close.occurredAt,
+      entryOrderId: entry.orderId,
+      exitOrderId: close.orderId,
+      pnl: close.pnl,
+      raw: [entry.raw, close.raw].join("\n\n"),
+      source: entry.source
+    });
+  }
+  if (sorted.some((fill) => fill.source === "text")) {
+    for (const fill of sorted) {
+      if (used.has(fill)) continue;
+      const linkedOrderId = (_b2 = fill.linkedOrderId) == null ? void 0 : _b2.split(":").pop();
+      if (fill.pnl !== void 0 && linkedOrderId && linkedOrderId !== fill.orderId) {
+        continue;
+      }
+      trades.push({
+        id: makeId([fill.symbol, fill.occurredAt, fill.orderId, fill.side, fill.size]),
+        symbol: fill.symbol,
+        direction: directionFor(fill.side),
+        entryOrderType: fill.orderType,
+        size: fill.size,
+        entryPrice: fill.price,
+        status: "open",
+        occurredAt: fill.occurredAt,
+        entryOrderId: fill.orderId,
+        raw: fill.raw,
+        source: fill.source
+      });
+    }
+    return trades.sort(
+      (a2, b2) => Date.parse((b2.closedAt ?? b2.occurredAt).replace(" ", "T")) - Date.parse((a2.closedAt ?? a2.occurredAt).replace(" ", "T"))
+    );
+  }
+  for (const fill of sorted) {
+    if (used.has(fill)) continue;
+    const open = positions.get(fill.symbol);
+    const fillDirection = directionFor(fill.side);
+    if (!open || open.direction === fillDirection) {
+      const current = open ?? {
+        symbol: fill.symbol,
+        direction: fillDirection,
+        remaining: 0,
+        entryPrice: 0,
+        openedAt: fill.occurredAt,
+        orderType: fill.orderType,
+        orderId: fill.orderId,
+        raw: [],
+        source: fill.source
+      };
+      const nextRemaining = current.remaining + fill.size;
+      current.entryPrice = nextRemaining === 0 ? fill.price : (current.entryPrice * current.remaining + fill.price * fill.size) / nextRemaining;
+      current.remaining = nextRemaining;
+      current.raw.push(fill.raw);
+      positions.set(fill.symbol, current);
+      continue;
+    }
+    const closeSize = Math.min(open.remaining, fill.size);
+    trades.push({
+      id: makeId([fill.symbol, open.openedAt, fill.occurredAt, open.orderId, fill.orderId, closeSize]),
+      symbol: fill.symbol,
+      direction: open.direction,
+      entryOrderType: open.orderType,
+      exitOrderType: fill.orderType,
+      size: closeSize,
+      entryPrice: open.entryPrice,
+      exitPrice: fill.price,
+      status: "closed",
+      occurredAt: open.openedAt,
+      closedAt: fill.occurredAt,
+      entryOrderId: open.orderId,
+      exitOrderId: fill.orderId,
+      pnl: fill.pnl,
+      raw: [...open.raw, fill.raw].join("\n\n"),
+      source: open.source
+    });
+    open.remaining -= closeSize;
+    open.raw.push(fill.raw);
+    if (open.remaining <= 1e-7) positions.delete(fill.symbol);
+  }
+  for (const open of positions.values()) {
+    trades.push({
+      id: makeId([open.symbol, open.openedAt, open.orderId, open.direction, open.remaining]),
+      symbol: open.symbol,
+      direction: open.direction,
+      entryOrderType: open.orderType,
+      size: open.remaining,
+      entryPrice: open.entryPrice,
+      status: "open",
+      occurredAt: open.openedAt,
+      entryOrderId: open.orderId,
+      raw: open.raw.join("\n\n"),
+      source: open.source
+    });
+  }
+  return trades.sort(
+    (a2, b2) => Date.parse((b2.closedAt ?? b2.occurredAt).replace(" ", "T")) - Date.parse((a2.closedAt ?? a2.occurredAt).replace(" ", "T"))
+  );
+}
+function parseCsv(input) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let index2 = 0; index2 < input.length; index2 += 1) {
+    const char = input[index2];
+    const next = input[index2 + 1];
+    if (char === '"' && inQuotes && next === '"') {
+      cell += '"';
+      index2 += 1;
+      continue;
+    }
+    if (char === '"') {
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (char === "," && !inQuotes) {
+      row.push(cell);
+      cell = "";
+      continue;
+    }
+    if ((char === "\n" || char === "\r") && !inQuotes) {
+      if (char === "\r" && next === "\n") index2 += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      continue;
+    }
+    cell += char;
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows.filter((items) => items.some((item) => item.trim().length > 0));
+}
+var jt = (n) => {
+  switch (n) {
+    case "success":
+      return ee;
+    case "info":
+      return ae;
+    case "warning":
+      return oe;
+    case "error":
+      return se;
+    default:
+      return null;
+  }
+}, te = Array(12).fill(0), Yt = ({ visible: n, className: e }) => React$4.createElement("div", { className: ["sonner-loading-wrapper", e].filter(Boolean).join(" "), "data-visible": n }, React$4.createElement("div", { className: "sonner-spinner" }, te.map((t, a2) => React$4.createElement("div", { className: "sonner-loading-bar", key: `spinner-bar-${a2}` })))), ee = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z", clipRule: "evenodd" })), oe = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z", clipRule: "evenodd" })), ae = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z", clipRule: "evenodd" })), se = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z", clipRule: "evenodd" })), Ot = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }, React$4.createElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }), React$4.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }));
+var Ft = () => {
+  let [n, e] = React$4.useState(document.hidden);
+  return React$4.useEffect(() => {
+    let t = () => {
+      e(document.hidden);
+    };
+    return document.addEventListener("visibilitychange", t), () => window.removeEventListener("visibilitychange", t);
+  }, []), n;
+};
+var bt = 1, yt = class {
+  constructor() {
+    this.subscribe = (e) => (this.subscribers.push(e), () => {
+      let t = this.subscribers.indexOf(e);
+      this.subscribers.splice(t, 1);
+    });
+    this.publish = (e) => {
+      this.subscribers.forEach((t) => t(e));
+    };
+    this.addToast = (e) => {
+      this.publish(e), this.toasts = [...this.toasts, e];
+    };
+    this.create = (e) => {
+      var S2;
+      let { message: t, ...a2 } = e, u2 = typeof (e == null ? void 0 : e.id) == "number" || ((S2 = e.id) == null ? void 0 : S2.length) > 0 ? e.id : bt++, f2 = this.toasts.find((g2) => g2.id === u2), w2 = e.dismissible === void 0 ? true : e.dismissible;
+      return this.dismissedToasts.has(u2) && this.dismissedToasts.delete(u2), f2 ? this.toasts = this.toasts.map((g2) => g2.id === u2 ? (this.publish({ ...g2, ...e, id: u2, title: t }), { ...g2, ...e, id: u2, dismissible: w2, title: t }) : g2) : this.addToast({ title: t, ...a2, dismissible: w2, id: u2 }), u2;
+    };
+    this.dismiss = (e) => (this.dismissedToasts.add(e), e || this.toasts.forEach((t) => {
+      this.subscribers.forEach((a2) => a2({ id: t.id, dismiss: true }));
+    }), this.subscribers.forEach((t) => t({ id: e, dismiss: true })), e);
+    this.message = (e, t) => this.create({ ...t, message: e });
+    this.error = (e, t) => this.create({ ...t, message: e, type: "error" });
+    this.success = (e, t) => this.create({ ...t, type: "success", message: e });
+    this.info = (e, t) => this.create({ ...t, type: "info", message: e });
+    this.warning = (e, t) => this.create({ ...t, type: "warning", message: e });
+    this.loading = (e, t) => this.create({ ...t, type: "loading", message: e });
+    this.promise = (e, t) => {
+      if (!t) return;
+      let a2;
+      t.loading !== void 0 && (a2 = this.create({ ...t, promise: e, type: "loading", message: t.loading, description: typeof t.description != "function" ? t.description : void 0 }));
+      let u2 = e instanceof Promise ? e : e(), f2 = a2 !== void 0, w2, S2 = u2.then(async (i) => {
+        if (w2 = ["resolve", i], React$4.isValidElement(i)) f2 = false, this.create({ id: a2, type: "default", message: i });
+        else if (ie(i) && !i.ok) {
+          f2 = false;
+          let T2 = typeof t.error == "function" ? await t.error(`HTTP error! status: ${i.status}`) : t.error, F2 = typeof t.description == "function" ? await t.description(`HTTP error! status: ${i.status}`) : t.description;
+          this.create({ id: a2, type: "error", message: T2, description: F2 });
+        } else if (t.success !== void 0) {
+          f2 = false;
+          let T2 = typeof t.success == "function" ? await t.success(i) : t.success, F2 = typeof t.description == "function" ? await t.description(i) : t.description;
+          this.create({ id: a2, type: "success", message: T2, description: F2 });
+        }
+      }).catch(async (i) => {
+        if (w2 = ["reject", i], t.error !== void 0) {
+          f2 = false;
+          let D = typeof t.error == "function" ? await t.error(i) : t.error, T2 = typeof t.description == "function" ? await t.description(i) : t.description;
+          this.create({ id: a2, type: "error", message: D, description: T2 });
+        }
+      }).finally(() => {
+        var i;
+        f2 && (this.dismiss(a2), a2 = void 0), (i = t.finally) == null || i.call(t);
+      }), g2 = () => new Promise((i, D) => S2.then(() => w2[0] === "reject" ? D(w2[1]) : i(w2[1])).catch(D));
+      return typeof a2 != "string" && typeof a2 != "number" ? { unwrap: g2 } : Object.assign(a2, { unwrap: g2 });
+    };
+    this.custom = (e, t) => {
+      let a2 = (t == null ? void 0 : t.id) || bt++;
+      return this.create({ jsx: e(a2), id: a2, ...t }), a2;
+    };
+    this.getActiveToasts = () => this.toasts.filter((e) => !this.dismissedToasts.has(e.id));
+    this.subscribers = [], this.toasts = [], this.dismissedToasts = /* @__PURE__ */ new Set();
+  }
+}, v = new yt(), ne = (n, e) => {
+  let t = (e == null ? void 0 : e.id) || bt++;
+  return v.addToast({ title: n, ...e, id: t }), t;
+}, ie = (n) => n && typeof n == "object" && "ok" in n && typeof n.ok == "boolean" && "status" in n && typeof n.status == "number", le = ne, ce = () => v.toasts, de = () => v.getActiveToasts(), ue = Object.assign(le, { success: v.success, info: v.info, warning: v.warning, error: v.error, custom: v.custom, message: v.message, promise: v.promise, dismiss: v.dismiss, loading: v.loading }, { getHistory: ce, getToasts: de });
+function wt(n, { insertAt: e } = {}) {
+  if (typeof document == "undefined") return;
+  let t = document.head || document.getElementsByTagName("head")[0], a2 = document.createElement("style");
+  a2.type = "text/css", e === "top" && t.firstChild ? t.insertBefore(a2, t.firstChild) : t.appendChild(a2), a2.styleSheet ? a2.styleSheet.cssText = n : a2.appendChild(document.createTextNode(n));
+}
+wt(`:where(html[dir="ltr"]),:where([data-sonner-toaster][dir="ltr"]){--toast-icon-margin-start: -3px;--toast-icon-margin-end: 4px;--toast-svg-margin-start: -1px;--toast-svg-margin-end: 0px;--toast-button-margin-start: auto;--toast-button-margin-end: 0;--toast-close-button-start: 0;--toast-close-button-end: unset;--toast-close-button-transform: translate(-35%, -35%)}:where(html[dir="rtl"]),:where([data-sonner-toaster][dir="rtl"]){--toast-icon-margin-start: 4px;--toast-icon-margin-end: -3px;--toast-svg-margin-start: 0px;--toast-svg-margin-end: -1px;--toast-button-margin-start: 0;--toast-button-margin-end: auto;--toast-close-button-start: unset;--toast-close-button-end: 0;--toast-close-button-transform: translate(35%, -35%)}:where([data-sonner-toaster]){position:fixed;width:var(--width);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;--gray1: hsl(0, 0%, 99%);--gray2: hsl(0, 0%, 97.3%);--gray3: hsl(0, 0%, 95.1%);--gray4: hsl(0, 0%, 93%);--gray5: hsl(0, 0%, 90.9%);--gray6: hsl(0, 0%, 88.7%);--gray7: hsl(0, 0%, 85.8%);--gray8: hsl(0, 0%, 78%);--gray9: hsl(0, 0%, 56.1%);--gray10: hsl(0, 0%, 52.3%);--gray11: hsl(0, 0%, 43.5%);--gray12: hsl(0, 0%, 9%);--border-radius: 8px;box-sizing:border-box;padding:0;margin:0;list-style:none;outline:none;z-index:999999999;transition:transform .4s ease}:where([data-sonner-toaster][data-lifted="true"]){transform:translateY(-10px)}@media (hover: none) and (pointer: coarse){:where([data-sonner-toaster][data-lifted="true"]){transform:none}}:where([data-sonner-toaster][data-x-position="right"]){right:var(--offset-right)}:where([data-sonner-toaster][data-x-position="left"]){left:var(--offset-left)}:where([data-sonner-toaster][data-x-position="center"]){left:50%;transform:translate(-50%)}:where([data-sonner-toaster][data-y-position="top"]){top:var(--offset-top)}:where([data-sonner-toaster][data-y-position="bottom"]){bottom:var(--offset-bottom)}:where([data-sonner-toast]){--y: translateY(100%);--lift-amount: calc(var(--lift) * var(--gap));z-index:var(--z-index);position:absolute;opacity:0;transform:var(--y);filter:blur(0);touch-action:none;transition:transform .4s,opacity .4s,height .4s,box-shadow .2s;box-sizing:border-box;outline:none;overflow-wrap:anywhere}:where([data-sonner-toast][data-styled="true"]){padding:16px;background:var(--normal-bg);border:1px solid var(--normal-border);color:var(--normal-text);border-radius:var(--border-radius);box-shadow:0 4px 12px #0000001a;width:var(--width);font-size:13px;display:flex;align-items:center;gap:6px}:where([data-sonner-toast]:focus-visible){box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast][data-y-position="top"]){top:0;--y: translateY(-100%);--lift: 1;--lift-amount: calc(1 * var(--gap))}:where([data-sonner-toast][data-y-position="bottom"]){bottom:0;--y: translateY(100%);--lift: -1;--lift-amount: calc(var(--lift) * var(--gap))}:where([data-sonner-toast]) :where([data-description]){font-weight:400;line-height:1.4;color:inherit}:where([data-sonner-toast]) :where([data-title]){font-weight:500;line-height:1.5;color:inherit}:where([data-sonner-toast]) :where([data-icon]){display:flex;height:16px;width:16px;position:relative;justify-content:flex-start;align-items:center;flex-shrink:0;margin-left:var(--toast-icon-margin-start);margin-right:var(--toast-icon-margin-end)}:where([data-sonner-toast][data-promise="true"]) :where([data-icon])>svg{opacity:0;transform:scale(.8);transform-origin:center;animation:sonner-fade-in .3s ease forwards}:where([data-sonner-toast]) :where([data-icon])>*{flex-shrink:0}:where([data-sonner-toast]) :where([data-icon]) svg{margin-left:var(--toast-svg-margin-start);margin-right:var(--toast-svg-margin-end)}:where([data-sonner-toast]) :where([data-content]){display:flex;flex-direction:column;gap:2px}[data-sonner-toast][data-styled=true] [data-button]{border-radius:4px;padding-left:8px;padding-right:8px;height:24px;font-size:12px;color:var(--normal-bg);background:var(--normal-text);margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end);border:none;cursor:pointer;outline:none;display:flex;align-items:center;flex-shrink:0;transition:opacity .4s,box-shadow .2s}:where([data-sonner-toast]) :where([data-button]):focus-visible{box-shadow:0 0 0 2px #0006}:where([data-sonner-toast]) :where([data-button]):first-of-type{margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end)}:where([data-sonner-toast]) :where([data-cancel]){color:var(--normal-text);background:rgba(0,0,0,.08)}:where([data-sonner-toast][data-theme="dark"]) :where([data-cancel]){background:rgba(255,255,255,.3)}:where([data-sonner-toast]) :where([data-close-button]){position:absolute;left:var(--toast-close-button-start);right:var(--toast-close-button-end);top:0;height:20px;width:20px;display:flex;justify-content:center;align-items:center;padding:0;color:var(--gray12);border:1px solid var(--gray4);transform:var(--toast-close-button-transform);border-radius:50%;cursor:pointer;z-index:1;transition:opacity .1s,background .2s,border-color .2s}[data-sonner-toast] [data-close-button]{background:var(--gray1)}:where([data-sonner-toast]) :where([data-close-button]):focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast]) :where([data-disabled="true"]){cursor:not-allowed}:where([data-sonner-toast]):hover :where([data-close-button]):hover{background:var(--gray2);border-color:var(--gray5)}:where([data-sonner-toast][data-swiping="true"]):before{content:"";position:absolute;left:-50%;right:-50%;height:100%;z-index:-1}:where([data-sonner-toast][data-y-position="top"][data-swiping="true"]):before{bottom:50%;transform:scaleY(3) translateY(50%)}:where([data-sonner-toast][data-y-position="bottom"][data-swiping="true"]):before{top:50%;transform:scaleY(3) translateY(-50%)}:where([data-sonner-toast][data-swiping="false"][data-removed="true"]):before{content:"";position:absolute;inset:0;transform:scaleY(2)}:where([data-sonner-toast]):after{content:"";position:absolute;left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}:where([data-sonner-toast][data-mounted="true"]){--y: translateY(0);opacity:1}:where([data-sonner-toast][data-expanded="false"][data-front="false"]){--scale: var(--toasts-before) * .05 + 1;--y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}:where([data-sonner-toast])>*{transition:opacity .4s}:where([data-sonner-toast][data-expanded="false"][data-front="false"][data-styled="true"])>*{opacity:0}:where([data-sonner-toast][data-visible="false"]){opacity:0;pointer-events:none}:where([data-sonner-toast][data-mounted="true"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}:where([data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"]){--y: translateY(calc(var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"]){--y: translateY(40%);opacity:0;transition:transform .5s,opacity .2s}:where([data-sonner-toast][data-removed="true"][data-front="false"]):before{height:calc(var(--initial-height) + 20%)}[data-sonner-toast][data-swiping=true]{transform:var(--y) translateY(var(--swipe-amount-y, 0px)) translate(var(--swipe-amount-x, 0px));transition:none}[data-sonner-toast][data-swiped=true]{user-select:none}[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],[data-sonner-toast][data-swipe-out=true][data-y-position=top]{animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:forwards}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{animation-name:swipe-out-left}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{animation-name:swipe-out-right}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{animation-name:swipe-out-up}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{animation-name:swipe-out-down}@keyframes swipe-out-left{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) - 100%));opacity:0}}@keyframes swipe-out-right{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) + 100%));opacity:0}}@keyframes swipe-out-up{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}@keyframes swipe-out-down{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}@media (max-width: 600px){[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);left:var(--mobile-offset-left);width:100%}[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}[data-sonner-toaster] [data-sonner-toast]{left:0;right:0;width:calc(100% - var(--mobile-offset-left) * 2)}[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);right:var(--mobile-offset-right);transform:none}}[data-sonner-toaster][data-theme=light]{--normal-bg: #fff;--normal-border: var(--gray4);--normal-text: var(--gray12);--success-bg: hsl(143, 85%, 96%);--success-border: hsl(145, 92%, 91%);--success-text: hsl(140, 100%, 27%);--info-bg: hsl(208, 100%, 97%);--info-border: hsl(221, 91%, 91%);--info-text: hsl(210, 92%, 45%);--warning-bg: hsl(49, 100%, 97%);--warning-border: hsl(49, 91%, 91%);--warning-text: hsl(31, 92%, 45%);--error-bg: hsl(359, 100%, 97%);--error-border: hsl(359, 100%, 94%);--error-text: hsl(360, 100%, 45%)}[data-sonner-toaster][data-theme=light] [data-sonner-toast][data-invert=true]{--normal-bg: #000;--normal-border: hsl(0, 0%, 20%);--normal-text: var(--gray1)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast][data-invert=true]{--normal-bg: #fff;--normal-border: var(--gray3);--normal-text: var(--gray12)}[data-sonner-toaster][data-theme=dark]{--normal-bg: #000;--normal-bg-hover: hsl(0, 0%, 12%);--normal-border: hsl(0, 0%, 20%);--normal-border-hover: hsl(0, 0%, 25%);--normal-text: var(--gray1);--success-bg: hsl(150, 100%, 6%);--success-border: hsl(147, 100%, 12%);--success-text: hsl(150, 86%, 65%);--info-bg: hsl(215, 100%, 6%);--info-border: hsl(223, 100%, 12%);--info-text: hsl(216, 87%, 65%);--warning-bg: hsl(64, 100%, 6%);--warning-border: hsl(60, 100%, 12%);--warning-text: hsl(46, 87%, 65%);--error-bg: hsl(358, 76%, 10%);--error-border: hsl(357, 89%, 16%);--error-text: hsl(358, 100%, 81%)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]{background:var(--normal-bg);border-color:var(--normal-border);color:var(--normal-text)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]:hover{background:var(--normal-bg-hover);border-color:var(--normal-border-hover)}[data-rich-colors=true][data-sonner-toast][data-type=success],[data-rich-colors=true][data-sonner-toast][data-type=success] [data-close-button]{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}[data-rich-colors=true][data-sonner-toast][data-type=info],[data-rich-colors=true][data-sonner-toast][data-type=info] [data-close-button]{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}[data-rich-colors=true][data-sonner-toast][data-type=warning],[data-rich-colors=true][data-sonner-toast][data-type=warning] [data-close-button]{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}[data-rich-colors=true][data-sonner-toast][data-type=error],[data-rich-colors=true][data-sonner-toast][data-type=error] [data-close-button]{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text)}.sonner-loading-wrapper{--size: 16px;height:var(--size);width:var(--size);position:absolute;inset:0;z-index:10}.sonner-loading-wrapper[data-visible=false]{transform-origin:center;animation:sonner-fade-out .2s ease forwards}.sonner-spinner{position:relative;top:50%;left:50%;height:var(--size);width:var(--size)}.sonner-loading-bar{animation:sonner-spin 1.2s linear infinite;background:var(--gray11);border-radius:6px;height:8%;left:-10%;position:absolute;top:-3.9%;width:24%}.sonner-loading-bar:nth-child(1){animation-delay:-1.2s;transform:rotate(.0001deg) translate(146%)}.sonner-loading-bar:nth-child(2){animation-delay:-1.1s;transform:rotate(30deg) translate(146%)}.sonner-loading-bar:nth-child(3){animation-delay:-1s;transform:rotate(60deg) translate(146%)}.sonner-loading-bar:nth-child(4){animation-delay:-.9s;transform:rotate(90deg) translate(146%)}.sonner-loading-bar:nth-child(5){animation-delay:-.8s;transform:rotate(120deg) translate(146%)}.sonner-loading-bar:nth-child(6){animation-delay:-.7s;transform:rotate(150deg) translate(146%)}.sonner-loading-bar:nth-child(7){animation-delay:-.6s;transform:rotate(180deg) translate(146%)}.sonner-loading-bar:nth-child(8){animation-delay:-.5s;transform:rotate(210deg) translate(146%)}.sonner-loading-bar:nth-child(9){animation-delay:-.4s;transform:rotate(240deg) translate(146%)}.sonner-loading-bar:nth-child(10){animation-delay:-.3s;transform:rotate(270deg) translate(146%)}.sonner-loading-bar:nth-child(11){animation-delay:-.2s;transform:rotate(300deg) translate(146%)}.sonner-loading-bar:nth-child(12){animation-delay:-.1s;transform:rotate(330deg) translate(146%)}@keyframes sonner-fade-in{0%{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes sonner-fade-out{0%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}@keyframes sonner-spin{0%{opacity:1}to{opacity:.15}}@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*,.sonner-loading-bar{transition:none!important;animation:none!important}}.sonner-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center;transition:opacity .2s,transform .2s}.sonner-loader[data-visible=false]{opacity:0;transform:scale(.8) translate(-50%,-50%)}
+`);
+function tt(n) {
+  return n.label !== void 0;
+}
+var pe = 3, me = "32px", ge = "16px", Wt = 4e3, he = 356, be = 14, ye = 20, we = 200;
+function M(...n) {
+  return n.filter(Boolean).join(" ");
+}
+function xe(n) {
+  let [e, t] = n.split("-"), a2 = [];
+  return e && a2.push(e), t && a2.push(t), a2;
+}
+var ve = (n) => {
+  var Dt, Pt, Nt, Bt, Ct, kt, It, Mt, Ht, At, Lt;
+  let { invert: e, toast: t, unstyled: a2, interacting: u2, setHeights: f2, visibleToasts: w2, heights: S2, index: g2, toasts: i, expanded: D, removeToast: T2, defaultRichColors: F2, closeButton: et2, style: ut2, cancelButtonStyle: ft2, actionButtonStyle: l2, className: ot2 = "", descriptionClassName: at = "", duration: X2, position: st2, gap: pt, loadingIcon: rt2, expandByDefault: B2, classNames: s, icons: P2, closeButtonAriaLabel: nt2 = "Close toast", pauseWhenPageIsHidden: it2 } = n, [Y2, C2] = React$4.useState(null), [lt, J2] = React$4.useState(null), [W2, H2] = React$4.useState(false), [A, mt] = React$4.useState(false), [L2, z2] = React$4.useState(false), [ct2, d2] = React$4.useState(false), [h2, y2] = React$4.useState(false), [R2, j2] = React$4.useState(0), [p2, _2] = React$4.useState(0), O2 = React$4.useRef(t.duration || X2 || Wt), G2 = React$4.useRef(null), k2 = React$4.useRef(null), Vt = g2 === 0, Ut = g2 + 1 <= w2, N2 = t.type, V2 = t.dismissible !== false, Kt = t.className || "", Xt = t.descriptionClassName || "", dt = React$4.useMemo(() => S2.findIndex((r2) => r2.toastId === t.id) || 0, [S2, t.id]), Jt = React$4.useMemo(() => {
+    var r2;
+    return (r2 = t.closeButton) != null ? r2 : et2;
+  }, [t.closeButton, et2]), Tt = React$4.useMemo(() => t.duration || X2 || Wt, [t.duration, X2]), gt2 = React$4.useRef(0), U2 = React$4.useRef(0), St = React$4.useRef(0), K2 = React$4.useRef(null), [Gt, Qt] = st2.split("-"), Rt = React$4.useMemo(() => S2.reduce((r2, m2, c2) => c2 >= dt ? r2 : r2 + m2.height, 0), [S2, dt]), Et = Ft(), qt = t.invert || e, ht = N2 === "loading";
+  U2.current = React$4.useMemo(() => dt * pt + Rt, [dt, Rt]), React$4.useEffect(() => {
+    O2.current = Tt;
+  }, [Tt]), React$4.useEffect(() => {
+    H2(true);
+  }, []), React$4.useEffect(() => {
+    let r2 = k2.current;
+    if (r2) {
+      let m2 = r2.getBoundingClientRect().height;
+      return _2(m2), f2((c2) => [{ toastId: t.id, height: m2, position: t.position }, ...c2]), () => f2((c2) => c2.filter((b2) => b2.toastId !== t.id));
+    }
+  }, [f2, t.id]), React$4.useLayoutEffect(() => {
+    if (!W2) return;
+    let r2 = k2.current, m2 = r2.style.height;
+    r2.style.height = "auto";
+    let c2 = r2.getBoundingClientRect().height;
+    r2.style.height = m2, _2(c2), f2((b2) => b2.find((x2) => x2.toastId === t.id) ? b2.map((x2) => x2.toastId === t.id ? { ...x2, height: c2 } : x2) : [{ toastId: t.id, height: c2, position: t.position }, ...b2]);
+  }, [W2, t.title, t.description, f2, t.id]);
+  let $2 = React$4.useCallback(() => {
+    mt(true), j2(U2.current), f2((r2) => r2.filter((m2) => m2.toastId !== t.id)), setTimeout(() => {
+      T2(t);
+    }, we);
+  }, [t, T2, f2, U2]);
+  React$4.useEffect(() => {
+    if (t.promise && N2 === "loading" || t.duration === 1 / 0 || t.type === "loading") return;
+    let r2;
+    return D || u2 || it2 && Et ? (() => {
+      if (St.current < gt2.current) {
+        let b2 = (/* @__PURE__ */ new Date()).getTime() - gt2.current;
+        O2.current = O2.current - b2;
+      }
+      St.current = (/* @__PURE__ */ new Date()).getTime();
+    })() : (() => {
+      O2.current !== 1 / 0 && (gt2.current = (/* @__PURE__ */ new Date()).getTime(), r2 = setTimeout(() => {
+        var b2;
+        (b2 = t.onAutoClose) == null || b2.call(t, t), $2();
+      }, O2.current));
+    })(), () => clearTimeout(r2);
+  }, [D, u2, t, N2, it2, Et, $2]), React$4.useEffect(() => {
+    t.delete && $2();
+  }, [$2, t.delete]);
+  function Zt() {
+    var r2, m2, c2;
+    return P2 != null && P2.loading ? React$4.createElement("div", { className: M(s == null ? void 0 : s.loader, (r2 = t == null ? void 0 : t.classNames) == null ? void 0 : r2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, P2.loading) : rt2 ? React$4.createElement("div", { className: M(s == null ? void 0 : s.loader, (m2 = t == null ? void 0 : t.classNames) == null ? void 0 : m2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, rt2) : React$4.createElement(Yt, { className: M(s == null ? void 0 : s.loader, (c2 = t == null ? void 0 : t.classNames) == null ? void 0 : c2.loader), visible: N2 === "loading" });
+  }
+  return React$4.createElement("li", { tabIndex: 0, ref: k2, className: M(ot2, Kt, s == null ? void 0 : s.toast, (Dt = t == null ? void 0 : t.classNames) == null ? void 0 : Dt.toast, s == null ? void 0 : s.default, s == null ? void 0 : s[N2], (Pt = t == null ? void 0 : t.classNames) == null ? void 0 : Pt[N2]), "data-sonner-toast": "", "data-rich-colors": (Nt = t.richColors) != null ? Nt : F2, "data-styled": !(t.jsx || t.unstyled || a2), "data-mounted": W2, "data-promise": !!t.promise, "data-swiped": h2, "data-removed": A, "data-visible": Ut, "data-y-position": Gt, "data-x-position": Qt, "data-index": g2, "data-front": Vt, "data-swiping": L2, "data-dismissible": V2, "data-type": N2, "data-invert": qt, "data-swipe-out": ct2, "data-swipe-direction": lt, "data-expanded": !!(D || B2 && W2), style: { "--index": g2, "--toasts-before": g2, "--z-index": i.length - g2, "--offset": `${A ? R2 : U2.current}px`, "--initial-height": B2 ? "auto" : `${p2}px`, ...ut2, ...t.style }, onDragEnd: () => {
+    z2(false), C2(null), K2.current = null;
+  }, onPointerDown: (r2) => {
+    ht || !V2 || (G2.current = /* @__PURE__ */ new Date(), j2(U2.current), r2.target.setPointerCapture(r2.pointerId), r2.target.tagName !== "BUTTON" && (z2(true), K2.current = { x: r2.clientX, y: r2.clientY }));
+  }, onPointerUp: () => {
+    var x2, Q2, q2, Z2;
+    if (ct2 || !V2) return;
+    K2.current = null;
+    let r2 = Number(((x2 = k2.current) == null ? void 0 : x2.style.getPropertyValue("--swipe-amount-x").replace("px", "")) || 0), m2 = Number(((Q2 = k2.current) == null ? void 0 : Q2.style.getPropertyValue("--swipe-amount-y").replace("px", "")) || 0), c2 = (/* @__PURE__ */ new Date()).getTime() - ((q2 = G2.current) == null ? void 0 : q2.getTime()), b2 = Y2 === "x" ? r2 : m2, I = Math.abs(b2) / c2;
+    if (Math.abs(b2) >= ye || I > 0.11) {
+      j2(U2.current), (Z2 = t.onDismiss) == null || Z2.call(t, t), J2(Y2 === "x" ? r2 > 0 ? "right" : "left" : m2 > 0 ? "down" : "up"), $2(), d2(true), y2(false);
+      return;
+    }
+    z2(false), C2(null);
+  }, onPointerMove: (r2) => {
+    var Q2, q2, Z2, zt;
+    if (!K2.current || !V2 || ((Q2 = window.getSelection()) == null ? void 0 : Q2.toString().length) > 0) return;
+    let c2 = r2.clientY - K2.current.y, b2 = r2.clientX - K2.current.x, I = (q2 = n.swipeDirections) != null ? q2 : xe(st2);
+    !Y2 && (Math.abs(b2) > 1 || Math.abs(c2) > 1) && C2(Math.abs(b2) > Math.abs(c2) ? "x" : "y");
+    let x2 = { x: 0, y: 0 };
+    Y2 === "y" ? (I.includes("top") || I.includes("bottom")) && (I.includes("top") && c2 < 0 || I.includes("bottom") && c2 > 0) && (x2.y = c2) : Y2 === "x" && (I.includes("left") || I.includes("right")) && (I.includes("left") && b2 < 0 || I.includes("right") && b2 > 0) && (x2.x = b2), (Math.abs(x2.x) > 0 || Math.abs(x2.y) > 0) && y2(true), (Z2 = k2.current) == null || Z2.style.setProperty("--swipe-amount-x", `${x2.x}px`), (zt = k2.current) == null || zt.style.setProperty("--swipe-amount-y", `${x2.y}px`);
+  } }, Jt && !t.jsx ? React$4.createElement("button", { "aria-label": nt2, "data-disabled": ht, "data-close-button": true, onClick: ht || !V2 ? () => {
+  } : () => {
+    var r2;
+    $2(), (r2 = t.onDismiss) == null || r2.call(t, t);
+  }, className: M(s == null ? void 0 : s.closeButton, (Bt = t == null ? void 0 : t.classNames) == null ? void 0 : Bt.closeButton) }, (Ct = P2 == null ? void 0 : P2.close) != null ? Ct : Ot) : null, t.jsx || reactExports.isValidElement(t.title) ? t.jsx ? t.jsx : typeof t.title == "function" ? t.title() : t.title : React$4.createElement(React$4.Fragment, null, N2 || t.icon || t.promise ? React$4.createElement("div", { "data-icon": "", className: M(s == null ? void 0 : s.icon, (kt = t == null ? void 0 : t.classNames) == null ? void 0 : kt.icon) }, t.promise || t.type === "loading" && !t.icon ? t.icon || Zt() : null, t.type !== "loading" ? t.icon || (P2 == null ? void 0 : P2[N2]) || jt(N2) : null) : null, React$4.createElement("div", { "data-content": "", className: M(s == null ? void 0 : s.content, (It = t == null ? void 0 : t.classNames) == null ? void 0 : It.content) }, React$4.createElement("div", { "data-title": "", className: M(s == null ? void 0 : s.title, (Mt = t == null ? void 0 : t.classNames) == null ? void 0 : Mt.title) }, typeof t.title == "function" ? t.title() : t.title), t.description ? React$4.createElement("div", { "data-description": "", className: M(at, Xt, s == null ? void 0 : s.description, (Ht = t == null ? void 0 : t.classNames) == null ? void 0 : Ht.description) }, typeof t.description == "function" ? t.description() : t.description) : null), reactExports.isValidElement(t.cancel) ? t.cancel : t.cancel && tt(t.cancel) ? React$4.createElement("button", { "data-button": true, "data-cancel": true, style: t.cancelButtonStyle || ft2, onClick: (r2) => {
+    var m2, c2;
+    tt(t.cancel) && V2 && ((c2 = (m2 = t.cancel).onClick) == null || c2.call(m2, r2), $2());
+  }, className: M(s == null ? void 0 : s.cancelButton, (At = t == null ? void 0 : t.classNames) == null ? void 0 : At.cancelButton) }, t.cancel.label) : null, reactExports.isValidElement(t.action) ? t.action : t.action && tt(t.action) ? React$4.createElement("button", { "data-button": true, "data-action": true, style: t.actionButtonStyle || l2, onClick: (r2) => {
+    var m2, c2;
+    tt(t.action) && ((c2 = (m2 = t.action).onClick) == null || c2.call(m2, r2), !r2.defaultPrevented && $2());
+  }, className: M(s == null ? void 0 : s.actionButton, (Lt = t == null ? void 0 : t.classNames) == null ? void 0 : Lt.actionButton) }, t.action.label) : null));
+};
+function _t() {
+  if (typeof window == "undefined" || typeof document == "undefined") return "ltr";
+  let n = document.documentElement.getAttribute("dir");
+  return n === "auto" || !n ? window.getComputedStyle(document.documentElement).direction : n;
+}
+function Te(n, e) {
+  let t = {};
+  return [n, e].forEach((a2, u2) => {
+    let f2 = u2 === 1, w2 = f2 ? "--mobile-offset" : "--offset", S2 = f2 ? ge : me;
+    function g2(i) {
+      ["top", "right", "bottom", "left"].forEach((D) => {
+        t[`${w2}-${D}`] = typeof i == "number" ? `${i}px` : i;
+      });
+    }
+    typeof a2 == "number" || typeof a2 == "string" ? g2(a2) : typeof a2 == "object" ? ["top", "right", "bottom", "left"].forEach((i) => {
+      a2[i] === void 0 ? t[`${w2}-${i}`] = S2 : t[`${w2}-${i}`] = typeof a2[i] == "number" ? `${a2[i]}px` : a2[i];
+    }) : g2(S2);
+  }), t;
+}
+reactExports.forwardRef(function(e, t) {
+  let { invert: a2, position: u2 = "bottom-right", hotkey: f2 = ["altKey", "KeyT"], expand: w2, closeButton: S2, className: g2, offset: i, mobileOffset: D, theme: T2 = "light", richColors: F2, duration: et2, style: ut2, visibleToasts: ft2 = pe, toastOptions: l2, dir: ot2 = _t(), gap: at = be, loadingIcon: X2, icons: st2, containerAriaLabel: pt = "Notifications", pauseWhenPageIsHidden: rt2 } = e, [B2, s] = React$4.useState([]), P2 = React$4.useMemo(() => Array.from(new Set([u2].concat(B2.filter((d2) => d2.position).map((d2) => d2.position)))), [B2, u2]), [nt2, it2] = React$4.useState([]), [Y2, C2] = React$4.useState(false), [lt, J2] = React$4.useState(false), [W2, H2] = React$4.useState(T2 !== "system" ? T2 : typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), A = React$4.useRef(null), mt = f2.join("+").replace(/Key/g, "").replace(/Digit/g, ""), L2 = React$4.useRef(null), z2 = React$4.useRef(false), ct2 = React$4.useCallback((d2) => {
+    s((h2) => {
+      var y2;
+      return (y2 = h2.find((R2) => R2.id === d2.id)) != null && y2.delete || v.dismiss(d2.id), h2.filter(({ id: R2 }) => R2 !== d2.id);
+    });
+  }, []);
+  return React$4.useEffect(() => v.subscribe((d2) => {
+    if (d2.dismiss) {
+      s((h2) => h2.map((y2) => y2.id === d2.id ? { ...y2, delete: true } : y2));
+      return;
+    }
+    setTimeout(() => {
+      vt.flushSync(() => {
+        s((h2) => {
+          let y2 = h2.findIndex((R2) => R2.id === d2.id);
+          return y2 !== -1 ? [...h2.slice(0, y2), { ...h2[y2], ...d2 }, ...h2.slice(y2 + 1)] : [d2, ...h2];
+        });
+      });
+    });
+  }), []), React$4.useEffect(() => {
+    if (T2 !== "system") {
+      H2(T2);
+      return;
+    }
+    if (T2 === "system" && (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? H2("dark") : H2("light")), typeof window == "undefined") return;
+    let d2 = window.matchMedia("(prefers-color-scheme: dark)");
+    try {
+      d2.addEventListener("change", ({ matches: h2 }) => {
+        H2(h2 ? "dark" : "light");
+      });
+    } catch (h2) {
+      d2.addListener(({ matches: y2 }) => {
+        try {
+          H2(y2 ? "dark" : "light");
+        } catch (R2) {
+          console.error(R2);
+        }
+      });
+    }
+  }, [T2]), React$4.useEffect(() => {
+    B2.length <= 1 && C2(false);
+  }, [B2]), React$4.useEffect(() => {
+    let d2 = (h2) => {
+      var R2, j2;
+      f2.every((p2) => h2[p2] || h2.code === p2) && (C2(true), (R2 = A.current) == null || R2.focus()), h2.code === "Escape" && (document.activeElement === A.current || (j2 = A.current) != null && j2.contains(document.activeElement)) && C2(false);
+    };
+    return document.addEventListener("keydown", d2), () => document.removeEventListener("keydown", d2);
+  }, [f2]), React$4.useEffect(() => {
+    if (A.current) return () => {
+      L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null, z2.current = false);
+    };
+  }, [A.current]), React$4.createElement("section", { ref: t, "aria-label": `${pt} ${mt}`, tabIndex: -1, "aria-live": "polite", "aria-relevant": "additions text", "aria-atomic": "false", suppressHydrationWarning: true }, P2.map((d2, h2) => {
+    var j2;
+    let [y2, R2] = d2.split("-");
+    return B2.length ? React$4.createElement("ol", { key: d2, dir: ot2 === "auto" ? _t() : ot2, tabIndex: -1, ref: A, className: g2, "data-sonner-toaster": true, "data-theme": W2, "data-y-position": y2, "data-lifted": Y2 && B2.length > 1 && !w2, "data-x-position": R2, style: { "--front-toast-height": `${((j2 = nt2[0]) == null ? void 0 : j2.height) || 0}px`, "--width": `${he}px`, "--gap": `${at}px`, ...ut2, ...Te(i, D) }, onBlur: (p2) => {
+      z2.current && !p2.currentTarget.contains(p2.relatedTarget) && (z2.current = false, L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null));
+    }, onFocus: (p2) => {
+      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || z2.current || (z2.current = true, L2.current = p2.relatedTarget);
+    }, onMouseEnter: () => C2(true), onMouseMove: () => C2(true), onMouseLeave: () => {
+      lt || C2(false);
+    }, onDragEnd: () => C2(false), onPointerDown: (p2) => {
+      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || J2(true);
+    }, onPointerUp: () => J2(false) }, B2.filter((p2) => !p2.position && h2 === 0 || p2.position === d2).map((p2, _2) => {
+      var O2, G2;
+      return React$4.createElement(ve, { key: p2.id, icons: st2, index: _2, toast: p2, defaultRichColors: F2, duration: (O2 = l2 == null ? void 0 : l2.duration) != null ? O2 : et2, className: l2 == null ? void 0 : l2.className, descriptionClassName: l2 == null ? void 0 : l2.descriptionClassName, invert: a2, visibleToasts: ft2, closeButton: (G2 = l2 == null ? void 0 : l2.closeButton) != null ? G2 : S2, interacting: lt, position: d2, style: l2 == null ? void 0 : l2.style, unstyled: l2 == null ? void 0 : l2.unstyled, classNames: l2 == null ? void 0 : l2.classNames, cancelButtonStyle: l2 == null ? void 0 : l2.cancelButtonStyle, actionButtonStyle: l2 == null ? void 0 : l2.actionButtonStyle, removeToast: ct2, toasts: B2.filter((k2) => k2.position == p2.position), heights: nt2.filter((k2) => k2.position == p2.position), setHeights: it2, expandByDefault: w2, gap: at, loadingIcon: X2, expanded: Y2, pauseWhenPageIsHidden: rt2, swipeDirections: e.swipeDirections });
+    })) : null;
+  }));
+});
+function nsFromDateTime(value) {
+  const normalized = value.includes("T") ? value : value.replace(" ", "T");
+  const ms2 = Date.parse(normalized);
+  return BigInt(Number.isNaN(ms2) ? Date.now() : ms2) * 1000000n;
+}
+function rowNote(row) {
+  return [
+    `Broker import: ${row.source.toUpperCase()}`,
+    `Entry order: ${row.entryOrderType}`,
+    row.exitOrderType ? `Exit order: ${row.exitOrderType}` : void 0,
+    `Status: ${row.status}`,
+    row.entryOrderId ? `Entry order ID: ${row.entryOrderId}` : void 0,
+    row.exitOrderId ? `Exit order ID: ${row.exitOrderId}` : void 0,
+    row.pnl !== void 0 ? `Imported P/L: ${row.pnl}` : void 0,
+    "",
+    row.raw
+  ].filter((line) => line !== void 0).join("\n");
+}
+function sideLabel(direction) {
+  return direction === Direction.short_ ? "Short" : "Long";
+}
+function TradeImportPanel() {
+  const createTrade = useCreateTrade();
+  const fileRef = reactExports.useRef(null);
+  const [rawText, setRawText] = reactExports.useState("");
+  const [rows, setRows] = reactExports.useState([]);
+  const [selected, setSelected] = reactExports.useState(/* @__PURE__ */ new Set());
+  const [sourceLabel, setSourceLabel] = reactExports.useState("");
+  const selectedRows = reactExports.useMemo(
+    () => rows.filter((row) => selected.has(row.id)),
+    [rows, selected]
+  );
+  function loadRows(nextRows, label) {
+    setRows(nextRows);
+    setSelected(new Set(nextRows.map((row) => row.id)));
+    setSourceLabel(label);
+    if (nextRows.length === 0) {
+      ue("No filled trades found", {
+        description: "Try a TradingView notification CSV or copied trading panel text."
+      });
+    }
+  }
+  async function handleFile(file) {
+    if (!file) return;
+    const text = await file.text();
+    loadRows(parseBrokerImport(text, "csv"), file.name);
+  }
+  function parseText() {
+    loadRows(parseBrokerImport(rawText, "text"), "Pasted text");
+  }
+  function toggleRow(id) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+  async function createSelectedDrafts() {
+    if (selectedRows.length === 0) return;
+    try {
+      for (const row of selectedRows) {
+        await createTrade.mutateAsync({
+          symbol: row.symbol,
+          direction: row.direction,
+          tradeOrigin: TradeOrigin.selfGenerated,
+          entryPrice: row.entryPrice,
+          exitPrice: row.exitPrice,
+          positionSize: row.size,
+          confidenceRating: 1n,
+          preTradeThesis: {
+            thesis: "Imported broker execution. Add thesis/reflection before final review.",
+            counterReasons: []
+          },
+          preSessionEmotion: {
+            state: EmotionalState.neutral,
+            note: "",
+            capturedAtNs: nsFromDateTime(row.occurredAt)
+          },
+          realizedPnl: row.pnl,
+          outcomeReasoning: rowNote(row),
+          entryAtNs: nsFromDateTime(row.occurredAt),
+          isDraft: true
+        });
+      }
+      ue.success("Imported draft trades", {
+        description: `${selectedRows.length} draft${selectedRows.length === 1 ? "" : "s"} created.`
+      });
+      setSelected(/* @__PURE__ */ new Set());
+    } catch (_error) {
+      ue.error("Import failed", {
+        description: "No rows were deleted. Review the parsed rows and retry."
+      });
+    }
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border bg-card", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-sm font-semibold", children: "Import broker executions to drafts" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-xs text-muted-foreground", children: "Upload a TradingView notification CSV or paste broker panel rows here. Caffeine owns execution matching; the extension only captures charts and voice notes." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            ref: fileRef,
+            type: "file",
+            accept: ".csv,text/csv",
+            className: "hidden",
+            onChange: (event) => {
+              var _a2;
+              return handleFile((_a2 = event.target.files) == null ? void 0 : _a2[0]);
+            }
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { type: "button", size: "sm", variant: "outline", onClick: () => {
+          var _a2;
+          return (_a2 = fileRef.current) == null ? void 0 : _a2.click();
+        }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { className: "size-4" }),
+          "CSV"
+        ] })
+      ] })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-2 md:grid-cols-[minmax(0,1fr)_auto]", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Textarea,
+          {
+            rows: 4,
+            value: rawText,
+            onChange: (event) => setRawText(event.target.value),
+            placeholder: "Paste copied TradingView broker panel rows here..."
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", variant: "secondary", onClick: parseText, disabled: !rawText.trim(), children: "Parse text" })
+      ] }),
+      rows.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+            rows.length,
+            " filled execution",
+            rows.length === 1 ? "" : "s",
+            " from ",
+            sourceLabel
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", variant: "ghost", onClick: () => setSelected(new Set(rows.map((row) => row.id))), children: "Select all" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", variant: "ghost", onClick: () => setSelected(/* @__PURE__ */ new Set()), children: "Clear" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { type: "button", size: "sm", onClick: createSelectedDrafts, disabled: selectedRows.length === 0 || createTrade.isPending, children: [
+              "Create ",
+              selectedRows.length,
+              " draft",
+              selectedRows.length === 1 ? "" : "s"
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-hidden rounded-md border border-border", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "w-full text-left text-xs", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { className: "bg-muted/40 text-muted-foreground", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "w-9 p-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: "Select" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Time" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Symbol" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Side" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Size" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Entry" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Exit" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "P/L" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "p-2", children: "Status" })
+          ] }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: rows.map((row) => /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { className: "border-t border-border", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                type: "checkbox",
+                checked: selected.has(row.id),
+                onChange: () => toggleRow(row.id)
+              }
+            ) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 font-mono text-muted-foreground", children: row.occurredAt }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 font-semibold", children: row.symbol }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2", children: sideLabel(row.direction) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 font-mono", children: row.size }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 font-mono", children: row.entryPrice.toFixed(2) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 font-mono", children: row.exitPrice === void 0 ? "-" : row.exitPrice.toFixed(2) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 font-mono", children: row.pnl === void 0 ? "-" : row.pnl.toFixed(2) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "p-2 text-muted-foreground", children: row.status })
+          ] }, row.id)) })
+        ] }) })
+      ] })
+    ] })
+  ] });
+}
+async function journalFiles(identity) {
+  const config = await loadConfig();
+  const agent = HttpAgent.createSync({ identity, host: config.backend_host });
+  return Actor.createActor(({ IDL: IDL2 }) => {
+    const t = IDL2.Text, n = IDL2.Nat, b2 = IDL2.Vec(IDL2.Nat8);
+    return IDL2.Service({
+      pyList: IDL2.Func([], [IDL2.Vec(IDL2.Tuple(t, t, n))], ["query"]),
+      pyRead: IDL2.Func([t, t, n], [b2], ["query"]),
+      pyChunk: IDL2.Func([t, t, n, b2], [], []),
+      pyCommit: IDL2.Func([t, t, t, n], [], []),
+      pyRemoveImage: IDL2.Func([t, t], [], [])
+    });
+  }, { agent, canisterId: config.backend_canister_id });
+}
+async function loadFile(files, [name, version, count2]) {
+  const parts = [];
+  for (let i = 0; i < Number(count2); i++) parts.push(Uint8Array.from(await files.pyRead(name, version, BigInt(i))).buffer);
+  return new Blob(parts);
+}
+async function fileRequest(files, op, args) {
+  const [name, version, index2, data] = args.map(String);
+  if (op === "list") return (await files.pyList()).map(([n, v2, c2]) => [n, v2, Number(c2)]);
+  if (!/^(device-[a-zA-Z0-9-]+\.json|[a-zA-Z0-9-]+\.image)$/.test(name)) throw Error("Invalid journal file");
+  switch (op) {
+    case "read": {
+      const bytes = await files.pyRead(name, version, BigInt(index2));
+      let raw = "";
+      for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.slice(i, i + 8192));
+      return btoa(raw);
+    }
+    case "chunk":
+      return files.pyChunk(name, version, BigInt(index2), Uint8Array.from(atob(data), (c2) => c2.charCodeAt(0)));
+    case "commit":
+      return files.pyCommit(name, version, index2, BigInt(data));
+    case "remove":
+      return files.pyRemoveImage(name, version);
+    default:
+      throw Error("Unknown journal operation");
+  }
+}
+function renderEntries(snapshots) {
+  var _a2;
+  const records = /* @__PURE__ */ new Map(), fields = /* @__PURE__ */ new Map(), images = /* @__PURE__ */ new Map();
+  for (const s of snapshots) {
+    for (const [account, rows] of s.trades) {
+      if (account.startsWith("py-connections/")) continue;
+      for (const r2 of Object.values(rows)) {
+        if (r2 && (r2.key || r2.id)) records.set(JSON.stringify([account, r2.key ?? r2.id]), { account: account.slice(account.indexOf("/") + 1), row: r2 });
+      }
+    }
+    for (const [key, row] of Object.entries(s.fields)) {
+      const old = fields.get(key);
+      if (!old || row.time > old.time || row.time === old.time && row.device > old.device) fields.set(key, row);
+    }
+    for (const [uid, row] of Object.entries(s.images)) if (!((_a2 = images.get(uid)) == null ? void 0 : _a2.deleted)) images.set(uid, row);
+  }
+  return { records, fields, images };
+}
+const initial = { owner: "", status: "Sign in to sync", snapshots: [], listing: [], link: () => {
+} };
+const JournalContext = reactExports.createContext(initial);
+function JournalSync({ children }) {
+  const { identity } = useInternetIdentity();
+  const owner = (identity == null ? void 0 : identity.getPrincipal().toText()) ?? "";
+  const [view, setView] = reactExports.useState(initial);
+  reactExports.useEffect(() => {
+    if (!identity || owner === "2vxsx-fae") return;
+    let active = true, loading = false;
+    const cloud = journalFiles(identity);
+    const cache = /* @__PURE__ */ new Map();
+    function send(message2) {
+      if (active) window.postMessage({ source: "py-website", message: message2 }, location.origin);
+    }
+    function update(changes) {
+      if (active) setView((v2) => ({ ...v2, ...changes }));
+    }
+    setView({ ...initial, owner, status: "Checking extension connection", link: () => send({ type: "sync", link: true, owner }) });
+    async function refresh() {
+      var _a2;
+      if (loading) return;
+      loading = true;
+      try {
+        const files = await cloud, listing = await files.pyList(), snapshots = [];
+        for (const file of listing.filter(([name]) => name.endsWith(".json"))) {
+          const [name, version] = file;
+          if (((_a2 = cache.get(name)) == null ? void 0 : _a2.version) !== version) cache.set(name, { version, snapshot: JSON.parse(await (await loadFile(files, file)).text()) });
+          snapshots.push(cache.get(name).snapshot);
+        }
+        update({ files, listing, snapshots });
+      } catch (e) {
+        update({ status: "Journal unavailable · " + String(e) });
+      } finally {
+        loading = false;
+      }
+    }
+    async function receive(event) {
+      var _a2;
+      if (!active || event.origin !== location.origin || event.source !== window || ((_a2 = event.data) == null ? void 0 : _a2.source) !== "py-extension") return;
+      const m2 = event.data.message;
+      if (m2.type === "status") {
+        update({ status: m2.state });
+        if (m2.state === "Synced") void refresh();
+      } else if (m2.type === "call" && m2.owner === owner) {
+        try {
+          const value = await fileRequest(await cloud, m2.op, m2.args);
+          send({ type: "reply", id: m2.id, value });
+        } catch (e) {
+          send({ type: "reply", id: m2.id, error: String(e) });
+        }
+      }
+    }
+    window.addEventListener("message", receive);
+    function poll() {
+      send({ type: "sync", owner });
+    }
+    poll();
+    void refresh();
+    const timer = setInterval(poll, 5e3), reload = setInterval(refresh, 2e4);
+    const notice = setTimeout(() => {
+      if (active) setView((v2) => v2.status === "Checking extension connection" ? { ...v2, status: "No sync response yet. Check that Profit Yellow is enabled for this site." } : v2);
+    }, 15e3);
+    return () => {
+      active = false;
+      clearTimeout(notice);
+      clearInterval(timer);
+      clearInterval(reload);
+      window.removeEventListener("message", receive);
+    };
+  }, [identity, owner]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(JournalContext.Provider, { value: view.owner === owner ? view : initial, children });
+}
+function Screenshot({ file, files }) {
+  const [url, setUrl] = reactExports.useState(""), [error, setError] = reactExports.useState("");
+  reactExports.useEffect(() => () => {
+    if (url) URL.revokeObjectURL(url);
+  }, [url]);
+  return url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: url, alt: "Trading journal screenshot", className: "max-h-80 rounded" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: async () => {
+    try {
+      setUrl(URL.createObjectURL(await loadFile(files, file)));
+    } catch {
+      setError("Could not load screenshot");
+    }
+  }, children: error || "View screenshot" });
+}
+function SyncedJournal() {
+  const v2 = reactExports.useContext(JournalContext), { records, fields, images } = renderEntries(v2.snapshots);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-2 rounded border p-4", "aria-label": "Synced Profit Yellow journal", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold", children: "Profit Yellow sync" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", children: v2.status }),
+    v2.status === "Link this device" && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "underline", onClick: v2.link, children: "Link this device and sync its saved journal" }),
+    !!records.size && /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { open: true, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
+        records.size,
+        " ",
+        records.size === 1 ? "journal record" : "journal records"
+      ] }),
+      Array.from(records, ([key, { account, row: r2 }]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+        account,
+        " · ",
+        r2.time || r2.sold || (r2.closed ? new Date(r2.closed).toLocaleString() : ""),
+        " · ",
+        r2.chart || r2.symbol,
+        " · ",
+        typeof r2.side === "number" ? r2.side > 0 ? "Long" : "Short" : r2.side,
+        " ",
+        r2.qty,
+        " · ",
+        [r2.entry ?? r2.price ?? r2.buyPrice, r2.exit ?? r2.sellPrice].filter((x2) => x2 != null).join(" → "),
+        " ",
+        r2.pnl != null ? " · P&L $" + r2.pnl : ""
+      ] }, key))
+    ] }),
+    Array.from(fields, ([key, row]) => {
+      const [path, date] = JSON.parse(key);
+      const [prefix2, ...parts] = path.split("/");
+      const body = parts.join("/").replace(/\/tags$/, "");
+      let label = body;
+      try {
+        const value = JSON.parse(body);
+        label = Array.isArray(value) ? value.join(" · ") : body;
+      } catch {
+      }
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+        label,
+        " ",
+        date,
+        " · ",
+        prefix2 === "py-day-note" ? path.endsWith("/tags") ? "Tags" : "Note" : "Daily P&L",
+        " · ",
+        row.value
+      ] }, key);
+    }),
+    Array.from(images, ([uid, image]) => {
+      const file = v2.listing.find(([name]) => name === uid + ".image");
+      return !image.deleted && file && v2.files ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        image.entry.slice("py-day-note/".length),
+        " · ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Screenshot, { files: v2.files, file })
+      ] }, uid) : null;
+    })
   ] });
 }
 function ShareLinkButton({
@@ -51924,7 +52913,9 @@ function TradeList({
   isError,
   total,
   offset: offset2,
-  limit
+  limit,
+  selectedIds = /* @__PURE__ */ new Set(),
+  onSelectedIdsChange
 }) {
   if (isLoading) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -51978,16 +52969,61 @@ function TradeList({
         "data-ocid": "trade.list",
         className: "bg-card border border-border rounded-lg shadow-subtle divide-y divide-border overflow-hidden",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(TradeListHeader, {}),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("ol", { children: trades.map((trade, index2) => /* @__PURE__ */ jsxRuntimeExports.jsx(TradeRow, { trade, index: index2 }, trade.id.toString())) })
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            TradeListHeader,
+            {
+              allSelected: trades.every((trade) => selectedIds.has(trade.id.toString())),
+              onToggleAll: onSelectedIdsChange ? () => {
+                const next = new Set(selectedIds);
+                const allSelected = trades.every(
+                  (trade) => selectedIds.has(trade.id.toString())
+                );
+                for (const trade of trades) {
+                  const id = trade.id.toString();
+                  if (allSelected) next.delete(id);
+                  else next.add(id);
+                }
+                onSelectedIdsChange(next);
+              } : void 0
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("ol", { children: trades.map((trade, index2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            TradeRow,
+            {
+              trade,
+              index: index2,
+              selected: selectedIds.has(trade.id.toString()),
+              onToggle: onSelectedIdsChange ? () => {
+                const next = new Set(selectedIds);
+                const id = trade.id.toString();
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                onSelectedIdsChange(next);
+              } : void 0
+            },
+            trade.id.toString()
+          )) })
         ]
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(ListFooter, { total, offset: offset2, limit })
   ] });
 }
-function TradeListHeader() {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-secondary/40 text-muted-foreground grid grid-cols-[1.5fr_0.8fr_1fr_1fr_1.2fr_0.8fr_1fr] gap-2 px-4 py-2 text-[10px] font-medium uppercase tracking-widest", children: [
+function TradeListHeader({
+  allSelected,
+  onToggleAll
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-secondary/40 text-muted-foreground grid grid-cols-[2rem_1.5fr_0.8fr_1fr_1fr_1.2fr_0.8fr_1fr] gap-2 px-4 py-2 text-[10px] font-medium uppercase tracking-widest", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "input",
+      {
+        type: "checkbox",
+        checked: allSelected,
+        onChange: onToggleAll,
+        "aria-label": "Select all visible trades",
+        className: "size-4"
+      }
+    ),
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Symbol" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Dir" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-right", children: "Entry" }),
@@ -51997,7 +53033,12 @@ function TradeListHeader() {
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-right", children: "Actions" })
   ] });
 }
-function TradeRow({ trade, index: index2 }) {
+function TradeRow({
+  trade,
+  index: index2,
+  selected,
+  onToggle
+}) {
   const pnl = trade.realizedPnl;
   const pnlPositive = typeof pnl === "number" && pnl >= 0;
   const entryDate = new Date(Number(trade.entryAtNs / 1000000n));
@@ -52005,8 +53046,18 @@ function TradeRow({ trade, index: index2 }) {
     "li",
     {
       "data-ocid": `trade.item.${index2}`,
-      className: "grid grid-cols-[1.5fr_0.8fr_1fr_1fr_1.2fr_0.8fr_1fr] items-center gap-2 px-4 py-3 text-sm transition-smooth hover:bg-accent/30",
+      className: "grid grid-cols-[2rem_1.5fr_0.8fr_1fr_1fr_1.2fr_0.8fr_1fr] items-center gap-2 px-4 py-3 text-sm transition-smooth hover:bg-accent/30",
       children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "checkbox",
+            checked: selected,
+            onChange: onToggle,
+            "aria-label": `Select ${trade.symbol}`,
+            className: "size-4"
+          }
+        ),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             Link,
@@ -52088,7 +53139,7 @@ function ListFooter({
   const to = totalNum ? Math.min(Number(offset2) + Number(limit), totalNum) : 0;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-muted-foreground flex items-center justify-between text-xs", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: totalNum === void 0 ? "—" : totalNum === 0 ? "No results" : `Showing ${from}–${to} of ${totalNum}` }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono", children: "QUANTUM Journal" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono", children: "Profit Yellow" })
   ] });
 }
 function formatPrice(n) {
@@ -52124,6 +53175,24 @@ function Journal() {
   const offset2 = BigInt((page - 1) * JOURNAL_PAGE_SIZE);
   const filter = reactExports.useMemo(() => toTradeListFilter(merged), [merged]);
   const { data, isLoading, isError } = useListTrades(filter, limit, offset2);
+  const deleteTrade = useDeleteTrade();
+  const view = merged.view ?? "active";
+  const [selectedIds, setSelectedIds] = reactExports.useState(/* @__PURE__ */ new Set());
+  const [localBins, setLocalBins] = reactExports.useState(() => readBins());
+  const visibleTrades = reactExports.useMemo(() => {
+    const archived = localBins.archived;
+    const trashed = localBins.trashed;
+    return ((data == null ? void 0 : data.items) ?? []).filter((trade) => {
+      const id = trade.id.toString();
+      if (view === "archive") return archived.has(id) && !trashed.has(id);
+      if (view === "trash") return trashed.has(id);
+      return !archived.has(id) && !trashed.has(id);
+    });
+  }, [data == null ? void 0 : data.items, localBins, view]);
+  const selectedVisibleIds = reactExports.useMemo(
+    () => visibleTrades.map((trade) => trade.id.toString()).filter((id) => selectedIds.has(id)),
+    [selectedIds, visibleTrades]
+  );
   function pushSearch(next) {
     void navigate({
       to: "/journal",
@@ -52139,11 +53208,52 @@ function Journal() {
       search: () => ({ ...DEFAULT_JOURNAL_SEARCH })
     });
   }
+  function setView(nextView) {
+    setSelectedIds(/* @__PURE__ */ new Set());
+    void navigate({
+      to: "/journal",
+      search: (prev) => ({ ...prev, view: nextView, page: 1 })
+    });
+  }
+  function writeBins(next) {
+    setLocalBins(next);
+    saveBins(next);
+    setSelectedIds(/* @__PURE__ */ new Set());
+  }
+  function archiveSelected() {
+    writeBins({
+      archived: /* @__PURE__ */ new Set([...localBins.archived, ...selectedVisibleIds]),
+      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)))
+    });
+  }
+  function trashSelected() {
+    writeBins({
+      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
+      trashed: /* @__PURE__ */ new Set([...localBins.trashed, ...selectedVisibleIds])
+    });
+  }
+  function restoreSelected() {
+    writeBins({
+      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
+      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)))
+    });
+  }
+  async function deleteSelectedForever() {
+    for (const id of selectedVisibleIds) {
+      await deleteTrade.mutateAsync(BigInt(id));
+    }
+    writeBins({
+      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
+      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)))
+    });
+  }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 animate-fade-in", "data-ocid": "journal.page", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(SyncedJournal, {}),
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-end justify-between gap-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-xl font-semibold tracking-tight", children: "Trade journal" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground text-sm", children: "Search, filter, and review every entry. Views are shareable via URL." })
     ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TradeImportPanel, {}),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       TradeFilters,
       {
@@ -52152,18 +53262,90 @@ function Journal() {
         onReset: handleReset
       }
     ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: ["active", "archive", "trash"].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          onClick: () => setView(item),
+          className: `rounded-md px-3 py-1.5 text-xs font-medium transition-smooth ${view === item ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`,
+          children: item === "active" ? "Active" : item === "archive" ? "Archive" : "Trash"
+        },
+        item
+      )) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs text-muted-foreground", children: [
+          selectedVisibleIds.length,
+          " selected"
+        ] }),
+        view === "active" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: archiveSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Archive, { className: "size-3.5" }),
+            " Archive"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: trashSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
+            " Trash"
+          ] })
+        ] }),
+        view === "archive" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: restoreSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "size-3.5" }),
+            " Restore"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: trashSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
+            " Move to trash"
+          ] })
+        ] }),
+        view === "trash" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: restoreSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "size-3.5" }),
+            " Restore"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0 || deleteTrade.isPending, onClick: deleteSelectedForever, className: "inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
+            " Delete forever"
+          ] })
+        ] })
+      ] })
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       TradeList,
       {
-        trades: data == null ? void 0 : data.items,
+        trades: visibleTrades,
         isLoading,
         isError,
         total: data == null ? void 0 : data.total,
         offset: offset2,
-        limit
+        limit,
+        selectedIds,
+        onSelectedIdsChange: setSelectedIds
       }
     )
   ] });
+}
+const JOURNAL_BINS_KEY = "profitYellowJournalBins";
+function readBins() {
+  try {
+    const raw = window.localStorage.getItem(JOURNAL_BINS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      archived: new Set(Array.isArray(parsed.archived) ? parsed.archived : []),
+      trashed: new Set(Array.isArray(parsed.trashed) ? parsed.trashed : [])
+    };
+  } catch {
+    return { archived: /* @__PURE__ */ new Set(), trashed: /* @__PURE__ */ new Set() };
+  }
+}
+function saveBins(bins) {
+  window.localStorage.setItem(
+    JOURNAL_BINS_KEY,
+    JSON.stringify({
+      archived: [...bins.archived],
+      trashed: [...bins.trashed]
+    })
+  );
 }
 function AiFieldConfirm({
   aiSuggested,
@@ -52246,19 +53428,6 @@ function Label({
       "data-slot": "label",
       className: cn(
         "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        className
-      ),
-      ...props
-    }
-  );
-}
-function Textarea({ className, ...props }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "textarea",
-    {
-      "data-slot": "textarea",
-      className: cn(
-        "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
         className
       ),
       ...props
@@ -52377,7 +53546,7 @@ const INPUT_VALIDATION_RULES = {
 };
 const FORM_ERROR_TYPE = "form";
 const ROOT_ERROR_TYPE = "root";
-const HookFormControlContext = o.createContext(null);
+const HookFormControlContext = React$4.createContext(null);
 HookFormControlContext.displayName = "HookFormControlContext";
 var getProxyFormState = (formState, control, localProxyFormState, isRoot = true) => {
   const result = {
@@ -52396,7 +53565,7 @@ var getProxyFormState = (formState, control, localProxyFormState, isRoot = true)
   }
   return result;
 };
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? o.useLayoutEffect : o.useEffect;
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React$4.useLayoutEffect : React$4.useEffect;
 var isString = (value) => typeof value === "string";
 var generateWatchOutput = (names, _names, formValues, isGlobal, defaultValue) => {
   if (isString(names)) {
@@ -52441,7 +53610,7 @@ function deepEqual(object1, object2, _internal_visited = /* @__PURE__ */ new Wea
   }
   return true;
 }
-const HookFormContext = o.createContext(null);
+const HookFormContext = React$4.createContext(null);
 HookFormContext.displayName = "HookFormContext";
 var appendErrors = (name, validateAllFieldCriteria, errors, type, message2) => validateAllFieldCriteria ? {
   ...errors[name],
@@ -52462,7 +53631,7 @@ var createSubject = () => {
     _observers2.push(observer);
     return {
       unsubscribe: () => {
-        _observers2 = _observers2.filter((o2) => o2 !== observer);
+        _observers2 = _observers2.filter((o) => o !== observer);
       }
     };
   };
@@ -53890,9 +55059,9 @@ function createFormControl(props = {}) {
   };
 }
 function useForm(props = {}) {
-  const _formControl = o.useRef(void 0);
-  const _values = o.useRef(void 0);
-  const [formState, updateFormState] = o.useState({
+  const _formControl = React$4.useRef(void 0);
+  const _values = React$4.useRef(void 0);
+  const [formState, updateFormState] = React$4.useState({
     isDirty: false,
     isValidating: false,
     isLoading: isFunction(props.defaultValues),
@@ -53941,8 +55110,8 @@ function useForm(props = {}) {
     control._formState.isReady = true;
     return sub;
   }, [control]);
-  o.useEffect(() => control._disableForm(props.disabled), [control, props.disabled]);
-  o.useEffect(() => {
+  React$4.useEffect(() => control._disableForm(props.disabled), [control, props.disabled]);
+  React$4.useEffect(() => {
     if (props.mode) {
       control._options.mode = props.mode;
     }
@@ -53950,18 +55119,18 @@ function useForm(props = {}) {
       control._options.reValidateMode = props.reValidateMode;
     }
   }, [control, props.mode, props.reValidateMode]);
-  o.useEffect(() => {
+  React$4.useEffect(() => {
     if (props.errors) {
       control._setErrors(props.errors);
       control._focusError();
     }
   }, [control, props.errors]);
-  o.useEffect(() => {
+  React$4.useEffect(() => {
     props.shouldUnregister && control._subjects.state.next({
       values: control._getWatch()
     });
   }, [control, props.shouldUnregister]);
-  o.useEffect(() => {
+  React$4.useEffect(() => {
     if (control._proxyFormState.isDirty) {
       const isDirty = control._getDirty();
       if (isDirty !== formState.isDirty) {
@@ -53971,7 +55140,7 @@ function useForm(props = {}) {
       }
     }
   }, [control, formState.isDirty]);
-  o.useEffect(() => {
+  React$4.useEffect(() => {
     var _a2;
     if (props.values && !deepEqual(props.values, _values.current)) {
       control._reset(props.values, {
@@ -53987,7 +55156,7 @@ function useForm(props = {}) {
       control._resetDefaultValues();
     }
   }, [control, props.values]);
-  o.useEffect(() => {
+  React$4.useEffect(() => {
     if (!control._state.mount) {
       control._setValid();
       control._state.mount = true;
@@ -53998,7 +55167,7 @@ function useForm(props = {}) {
     }
     control._removeUnmounted();
   });
-  _formControl.current.formState = o.useMemo(() => getProxyFormState(formState, control), [control, formState]);
+  _formControl.current.formState = React$4.useMemo(() => getProxyFormState(formState, control), [control, formState]);
   return _formControl.current;
 }
 const EMPTY_AI_STATE = {
@@ -54437,282 +55606,6 @@ function TradeForm({
     ) })
   ] });
 }
-var jt = (n) => {
-  switch (n) {
-    case "success":
-      return ee;
-    case "info":
-      return ae;
-    case "warning":
-      return oe;
-    case "error":
-      return se;
-    default:
-      return null;
-  }
-}, te = Array(12).fill(0), Yt = ({ visible: n, className: e }) => o.createElement("div", { className: ["sonner-loading-wrapper", e].filter(Boolean).join(" "), "data-visible": n }, o.createElement("div", { className: "sonner-spinner" }, te.map((t, a2) => o.createElement("div", { className: "sonner-loading-bar", key: `spinner-bar-${a2}` })))), ee = o.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, o.createElement("path", { fillRule: "evenodd", d: "M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z", clipRule: "evenodd" })), oe = o.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "currentColor", height: "20", width: "20" }, o.createElement("path", { fillRule: "evenodd", d: "M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z", clipRule: "evenodd" })), ae = o.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, o.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z", clipRule: "evenodd" })), se = o.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, o.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z", clipRule: "evenodd" })), Ot = o.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }, o.createElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }), o.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }));
-var Ft = () => {
-  let [n, e] = o.useState(document.hidden);
-  return o.useEffect(() => {
-    let t = () => {
-      e(document.hidden);
-    };
-    return document.addEventListener("visibilitychange", t), () => window.removeEventListener("visibilitychange", t);
-  }, []), n;
-};
-var bt = 1, yt = class {
-  constructor() {
-    this.subscribe = (e) => (this.subscribers.push(e), () => {
-      let t = this.subscribers.indexOf(e);
-      this.subscribers.splice(t, 1);
-    });
-    this.publish = (e) => {
-      this.subscribers.forEach((t) => t(e));
-    };
-    this.addToast = (e) => {
-      this.publish(e), this.toasts = [...this.toasts, e];
-    };
-    this.create = (e) => {
-      var S2;
-      let { message: t, ...a2 } = e, u2 = typeof (e == null ? void 0 : e.id) == "number" || ((S2 = e.id) == null ? void 0 : S2.length) > 0 ? e.id : bt++, f2 = this.toasts.find((g2) => g2.id === u2), w2 = e.dismissible === void 0 ? true : e.dismissible;
-      return this.dismissedToasts.has(u2) && this.dismissedToasts.delete(u2), f2 ? this.toasts = this.toasts.map((g2) => g2.id === u2 ? (this.publish({ ...g2, ...e, id: u2, title: t }), { ...g2, ...e, id: u2, dismissible: w2, title: t }) : g2) : this.addToast({ title: t, ...a2, dismissible: w2, id: u2 }), u2;
-    };
-    this.dismiss = (e) => (this.dismissedToasts.add(e), e || this.toasts.forEach((t) => {
-      this.subscribers.forEach((a2) => a2({ id: t.id, dismiss: true }));
-    }), this.subscribers.forEach((t) => t({ id: e, dismiss: true })), e);
-    this.message = (e, t) => this.create({ ...t, message: e });
-    this.error = (e, t) => this.create({ ...t, message: e, type: "error" });
-    this.success = (e, t) => this.create({ ...t, type: "success", message: e });
-    this.info = (e, t) => this.create({ ...t, type: "info", message: e });
-    this.warning = (e, t) => this.create({ ...t, type: "warning", message: e });
-    this.loading = (e, t) => this.create({ ...t, type: "loading", message: e });
-    this.promise = (e, t) => {
-      if (!t) return;
-      let a2;
-      t.loading !== void 0 && (a2 = this.create({ ...t, promise: e, type: "loading", message: t.loading, description: typeof t.description != "function" ? t.description : void 0 }));
-      let u2 = e instanceof Promise ? e : e(), f2 = a2 !== void 0, w2, S2 = u2.then(async (i) => {
-        if (w2 = ["resolve", i], o.isValidElement(i)) f2 = false, this.create({ id: a2, type: "default", message: i });
-        else if (ie(i) && !i.ok) {
-          f2 = false;
-          let T2 = typeof t.error == "function" ? await t.error(`HTTP error! status: ${i.status}`) : t.error, F2 = typeof t.description == "function" ? await t.description(`HTTP error! status: ${i.status}`) : t.description;
-          this.create({ id: a2, type: "error", message: T2, description: F2 });
-        } else if (t.success !== void 0) {
-          f2 = false;
-          let T2 = typeof t.success == "function" ? await t.success(i) : t.success, F2 = typeof t.description == "function" ? await t.description(i) : t.description;
-          this.create({ id: a2, type: "success", message: T2, description: F2 });
-        }
-      }).catch(async (i) => {
-        if (w2 = ["reject", i], t.error !== void 0) {
-          f2 = false;
-          let D = typeof t.error == "function" ? await t.error(i) : t.error, T2 = typeof t.description == "function" ? await t.description(i) : t.description;
-          this.create({ id: a2, type: "error", message: D, description: T2 });
-        }
-      }).finally(() => {
-        var i;
-        f2 && (this.dismiss(a2), a2 = void 0), (i = t.finally) == null || i.call(t);
-      }), g2 = () => new Promise((i, D) => S2.then(() => w2[0] === "reject" ? D(w2[1]) : i(w2[1])).catch(D));
-      return typeof a2 != "string" && typeof a2 != "number" ? { unwrap: g2 } : Object.assign(a2, { unwrap: g2 });
-    };
-    this.custom = (e, t) => {
-      let a2 = (t == null ? void 0 : t.id) || bt++;
-      return this.create({ jsx: e(a2), id: a2, ...t }), a2;
-    };
-    this.getActiveToasts = () => this.toasts.filter((e) => !this.dismissedToasts.has(e.id));
-    this.subscribers = [], this.toasts = [], this.dismissedToasts = /* @__PURE__ */ new Set();
-  }
-}, v = new yt(), ne = (n, e) => {
-  let t = (e == null ? void 0 : e.id) || bt++;
-  return v.addToast({ title: n, ...e, id: t }), t;
-}, ie = (n) => n && typeof n == "object" && "ok" in n && typeof n.ok == "boolean" && "status" in n && typeof n.status == "number", le = ne, ce = () => v.toasts, de = () => v.getActiveToasts(), ue = Object.assign(le, { success: v.success, info: v.info, warning: v.warning, error: v.error, custom: v.custom, message: v.message, promise: v.promise, dismiss: v.dismiss, loading: v.loading }, { getHistory: ce, getToasts: de });
-function wt(n, { insertAt: e } = {}) {
-  if (typeof document == "undefined") return;
-  let t = document.head || document.getElementsByTagName("head")[0], a2 = document.createElement("style");
-  a2.type = "text/css", e === "top" && t.firstChild ? t.insertBefore(a2, t.firstChild) : t.appendChild(a2), a2.styleSheet ? a2.styleSheet.cssText = n : a2.appendChild(document.createTextNode(n));
-}
-wt(`:where(html[dir="ltr"]),:where([data-sonner-toaster][dir="ltr"]){--toast-icon-margin-start: -3px;--toast-icon-margin-end: 4px;--toast-svg-margin-start: -1px;--toast-svg-margin-end: 0px;--toast-button-margin-start: auto;--toast-button-margin-end: 0;--toast-close-button-start: 0;--toast-close-button-end: unset;--toast-close-button-transform: translate(-35%, -35%)}:where(html[dir="rtl"]),:where([data-sonner-toaster][dir="rtl"]){--toast-icon-margin-start: 4px;--toast-icon-margin-end: -3px;--toast-svg-margin-start: 0px;--toast-svg-margin-end: -1px;--toast-button-margin-start: 0;--toast-button-margin-end: auto;--toast-close-button-start: unset;--toast-close-button-end: 0;--toast-close-button-transform: translate(35%, -35%)}:where([data-sonner-toaster]){position:fixed;width:var(--width);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;--gray1: hsl(0, 0%, 99%);--gray2: hsl(0, 0%, 97.3%);--gray3: hsl(0, 0%, 95.1%);--gray4: hsl(0, 0%, 93%);--gray5: hsl(0, 0%, 90.9%);--gray6: hsl(0, 0%, 88.7%);--gray7: hsl(0, 0%, 85.8%);--gray8: hsl(0, 0%, 78%);--gray9: hsl(0, 0%, 56.1%);--gray10: hsl(0, 0%, 52.3%);--gray11: hsl(0, 0%, 43.5%);--gray12: hsl(0, 0%, 9%);--border-radius: 8px;box-sizing:border-box;padding:0;margin:0;list-style:none;outline:none;z-index:999999999;transition:transform .4s ease}:where([data-sonner-toaster][data-lifted="true"]){transform:translateY(-10px)}@media (hover: none) and (pointer: coarse){:where([data-sonner-toaster][data-lifted="true"]){transform:none}}:where([data-sonner-toaster][data-x-position="right"]){right:var(--offset-right)}:where([data-sonner-toaster][data-x-position="left"]){left:var(--offset-left)}:where([data-sonner-toaster][data-x-position="center"]){left:50%;transform:translate(-50%)}:where([data-sonner-toaster][data-y-position="top"]){top:var(--offset-top)}:where([data-sonner-toaster][data-y-position="bottom"]){bottom:var(--offset-bottom)}:where([data-sonner-toast]){--y: translateY(100%);--lift-amount: calc(var(--lift) * var(--gap));z-index:var(--z-index);position:absolute;opacity:0;transform:var(--y);filter:blur(0);touch-action:none;transition:transform .4s,opacity .4s,height .4s,box-shadow .2s;box-sizing:border-box;outline:none;overflow-wrap:anywhere}:where([data-sonner-toast][data-styled="true"]){padding:16px;background:var(--normal-bg);border:1px solid var(--normal-border);color:var(--normal-text);border-radius:var(--border-radius);box-shadow:0 4px 12px #0000001a;width:var(--width);font-size:13px;display:flex;align-items:center;gap:6px}:where([data-sonner-toast]:focus-visible){box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast][data-y-position="top"]){top:0;--y: translateY(-100%);--lift: 1;--lift-amount: calc(1 * var(--gap))}:where([data-sonner-toast][data-y-position="bottom"]){bottom:0;--y: translateY(100%);--lift: -1;--lift-amount: calc(var(--lift) * var(--gap))}:where([data-sonner-toast]) :where([data-description]){font-weight:400;line-height:1.4;color:inherit}:where([data-sonner-toast]) :where([data-title]){font-weight:500;line-height:1.5;color:inherit}:where([data-sonner-toast]) :where([data-icon]){display:flex;height:16px;width:16px;position:relative;justify-content:flex-start;align-items:center;flex-shrink:0;margin-left:var(--toast-icon-margin-start);margin-right:var(--toast-icon-margin-end)}:where([data-sonner-toast][data-promise="true"]) :where([data-icon])>svg{opacity:0;transform:scale(.8);transform-origin:center;animation:sonner-fade-in .3s ease forwards}:where([data-sonner-toast]) :where([data-icon])>*{flex-shrink:0}:where([data-sonner-toast]) :where([data-icon]) svg{margin-left:var(--toast-svg-margin-start);margin-right:var(--toast-svg-margin-end)}:where([data-sonner-toast]) :where([data-content]){display:flex;flex-direction:column;gap:2px}[data-sonner-toast][data-styled=true] [data-button]{border-radius:4px;padding-left:8px;padding-right:8px;height:24px;font-size:12px;color:var(--normal-bg);background:var(--normal-text);margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end);border:none;cursor:pointer;outline:none;display:flex;align-items:center;flex-shrink:0;transition:opacity .4s,box-shadow .2s}:where([data-sonner-toast]) :where([data-button]):focus-visible{box-shadow:0 0 0 2px #0006}:where([data-sonner-toast]) :where([data-button]):first-of-type{margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end)}:where([data-sonner-toast]) :where([data-cancel]){color:var(--normal-text);background:rgba(0,0,0,.08)}:where([data-sonner-toast][data-theme="dark"]) :where([data-cancel]){background:rgba(255,255,255,.3)}:where([data-sonner-toast]) :where([data-close-button]){position:absolute;left:var(--toast-close-button-start);right:var(--toast-close-button-end);top:0;height:20px;width:20px;display:flex;justify-content:center;align-items:center;padding:0;color:var(--gray12);border:1px solid var(--gray4);transform:var(--toast-close-button-transform);border-radius:50%;cursor:pointer;z-index:1;transition:opacity .1s,background .2s,border-color .2s}[data-sonner-toast] [data-close-button]{background:var(--gray1)}:where([data-sonner-toast]) :where([data-close-button]):focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast]) :where([data-disabled="true"]){cursor:not-allowed}:where([data-sonner-toast]):hover :where([data-close-button]):hover{background:var(--gray2);border-color:var(--gray5)}:where([data-sonner-toast][data-swiping="true"]):before{content:"";position:absolute;left:-50%;right:-50%;height:100%;z-index:-1}:where([data-sonner-toast][data-y-position="top"][data-swiping="true"]):before{bottom:50%;transform:scaleY(3) translateY(50%)}:where([data-sonner-toast][data-y-position="bottom"][data-swiping="true"]):before{top:50%;transform:scaleY(3) translateY(-50%)}:where([data-sonner-toast][data-swiping="false"][data-removed="true"]):before{content:"";position:absolute;inset:0;transform:scaleY(2)}:where([data-sonner-toast]):after{content:"";position:absolute;left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}:where([data-sonner-toast][data-mounted="true"]){--y: translateY(0);opacity:1}:where([data-sonner-toast][data-expanded="false"][data-front="false"]){--scale: var(--toasts-before) * .05 + 1;--y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}:where([data-sonner-toast])>*{transition:opacity .4s}:where([data-sonner-toast][data-expanded="false"][data-front="false"][data-styled="true"])>*{opacity:0}:where([data-sonner-toast][data-visible="false"]){opacity:0;pointer-events:none}:where([data-sonner-toast][data-mounted="true"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}:where([data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"]){--y: translateY(calc(var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"]){--y: translateY(40%);opacity:0;transition:transform .5s,opacity .2s}:where([data-sonner-toast][data-removed="true"][data-front="false"]):before{height:calc(var(--initial-height) + 20%)}[data-sonner-toast][data-swiping=true]{transform:var(--y) translateY(var(--swipe-amount-y, 0px)) translate(var(--swipe-amount-x, 0px));transition:none}[data-sonner-toast][data-swiped=true]{user-select:none}[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],[data-sonner-toast][data-swipe-out=true][data-y-position=top]{animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:forwards}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{animation-name:swipe-out-left}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{animation-name:swipe-out-right}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{animation-name:swipe-out-up}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{animation-name:swipe-out-down}@keyframes swipe-out-left{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) - 100%));opacity:0}}@keyframes swipe-out-right{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) + 100%));opacity:0}}@keyframes swipe-out-up{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}@keyframes swipe-out-down{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}@media (max-width: 600px){[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);left:var(--mobile-offset-left);width:100%}[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}[data-sonner-toaster] [data-sonner-toast]{left:0;right:0;width:calc(100% - var(--mobile-offset-left) * 2)}[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);right:var(--mobile-offset-right);transform:none}}[data-sonner-toaster][data-theme=light]{--normal-bg: #fff;--normal-border: var(--gray4);--normal-text: var(--gray12);--success-bg: hsl(143, 85%, 96%);--success-border: hsl(145, 92%, 91%);--success-text: hsl(140, 100%, 27%);--info-bg: hsl(208, 100%, 97%);--info-border: hsl(221, 91%, 91%);--info-text: hsl(210, 92%, 45%);--warning-bg: hsl(49, 100%, 97%);--warning-border: hsl(49, 91%, 91%);--warning-text: hsl(31, 92%, 45%);--error-bg: hsl(359, 100%, 97%);--error-border: hsl(359, 100%, 94%);--error-text: hsl(360, 100%, 45%)}[data-sonner-toaster][data-theme=light] [data-sonner-toast][data-invert=true]{--normal-bg: #000;--normal-border: hsl(0, 0%, 20%);--normal-text: var(--gray1)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast][data-invert=true]{--normal-bg: #fff;--normal-border: var(--gray3);--normal-text: var(--gray12)}[data-sonner-toaster][data-theme=dark]{--normal-bg: #000;--normal-bg-hover: hsl(0, 0%, 12%);--normal-border: hsl(0, 0%, 20%);--normal-border-hover: hsl(0, 0%, 25%);--normal-text: var(--gray1);--success-bg: hsl(150, 100%, 6%);--success-border: hsl(147, 100%, 12%);--success-text: hsl(150, 86%, 65%);--info-bg: hsl(215, 100%, 6%);--info-border: hsl(223, 100%, 12%);--info-text: hsl(216, 87%, 65%);--warning-bg: hsl(64, 100%, 6%);--warning-border: hsl(60, 100%, 12%);--warning-text: hsl(46, 87%, 65%);--error-bg: hsl(358, 76%, 10%);--error-border: hsl(357, 89%, 16%);--error-text: hsl(358, 100%, 81%)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]{background:var(--normal-bg);border-color:var(--normal-border);color:var(--normal-text)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]:hover{background:var(--normal-bg-hover);border-color:var(--normal-border-hover)}[data-rich-colors=true][data-sonner-toast][data-type=success],[data-rich-colors=true][data-sonner-toast][data-type=success] [data-close-button]{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}[data-rich-colors=true][data-sonner-toast][data-type=info],[data-rich-colors=true][data-sonner-toast][data-type=info] [data-close-button]{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}[data-rich-colors=true][data-sonner-toast][data-type=warning],[data-rich-colors=true][data-sonner-toast][data-type=warning] [data-close-button]{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}[data-rich-colors=true][data-sonner-toast][data-type=error],[data-rich-colors=true][data-sonner-toast][data-type=error] [data-close-button]{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text)}.sonner-loading-wrapper{--size: 16px;height:var(--size);width:var(--size);position:absolute;inset:0;z-index:10}.sonner-loading-wrapper[data-visible=false]{transform-origin:center;animation:sonner-fade-out .2s ease forwards}.sonner-spinner{position:relative;top:50%;left:50%;height:var(--size);width:var(--size)}.sonner-loading-bar{animation:sonner-spin 1.2s linear infinite;background:var(--gray11);border-radius:6px;height:8%;left:-10%;position:absolute;top:-3.9%;width:24%}.sonner-loading-bar:nth-child(1){animation-delay:-1.2s;transform:rotate(.0001deg) translate(146%)}.sonner-loading-bar:nth-child(2){animation-delay:-1.1s;transform:rotate(30deg) translate(146%)}.sonner-loading-bar:nth-child(3){animation-delay:-1s;transform:rotate(60deg) translate(146%)}.sonner-loading-bar:nth-child(4){animation-delay:-.9s;transform:rotate(90deg) translate(146%)}.sonner-loading-bar:nth-child(5){animation-delay:-.8s;transform:rotate(120deg) translate(146%)}.sonner-loading-bar:nth-child(6){animation-delay:-.7s;transform:rotate(150deg) translate(146%)}.sonner-loading-bar:nth-child(7){animation-delay:-.6s;transform:rotate(180deg) translate(146%)}.sonner-loading-bar:nth-child(8){animation-delay:-.5s;transform:rotate(210deg) translate(146%)}.sonner-loading-bar:nth-child(9){animation-delay:-.4s;transform:rotate(240deg) translate(146%)}.sonner-loading-bar:nth-child(10){animation-delay:-.3s;transform:rotate(270deg) translate(146%)}.sonner-loading-bar:nth-child(11){animation-delay:-.2s;transform:rotate(300deg) translate(146%)}.sonner-loading-bar:nth-child(12){animation-delay:-.1s;transform:rotate(330deg) translate(146%)}@keyframes sonner-fade-in{0%{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes sonner-fade-out{0%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}@keyframes sonner-spin{0%{opacity:1}to{opacity:.15}}@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*,.sonner-loading-bar{transition:none!important;animation:none!important}}.sonner-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center;transition:opacity .2s,transform .2s}.sonner-loader[data-visible=false]{opacity:0;transform:scale(.8) translate(-50%,-50%)}
-`);
-function tt(n) {
-  return n.label !== void 0;
-}
-var pe = 3, me = "32px", ge = "16px", Wt = 4e3, he = 356, be = 14, ye = 20, we = 200;
-function M(...n) {
-  return n.filter(Boolean).join(" ");
-}
-function xe(n) {
-  let [e, t] = n.split("-"), a2 = [];
-  return e && a2.push(e), t && a2.push(t), a2;
-}
-var ve = (n) => {
-  var Dt, Pt, Nt, Bt, Ct, kt, It, Mt, Ht, At, Lt;
-  let { invert: e, toast: t, unstyled: a2, interacting: u2, setHeights: f2, visibleToasts: w2, heights: S2, index: g2, toasts: i, expanded: D, removeToast: T2, defaultRichColors: F2, closeButton: et2, style: ut2, cancelButtonStyle: ft2, actionButtonStyle: l2, className: ot2 = "", descriptionClassName: at = "", duration: X2, position: st2, gap: pt, loadingIcon: rt2, expandByDefault: B2, classNames: s, icons: P2, closeButtonAriaLabel: nt2 = "Close toast", pauseWhenPageIsHidden: it2 } = n, [Y2, C2] = o.useState(null), [lt, J2] = o.useState(null), [W2, H2] = o.useState(false), [A, mt] = o.useState(false), [L2, z2] = o.useState(false), [ct2, d2] = o.useState(false), [h2, y2] = o.useState(false), [R2, j2] = o.useState(0), [p2, _2] = o.useState(0), O2 = o.useRef(t.duration || X2 || Wt), G2 = o.useRef(null), k2 = o.useRef(null), Vt = g2 === 0, Ut = g2 + 1 <= w2, N2 = t.type, V2 = t.dismissible !== false, Kt = t.className || "", Xt = t.descriptionClassName || "", dt = o.useMemo(() => S2.findIndex((r2) => r2.toastId === t.id) || 0, [S2, t.id]), Jt = o.useMemo(() => {
-    var r2;
-    return (r2 = t.closeButton) != null ? r2 : et2;
-  }, [t.closeButton, et2]), Tt = o.useMemo(() => t.duration || X2 || Wt, [t.duration, X2]), gt2 = o.useRef(0), U2 = o.useRef(0), St = o.useRef(0), K2 = o.useRef(null), [Gt, Qt] = st2.split("-"), Rt = o.useMemo(() => S2.reduce((r2, m2, c2) => c2 >= dt ? r2 : r2 + m2.height, 0), [S2, dt]), Et = Ft(), qt = t.invert || e, ht = N2 === "loading";
-  U2.current = o.useMemo(() => dt * pt + Rt, [dt, Rt]), o.useEffect(() => {
-    O2.current = Tt;
-  }, [Tt]), o.useEffect(() => {
-    H2(true);
-  }, []), o.useEffect(() => {
-    let r2 = k2.current;
-    if (r2) {
-      let m2 = r2.getBoundingClientRect().height;
-      return _2(m2), f2((c2) => [{ toastId: t.id, height: m2, position: t.position }, ...c2]), () => f2((c2) => c2.filter((b2) => b2.toastId !== t.id));
-    }
-  }, [f2, t.id]), o.useLayoutEffect(() => {
-    if (!W2) return;
-    let r2 = k2.current, m2 = r2.style.height;
-    r2.style.height = "auto";
-    let c2 = r2.getBoundingClientRect().height;
-    r2.style.height = m2, _2(c2), f2((b2) => b2.find((x2) => x2.toastId === t.id) ? b2.map((x2) => x2.toastId === t.id ? { ...x2, height: c2 } : x2) : [{ toastId: t.id, height: c2, position: t.position }, ...b2]);
-  }, [W2, t.title, t.description, f2, t.id]);
-  let $2 = o.useCallback(() => {
-    mt(true), j2(U2.current), f2((r2) => r2.filter((m2) => m2.toastId !== t.id)), setTimeout(() => {
-      T2(t);
-    }, we);
-  }, [t, T2, f2, U2]);
-  o.useEffect(() => {
-    if (t.promise && N2 === "loading" || t.duration === 1 / 0 || t.type === "loading") return;
-    let r2;
-    return D || u2 || it2 && Et ? (() => {
-      if (St.current < gt2.current) {
-        let b2 = (/* @__PURE__ */ new Date()).getTime() - gt2.current;
-        O2.current = O2.current - b2;
-      }
-      St.current = (/* @__PURE__ */ new Date()).getTime();
-    })() : (() => {
-      O2.current !== 1 / 0 && (gt2.current = (/* @__PURE__ */ new Date()).getTime(), r2 = setTimeout(() => {
-        var b2;
-        (b2 = t.onAutoClose) == null || b2.call(t, t), $2();
-      }, O2.current));
-    })(), () => clearTimeout(r2);
-  }, [D, u2, t, N2, it2, Et, $2]), o.useEffect(() => {
-    t.delete && $2();
-  }, [$2, t.delete]);
-  function Zt() {
-    var r2, m2, c2;
-    return P2 != null && P2.loading ? o.createElement("div", { className: M(s == null ? void 0 : s.loader, (r2 = t == null ? void 0 : t.classNames) == null ? void 0 : r2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, P2.loading) : rt2 ? o.createElement("div", { className: M(s == null ? void 0 : s.loader, (m2 = t == null ? void 0 : t.classNames) == null ? void 0 : m2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, rt2) : o.createElement(Yt, { className: M(s == null ? void 0 : s.loader, (c2 = t == null ? void 0 : t.classNames) == null ? void 0 : c2.loader), visible: N2 === "loading" });
-  }
-  return o.createElement("li", { tabIndex: 0, ref: k2, className: M(ot2, Kt, s == null ? void 0 : s.toast, (Dt = t == null ? void 0 : t.classNames) == null ? void 0 : Dt.toast, s == null ? void 0 : s.default, s == null ? void 0 : s[N2], (Pt = t == null ? void 0 : t.classNames) == null ? void 0 : Pt[N2]), "data-sonner-toast": "", "data-rich-colors": (Nt = t.richColors) != null ? Nt : F2, "data-styled": !(t.jsx || t.unstyled || a2), "data-mounted": W2, "data-promise": !!t.promise, "data-swiped": h2, "data-removed": A, "data-visible": Ut, "data-y-position": Gt, "data-x-position": Qt, "data-index": g2, "data-front": Vt, "data-swiping": L2, "data-dismissible": V2, "data-type": N2, "data-invert": qt, "data-swipe-out": ct2, "data-swipe-direction": lt, "data-expanded": !!(D || B2 && W2), style: { "--index": g2, "--toasts-before": g2, "--z-index": i.length - g2, "--offset": `${A ? R2 : U2.current}px`, "--initial-height": B2 ? "auto" : `${p2}px`, ...ut2, ...t.style }, onDragEnd: () => {
-    z2(false), C2(null), K2.current = null;
-  }, onPointerDown: (r2) => {
-    ht || !V2 || (G2.current = /* @__PURE__ */ new Date(), j2(U2.current), r2.target.setPointerCapture(r2.pointerId), r2.target.tagName !== "BUTTON" && (z2(true), K2.current = { x: r2.clientX, y: r2.clientY }));
-  }, onPointerUp: () => {
-    var x2, Q2, q2, Z2;
-    if (ct2 || !V2) return;
-    K2.current = null;
-    let r2 = Number(((x2 = k2.current) == null ? void 0 : x2.style.getPropertyValue("--swipe-amount-x").replace("px", "")) || 0), m2 = Number(((Q2 = k2.current) == null ? void 0 : Q2.style.getPropertyValue("--swipe-amount-y").replace("px", "")) || 0), c2 = (/* @__PURE__ */ new Date()).getTime() - ((q2 = G2.current) == null ? void 0 : q2.getTime()), b2 = Y2 === "x" ? r2 : m2, I = Math.abs(b2) / c2;
-    if (Math.abs(b2) >= ye || I > 0.11) {
-      j2(U2.current), (Z2 = t.onDismiss) == null || Z2.call(t, t), J2(Y2 === "x" ? r2 > 0 ? "right" : "left" : m2 > 0 ? "down" : "up"), $2(), d2(true), y2(false);
-      return;
-    }
-    z2(false), C2(null);
-  }, onPointerMove: (r2) => {
-    var Q2, q2, Z2, zt;
-    if (!K2.current || !V2 || ((Q2 = window.getSelection()) == null ? void 0 : Q2.toString().length) > 0) return;
-    let c2 = r2.clientY - K2.current.y, b2 = r2.clientX - K2.current.x, I = (q2 = n.swipeDirections) != null ? q2 : xe(st2);
-    !Y2 && (Math.abs(b2) > 1 || Math.abs(c2) > 1) && C2(Math.abs(b2) > Math.abs(c2) ? "x" : "y");
-    let x2 = { x: 0, y: 0 };
-    Y2 === "y" ? (I.includes("top") || I.includes("bottom")) && (I.includes("top") && c2 < 0 || I.includes("bottom") && c2 > 0) && (x2.y = c2) : Y2 === "x" && (I.includes("left") || I.includes("right")) && (I.includes("left") && b2 < 0 || I.includes("right") && b2 > 0) && (x2.x = b2), (Math.abs(x2.x) > 0 || Math.abs(x2.y) > 0) && y2(true), (Z2 = k2.current) == null || Z2.style.setProperty("--swipe-amount-x", `${x2.x}px`), (zt = k2.current) == null || zt.style.setProperty("--swipe-amount-y", `${x2.y}px`);
-  } }, Jt && !t.jsx ? o.createElement("button", { "aria-label": nt2, "data-disabled": ht, "data-close-button": true, onClick: ht || !V2 ? () => {
-  } : () => {
-    var r2;
-    $2(), (r2 = t.onDismiss) == null || r2.call(t, t);
-  }, className: M(s == null ? void 0 : s.closeButton, (Bt = t == null ? void 0 : t.classNames) == null ? void 0 : Bt.closeButton) }, (Ct = P2 == null ? void 0 : P2.close) != null ? Ct : Ot) : null, t.jsx || reactExports.isValidElement(t.title) ? t.jsx ? t.jsx : typeof t.title == "function" ? t.title() : t.title : o.createElement(o.Fragment, null, N2 || t.icon || t.promise ? o.createElement("div", { "data-icon": "", className: M(s == null ? void 0 : s.icon, (kt = t == null ? void 0 : t.classNames) == null ? void 0 : kt.icon) }, t.promise || t.type === "loading" && !t.icon ? t.icon || Zt() : null, t.type !== "loading" ? t.icon || (P2 == null ? void 0 : P2[N2]) || jt(N2) : null) : null, o.createElement("div", { "data-content": "", className: M(s == null ? void 0 : s.content, (It = t == null ? void 0 : t.classNames) == null ? void 0 : It.content) }, o.createElement("div", { "data-title": "", className: M(s == null ? void 0 : s.title, (Mt = t == null ? void 0 : t.classNames) == null ? void 0 : Mt.title) }, typeof t.title == "function" ? t.title() : t.title), t.description ? o.createElement("div", { "data-description": "", className: M(at, Xt, s == null ? void 0 : s.description, (Ht = t == null ? void 0 : t.classNames) == null ? void 0 : Ht.description) }, typeof t.description == "function" ? t.description() : t.description) : null), reactExports.isValidElement(t.cancel) ? t.cancel : t.cancel && tt(t.cancel) ? o.createElement("button", { "data-button": true, "data-cancel": true, style: t.cancelButtonStyle || ft2, onClick: (r2) => {
-    var m2, c2;
-    tt(t.cancel) && V2 && ((c2 = (m2 = t.cancel).onClick) == null || c2.call(m2, r2), $2());
-  }, className: M(s == null ? void 0 : s.cancelButton, (At = t == null ? void 0 : t.classNames) == null ? void 0 : At.cancelButton) }, t.cancel.label) : null, reactExports.isValidElement(t.action) ? t.action : t.action && tt(t.action) ? o.createElement("button", { "data-button": true, "data-action": true, style: t.actionButtonStyle || l2, onClick: (r2) => {
-    var m2, c2;
-    tt(t.action) && ((c2 = (m2 = t.action).onClick) == null || c2.call(m2, r2), !r2.defaultPrevented && $2());
-  }, className: M(s == null ? void 0 : s.actionButton, (Lt = t == null ? void 0 : t.classNames) == null ? void 0 : Lt.actionButton) }, t.action.label) : null));
-};
-function _t() {
-  if (typeof window == "undefined" || typeof document == "undefined") return "ltr";
-  let n = document.documentElement.getAttribute("dir");
-  return n === "auto" || !n ? window.getComputedStyle(document.documentElement).direction : n;
-}
-function Te(n, e) {
-  let t = {};
-  return [n, e].forEach((a2, u2) => {
-    let f2 = u2 === 1, w2 = f2 ? "--mobile-offset" : "--offset", S2 = f2 ? ge : me;
-    function g2(i) {
-      ["top", "right", "bottom", "left"].forEach((D) => {
-        t[`${w2}-${D}`] = typeof i == "number" ? `${i}px` : i;
-      });
-    }
-    typeof a2 == "number" || typeof a2 == "string" ? g2(a2) : typeof a2 == "object" ? ["top", "right", "bottom", "left"].forEach((i) => {
-      a2[i] === void 0 ? t[`${w2}-${i}`] = S2 : t[`${w2}-${i}`] = typeof a2[i] == "number" ? `${a2[i]}px` : a2[i];
-    }) : g2(S2);
-  }), t;
-}
-reactExports.forwardRef(function(e, t) {
-  let { invert: a2, position: u2 = "bottom-right", hotkey: f2 = ["altKey", "KeyT"], expand: w2, closeButton: S2, className: g2, offset: i, mobileOffset: D, theme: T2 = "light", richColors: F2, duration: et2, style: ut2, visibleToasts: ft2 = pe, toastOptions: l2, dir: ot2 = _t(), gap: at = be, loadingIcon: X2, icons: st2, containerAriaLabel: pt = "Notifications", pauseWhenPageIsHidden: rt2 } = e, [B2, s] = o.useState([]), P2 = o.useMemo(() => Array.from(new Set([u2].concat(B2.filter((d2) => d2.position).map((d2) => d2.position)))), [B2, u2]), [nt2, it2] = o.useState([]), [Y2, C2] = o.useState(false), [lt, J2] = o.useState(false), [W2, H2] = o.useState(T2 !== "system" ? T2 : typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), A = o.useRef(null), mt = f2.join("+").replace(/Key/g, "").replace(/Digit/g, ""), L2 = o.useRef(null), z2 = o.useRef(false), ct2 = o.useCallback((d2) => {
-    s((h2) => {
-      var y2;
-      return (y2 = h2.find((R2) => R2.id === d2.id)) != null && y2.delete || v.dismiss(d2.id), h2.filter(({ id: R2 }) => R2 !== d2.id);
-    });
-  }, []);
-  return o.useEffect(() => v.subscribe((d2) => {
-    if (d2.dismiss) {
-      s((h2) => h2.map((y2) => y2.id === d2.id ? { ...y2, delete: true } : y2));
-      return;
-    }
-    setTimeout(() => {
-      vt.flushSync(() => {
-        s((h2) => {
-          let y2 = h2.findIndex((R2) => R2.id === d2.id);
-          return y2 !== -1 ? [...h2.slice(0, y2), { ...h2[y2], ...d2 }, ...h2.slice(y2 + 1)] : [d2, ...h2];
-        });
-      });
-    });
-  }), []), o.useEffect(() => {
-    if (T2 !== "system") {
-      H2(T2);
-      return;
-    }
-    if (T2 === "system" && (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? H2("dark") : H2("light")), typeof window == "undefined") return;
-    let d2 = window.matchMedia("(prefers-color-scheme: dark)");
-    try {
-      d2.addEventListener("change", ({ matches: h2 }) => {
-        H2(h2 ? "dark" : "light");
-      });
-    } catch (h2) {
-      d2.addListener(({ matches: y2 }) => {
-        try {
-          H2(y2 ? "dark" : "light");
-        } catch (R2) {
-          console.error(R2);
-        }
-      });
-    }
-  }, [T2]), o.useEffect(() => {
-    B2.length <= 1 && C2(false);
-  }, [B2]), o.useEffect(() => {
-    let d2 = (h2) => {
-      var R2, j2;
-      f2.every((p2) => h2[p2] || h2.code === p2) && (C2(true), (R2 = A.current) == null || R2.focus()), h2.code === "Escape" && (document.activeElement === A.current || (j2 = A.current) != null && j2.contains(document.activeElement)) && C2(false);
-    };
-    return document.addEventListener("keydown", d2), () => document.removeEventListener("keydown", d2);
-  }, [f2]), o.useEffect(() => {
-    if (A.current) return () => {
-      L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null, z2.current = false);
-    };
-  }, [A.current]), o.createElement("section", { ref: t, "aria-label": `${pt} ${mt}`, tabIndex: -1, "aria-live": "polite", "aria-relevant": "additions text", "aria-atomic": "false", suppressHydrationWarning: true }, P2.map((d2, h2) => {
-    var j2;
-    let [y2, R2] = d2.split("-");
-    return B2.length ? o.createElement("ol", { key: d2, dir: ot2 === "auto" ? _t() : ot2, tabIndex: -1, ref: A, className: g2, "data-sonner-toaster": true, "data-theme": W2, "data-y-position": y2, "data-lifted": Y2 && B2.length > 1 && !w2, "data-x-position": R2, style: { "--front-toast-height": `${((j2 = nt2[0]) == null ? void 0 : j2.height) || 0}px`, "--width": `${he}px`, "--gap": `${at}px`, ...ut2, ...Te(i, D) }, onBlur: (p2) => {
-      z2.current && !p2.currentTarget.contains(p2.relatedTarget) && (z2.current = false, L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null));
-    }, onFocus: (p2) => {
-      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || z2.current || (z2.current = true, L2.current = p2.relatedTarget);
-    }, onMouseEnter: () => C2(true), onMouseMove: () => C2(true), onMouseLeave: () => {
-      lt || C2(false);
-    }, onDragEnd: () => C2(false), onPointerDown: (p2) => {
-      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || J2(true);
-    }, onPointerUp: () => J2(false) }, B2.filter((p2) => !p2.position && h2 === 0 || p2.position === d2).map((p2, _2) => {
-      var O2, G2;
-      return o.createElement(ve, { key: p2.id, icons: st2, index: _2, toast: p2, defaultRichColors: F2, duration: (O2 = l2 == null ? void 0 : l2.duration) != null ? O2 : et2, className: l2 == null ? void 0 : l2.className, descriptionClassName: l2 == null ? void 0 : l2.descriptionClassName, invert: a2, visibleToasts: ft2, closeButton: (G2 = l2 == null ? void 0 : l2.closeButton) != null ? G2 : S2, interacting: lt, position: d2, style: l2 == null ? void 0 : l2.style, unstyled: l2 == null ? void 0 : l2.unstyled, classNames: l2 == null ? void 0 : l2.classNames, cancelButtonStyle: l2 == null ? void 0 : l2.cancelButtonStyle, actionButtonStyle: l2 == null ? void 0 : l2.actionButtonStyle, removeToast: ct2, toasts: B2.filter((k2) => k2.position == p2.position), heights: nt2.filter((k2) => k2.position == p2.position), setHeights: it2, expandByDefault: w2, gap: at, loadingIcon: X2, expanded: Y2, pauseWhenPageIsHidden: rt2, swipeDirections: e.swipeDirections });
-    })) : null;
-  }));
-});
 function NewTrade() {
   const navigate = useNavigate();
   const createTrade = useCreateTrade();
@@ -54806,7 +55699,7 @@ function Settings() {
       setCopied(false);
     }
   };
-  const endpointUrl = `${window.location.origin}/api/capture`;
+  const endpointUrl = window.location.origin;
   const [apiKey, setApiKey] = reactExports.useState("");
   const [showKey, setShowKey] = reactExports.useState(false);
   const [keySaved, setKeySaved] = reactExports.useState(false);
@@ -55016,11 +55909,11 @@ function Settings() {
     /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { "data-ocid": "settings.extension.card", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { children: "Chrome Extension" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardDescription, { children: "A browser extension that lives on TradingView and turns a finished trade into a draft journal entry — automatically." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(CardDescription, { children: "Sign in with the same Internet Identity on each computer. Open Journal and choose Link this device once per Chrome profile. Keep the site open to sync saved trades, notes, tags and screenshots." })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-5 text-sm", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "What it captures" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Optional chart capture" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("ul", { className: "list-disc space-y-1 pl-5 text-muted-foreground", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "A screenshot of your TradingView chart at the moment you log the trade." }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "The ticker symbol shown on the chart." }),
@@ -55032,17 +55925,21 @@ function Settings() {
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "What it does" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "How chart capture works" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-muted-foreground", children: [
-            "When you trigger the extension on a TradingView chart, it gathers the details above and sends them to Bias Journal using your API token. Bias Journal creates a",
+            "When you trigger the extension on a TradingView chart, it gathers the details above, opens this Caffeine app, and hands the capture to the app using your API token. Profit Yellow creates a",
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-foreground", children: "draft trade" }),
             " ",
             "pre-filled with the symbol, direction, prices, size, realized P&L, and reflection notes. The draft is yours to review and edit before it becomes a permanent journal entry — nothing is committed until you save it."
           ] })
         ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2 rounded-md border border-border/60 bg-muted/30 p-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Journal sync" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground", children: "Use the full Profit Yellow extension on Windows and macOS. Synced records appear in the Profit Yellow sync section of Journal. The API token below is only for optional chart capture." })
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Endpoint URL" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Caffeine app URL" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             Input,
             {
@@ -55054,13 +55951,13 @@ function Settings() {
           )
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Method" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-xs", children: "POST" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Import method" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-xs", children: "Extension bridge to logged-in app" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Headers" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs", children: `Authorization: Bearer <your-api-token>
-Content-Type: application/json` })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Authentication" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs", children: `Paste the API token into the extension.
+The extension passes it to the Caffeine app bridge.` })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Token format" }),
@@ -55350,6 +56247,7 @@ function AudioRecorder({ onRecap }) {
   const [state, setState] = reactExports.useState("idle");
   const [elapsed, setElapsed] = reactExports.useState(0);
   const [audioUrl, setAudioUrl] = reactExports.useState(null);
+  const [audioMeta, setAudioMeta] = reactExports.useState(null);
   const [transcript, setTranscript] = reactExports.useState("");
   const [error, setError] = reactExports.useState(null);
   const [audioStorageKey, setAudioStorageKey] = reactExports.useState(null);
@@ -55357,18 +56255,28 @@ function AudioRecorder({ onRecap }) {
   const chunksRef = reactExports.useRef([]);
   const timerRef = reactExports.useRef(null);
   const streamRef = reactExports.useRef(null);
+  const fileRef = reactExports.useRef(null);
   const { identity } = useInternetIdentity();
   reactExports.useEffect(() => {
     return () => {
       var _a2;
       if (timerRef.current) clearInterval(timerRef.current);
       for (const t of ((_a2 = streamRef.current) == null ? void 0 : _a2.getTracks()) ?? []) t.stop();
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
     };
-  }, []);
+  }, [audioUrl]);
+  function setLocalAudioUrl(url) {
+    setAudioUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return url;
+    });
+  }
   async function start() {
     setError(null);
     setTranscript("");
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
+    setAudioMeta(null);
     setAudioStorageKey(null);
     chunksRef.current = [];
     try {
@@ -55376,12 +56284,17 @@ function AudioRecorder({ onRecap }) {
       streamRef.current = stream;
       const mr = new MediaRecorder(stream);
       mediaRef.current = mr;
-      mr.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
+      mr.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
       };
       mr.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        setAudioUrl(URL.createObjectURL(blob));
+        const contentType = mr.mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: contentType });
+        setLocalAudioUrl(URL.createObjectURL(blob));
+        setAudioMeta({
+          filename: `voice-note-${Date.now()}.webm`,
+          contentType
+        });
         setState("recorded");
       };
       mr.start();
@@ -55399,6 +56312,19 @@ function AudioRecorder({ onRecap }) {
     if (timerRef.current) clearInterval(timerRef.current);
     for (const t of ((_b2 = streamRef.current) == null ? void 0 : _b2.getTracks()) ?? []) t.stop();
   }
+  function handleFile(file) {
+    if (!file) return;
+    setError(null);
+    setTranscript("");
+    setAudioStorageKey(null);
+    setElapsed(0);
+    setLocalAudioUrl(URL.createObjectURL(file));
+    setAudioMeta({
+      filename: file.name || `voice-note-${Date.now()}`,
+      contentType: file.type || "audio/mpeg"
+    });
+    setState("recorded");
+  }
   async function uploadAudio() {
     if (!audioUrl) return;
     setState("uploading");
@@ -55415,12 +56341,11 @@ function AudioRecorder({ onRecap }) {
         config.project_id,
         agent
       );
-      const filename = `recap-${Date.now()}.webm`;
       const key = await client2.putFile(
         bytes,
         void 0,
-        "audio/webm",
-        filename
+        (audioMeta == null ? void 0 : audioMeta.contentType) || blob.type || "audio/webm",
+        (audioMeta == null ? void 0 : audioMeta.filename) || `voice-note-${Date.now()}.webm`
       );
       setAudioStorageKey(key.hash);
       setState("review");
@@ -55431,31 +56356,28 @@ function AudioRecorder({ onRecap }) {
   }
   async function saveRecap() {
     if (!audioStorageKey) return;
-    const trimmed = transcript.trim();
-    if (trimmed.length === 0) {
-      setError("Please enter a transcript before saving.");
-      return;
-    }
     setState("saving");
     setError(null);
     try {
       if (onRecap) {
         await onRecap({
           audioStorageKey,
-          transcript: trimmed,
+          transcript: transcript.trim(),
           durationSecs: elapsed
         });
       }
       setState("done");
     } catch (_e2) {
-      setError("Failed to save recap. Please retry.");
+      setError("Failed to save voice note. Please retry.");
       setState("review");
     }
   }
   function reset() {
     setState("idle");
     setElapsed(0);
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
+    setAudioMeta(null);
     setTranscript("");
     setAudioStorageKey(null);
     setError(null);
@@ -55463,7 +56385,7 @@ function AudioRecorder({ onRecap }) {
   const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
   const ss = String(elapsed % 60).padStart(2, "0");
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-sm font-medium tracking-tight", children: "Audio Recap" }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-sm font-medium tracking-tight", children: "Voice note" }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -55478,7 +56400,35 @@ function AudioRecorder({ onRecap }) {
           ss
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ml-auto flex gap-2", children: [
-          state === "idle" && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", onClick: start, children: "Record" }),
+          state === "idle" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                ref: fileRef,
+                type: "file",
+                accept: "audio/*,.m4a,.mp3,.wav,.webm",
+                className: "hidden",
+                onChange: (event) => {
+                  var _a2;
+                  return handleFile((_a2 = event.target.files) == null ? void 0 : _a2[0]);
+                }
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", onClick: start, children: "Record" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Button,
+              {
+                type: "button",
+                size: "sm",
+                variant: "outline",
+                onClick: () => {
+                  var _a2;
+                  return (_a2 = fileRef.current) == null ? void 0 : _a2.click();
+                },
+                children: "Upload"
+              }
+            )
+          ] }),
           state === "recording" && /* @__PURE__ */ jsxRuntimeExports.jsx(
             Button,
             {
@@ -55496,7 +56446,7 @@ function AudioRecorder({ onRecap }) {
               size: "sm",
               onClick: uploadAudio,
               disabled: state === "uploading",
-              children: state === "uploading" ? "Uploading…" : "Upload audio"
+              children: state === "uploading" ? "Uploading..." : "Upload audio"
             }
           ),
           (state === "review" || state === "saving") && /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -55505,21 +56455,21 @@ function AudioRecorder({ onRecap }) {
               type: "button",
               size: "sm",
               onClick: saveRecap,
-              disabled: state === "saving" || transcript.trim().length === 0,
-              children: state === "saving" ? "Saving…" : "Save recap"
+              disabled: state === "saving",
+              children: state === "saving" ? "Saving..." : "Save voice note"
             }
           ),
-          state === "done" && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", variant: "ghost", onClick: reset, children: "New recording" })
+          state === "done" && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", variant: "ghost", onClick: reset, children: "New voice note" })
         ] })
       ] }),
       error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-rose-400", children: error }),
-      audioUrl && state !== "recording" && // biome-ignore lint/a11y/useMediaCaption: audio is a recorded recap with separate transcript
+      audioUrl && state !== "recording" && // biome-ignore lint/a11y/useMediaCaption: audio is a trade voice note with optional text notes
       /* @__PURE__ */ jsxRuntimeExports.jsx("audio", { controls: true, src: audioUrl, className: "w-full" }),
       state === "review" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs(Label, { htmlFor: "transcript", children: [
-          "Transcript",
+          "Transcript or notes",
           " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-normal text-muted-foreground", children: "— type or paste what was said in the recording" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-normal text-muted-foreground", children: "- optional" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           Textarea,
@@ -55528,13 +56478,13 @@ function AudioRecorder({ onRecap }) {
             rows: 5,
             value: transcript,
             onChange: (e) => setTranscript(e.target.value),
-            placeholder: "Enter the transcript of your audio recap…"
+            placeholder: "Paste a transcript, summarize the audio, or leave blank and keep the audio as the source."
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "The transcript is saved with the audio so you can search and review it later." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "The audio is saved to this trade. Text can be added now or later." })
       ] }),
       state === "done" && transcript && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] uppercase tracking-wider text-muted-foreground", children: "Transcript" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] uppercase tracking-wider text-muted-foreground", children: "Transcript or notes" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "whitespace-pre-wrap rounded-md border border-border/60 bg-muted/30 p-3 text-sm leading-relaxed", children: transcript })
       ] })
     ] })
@@ -56806,11 +57756,11 @@ function TradeDetail() {
       annotateUrl && annotateResolved && /* @__PURE__ */ jsxRuntimeExports.jsx(AnnotationCanvas, { imageUrl: annotateResolved })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-lg font-semibold tracking-tight", children: "Audio recaps" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-lg font-semibold tracking-tight", children: "Voice notes" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(AudioRecorder, { onRecap: handleRecap }),
       recaps.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardTitle, { className: "text-sm font-medium tracking-tight", children: [
-          "Saved recaps (",
+          "Saved voice notes (",
           recaps.length,
           ")"
         ] }) }),
@@ -56927,12 +57877,268 @@ const router = createRouter({
   routeTree,
   defaultPreload: "intent"
 });
+function cleanText(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : void 0;
+}
+function cleanNumber(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : void 0;
+}
+function cleanFiniteMs(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : void 0;
+}
+function rawOption(value) {
+  return value === void 0 ? [] : [value];
+}
+function rawDirectionFor(value) {
+  if (value === "long") return [{ long: null }];
+  if (value === "short") return [{ short: null }];
+  return [];
+}
+function extensionFromContentType(contentType) {
+  if (contentType === "image/jpeg") return "jpg";
+  if (contentType === "image/gif") return "gif";
+  if (contentType === "audio/webm") return "webm";
+  if (contentType === "audio/mp4") return "m4a";
+  if (contentType.startsWith("audio/")) return "webm";
+  return "png";
+}
+function ExtensionCaptureBridge() {
+  const { actor } = useActor(createActor);
+  const { identity } = useInternetIdentity();
+  const queryClient2 = useQueryClient();
+  const [pendingCapture, setPendingCapture] = reactExports.useState(null);
+  const pendingSinceRef = reactExports.useRef(0);
+  const legacyCapture = reactExports.useRef(false);
+  const inFlightCaptureIdsRef = reactExports.useRef(/* @__PURE__ */ new Set());
+  const processedCaptureIdsRef = reactExports.useRef(/* @__PURE__ */ new Set());
+  const reportResult = reactExports.useCallback((result) => {
+    window.postMessage(
+      {
+        source: legacyCapture.current ? "quantum-caffeine-app" : "profit-yellow-caffeine-app",
+        type: legacyCapture.current ? "QUANTUM_EXTENSION_CAPTURE_RESULT" : "PROFIT_YELLOW_EXTENSION_CAPTURE_RESULT",
+        result
+      },
+      window.location.origin
+    );
+  }, []);
+  const uploadDataUrl = reactExports.useCallback(
+    async (dataUrl, fallbackContentType, filenamePrefix) => {
+      if (!dataUrl) return "";
+      if (!dataUrl.startsWith("data:")) return dataUrl;
+      const blob = await fetch(dataUrl).then((response) => response.blob());
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const contentType = blob.type || fallbackContentType;
+      const config = await loadConfig();
+      const agent = identity ? HttpAgent.createSync({ identity }) : HttpAgent.createSync({});
+      const client2 = new StorageClient(
+        config.bucket_name,
+        config.storage_gateway_url,
+        config.backend_canister_id,
+        config.project_id,
+        agent
+      );
+      const key = await client2.putFile(
+        bytes,
+        void 0,
+        contentType,
+        `${filenamePrefix}-${Date.now()}.${extensionFromContentType(contentType)}`
+      );
+      return key.hash;
+    },
+    [identity]
+  );
+  const rawActor = actor ? actor.actor ?? null : null;
+  const importCapture = reactExports.useCallback(
+    async (capture) => {
+      if (!actor || !rawActor) return false;
+      const captureId = cleanText(capture.captureId);
+      const deliveryId = cleanText(capture.deliveryId);
+      const expiresAtMs = cleanFiniteMs(capture.expiresAtMs);
+      if (expiresAtMs && Date.now() > expiresAtMs) {
+        reportResult({
+          ok: false,
+          captureId,
+          deliveryId,
+          error: "This extension capture expired before Caffeine imported it. Send it again."
+        });
+        return true;
+      }
+      if (captureId && processedCaptureIdsRef.current.has(captureId)) {
+        reportResult({
+          ok: true,
+          duplicate: true,
+          captureId,
+          deliveryId
+        });
+        return true;
+      }
+      if (captureId && inFlightCaptureIdsRef.current.has(captureId)) {
+        return false;
+      }
+      if (!capture.token) {
+        ue.error("Extension capture missing API token");
+        reportResult({
+          ok: false,
+          error: "Extension capture missing API token."
+        });
+        return true;
+      }
+      try {
+        if (captureId) inFlightCaptureIdsRef.current.add(captureId);
+        const notes = [
+          cleanText(capture.outcomeNotes) ?? cleanText(capture.reflectionNotes),
+          cleanText(capture.transcript) ? `Transcript:
+${cleanText(capture.transcript)}` : void 0,
+          cleanText(capture.bucket) ? `Bucket: ${cleanText(capture.bucket)}` : void 0,
+          captureId ? `Extension capture: ${captureId}` : void 0,
+          [
+            cleanText(capture.direction) ? `Direction: ${cleanText(capture.direction)}` : void 0,
+            cleanNumber(capture.entryPrice) !== void 0 ? `Entry: ${cleanNumber(capture.entryPrice)}` : void 0,
+            cleanNumber(capture.exitPrice) !== void 0 ? `Exit: ${cleanNumber(capture.exitPrice)}` : void 0,
+            cleanNumber(capture.size) !== void 0 || cleanNumber(capture.positionSize) !== void 0 ? `Size: ${cleanNumber(capture.size) ?? cleanNumber(capture.positionSize)}` : void 0,
+            cleanNumber(capture.realizedPnl) !== void 0 ? `P/L: ${cleanNumber(capture.realizedPnl)}` : void 0
+          ].filter(Boolean).join(" | ") || void 0
+        ].filter(Boolean);
+        const mediaStorageKey = await uploadDataUrl(
+          capture.mediaStorageKey || capture.screenshotDataUrl,
+          "image/png",
+          `extension-screenshot-${captureId || "capture"}`
+        );
+        const result = await rawActor.receiveExtensionCapture({
+          token: capture.token,
+          symbol: rawOption(cleanText(capture.symbol)),
+          timeframe: rawOption(cleanText(capture.timeframe)),
+          price: rawOption(cleanNumber(capture.price)),
+          mediaStorageKey,
+          mediaType: { screenshot: null },
+          caption: rawOption(
+            cleanText(capture.caption) || cleanText(capture.bucket)
+          ),
+          direction: rawDirectionFor(capture.direction),
+          entryPrice: rawOption(cleanNumber(capture.entryPrice)),
+          exitPrice: rawOption(cleanNumber(capture.exitPrice)),
+          size: rawOption(
+            cleanNumber(capture.size) ?? cleanNumber(capture.positionSize)
+          ),
+          realizedPnl: rawOption(cleanNumber(capture.realizedPnl)),
+          outcomeNotes: rawOption(
+            notes.length > 0 ? notes.join("\n\n") : void 0
+          ),
+          targetTradeId: []
+        });
+        if (capture.audioDataUrl) {
+          const audioStorageKey = await uploadDataUrl(
+            capture.audioDataUrl,
+            cleanText(capture.audioMimeType) || "audio/webm",
+            `extension-audio-${captureId || "capture"}`
+          );
+          if (audioStorageKey) {
+            await rawActor.addAudioRecapToTrade(result.tradeId, {
+              audioStorageKey,
+              transcript: cleanText(capture.transcript) || "",
+              durationSecs: BigInt(
+                Math.max(
+                  0,
+                  Math.round(cleanNumber(capture.audioDurationSecs) || 0)
+                )
+              )
+            });
+          }
+        }
+        await queryClient2.invalidateQueries({ queryKey: ["trades"] });
+        if (result.tradeId) {
+          await queryClient2.invalidateQueries({
+            queryKey: ["media", result.tradeId.toString()]
+          });
+          await queryClient2.invalidateQueries({
+            queryKey: ["audioRecaps", result.tradeId.toString()]
+          });
+        }
+        if (captureId) processedCaptureIdsRef.current.add(captureId);
+        ue.success(`Extension draft created: trade ${result.tradeId}`);
+        reportResult({
+          ok: true,
+          captureId,
+          deliveryId,
+          tradeId: result.tradeId.toString(),
+          mediaId: result.mediaId.toString(),
+          wasDraftCreated: result.wasDraftCreated
+        });
+      } catch (error) {
+        const message2 = error instanceof Error ? error.message : "Unknown import error";
+        ue.error(`Extension import failed: ${message2}`);
+        reportResult({
+          ok: false,
+          captureId,
+          deliveryId,
+          error: message2
+        });
+      } finally {
+        if (captureId) inFlightCaptureIdsRef.current.delete(captureId);
+      }
+      return true;
+    },
+    [actor, queryClient2, rawActor, reportResult, uploadDataUrl]
+  );
+  reactExports.useEffect(() => {
+    async function handleMessage(event) {
+      var _a2, _b2, _c2, _d2;
+      if (event.source !== window || event.origin !== window.location.origin) return;
+      const legacy = ((_a2 = event.data) == null ? void 0 : _a2.source) === "quantum-extension" && ((_b2 = event.data) == null ? void 0 : _b2.type) === "QUANTUM_EXTENSION_CAPTURE";
+      if (!legacy && (((_c2 = event.data) == null ? void 0 : _c2.source) !== "profit-yellow-extension" || ((_d2 = event.data) == null ? void 0 : _d2.type) !== "PROFIT_YELLOW_EXTENSION_CAPTURE")) return;
+      legacyCapture.current = legacy;
+      const capture = event.data.capture || {};
+      pendingSinceRef.current = Date.now();
+      setPendingCapture(capture);
+      ue("Extension capture received. Waiting for Caffeine backend...");
+    }
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+  reactExports.useEffect(() => {
+    if (!pendingCapture) return;
+    let cancelled = false;
+    const captureToImport = pendingCapture;
+    async function tryImport() {
+      const imported = await importCapture(captureToImport);
+      if (cancelled) return;
+      if (imported) {
+        setPendingCapture(null);
+        return;
+      }
+      if (Date.now() - pendingSinceRef.current > 45e3) {
+        reportResult({
+          ok: false,
+          error: "Caffeine backend was not ready after 45 seconds. Confirm you are signed in, then click Send to Caffeine again."
+        });
+        setPendingCapture(null);
+      }
+    }
+    tryImport();
+    const interval = window.setInterval(tryImport, 1500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [importCapture, pendingCapture, reportResult]);
+  return null;
+}
 function App() {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(RouterProvider, { router });
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(JournalSync, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ExtensionCaptureBridge, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(RouterProvider, { router })
+  ] });
 }
 BigInt.prototype.toJSON = function() {
   return this.toString();
 };
+for (const [oldKey, newKey] of [["quantumJournalBins", "profitYellowJournalBins"], ["quantum.openaiApiKey", "profitYellow.openaiApiKey"]]) {
+  const saved = localStorage.getItem(oldKey);
+  if (saved !== null) {
+    if (localStorage.getItem(newKey) === null) localStorage.setItem(newKey, saved);
+    localStorage.removeItem(oldKey);
+  }
+}
 const queryClient = new QueryClient();
 ReactDOM.createRoot(document.getElementById("root")).render(
   /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(InternetIdentityProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) }) })

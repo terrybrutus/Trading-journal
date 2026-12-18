@@ -294,7 +294,7 @@ function ListFooter({
             ? "No results"
             : `Showing ${from}–${to} of ${totalNum}`}
       </span>
-      <span className="font-mono">QUANTUM Journal</span>
+      <span className="font-mono">Profit Yellow</span>
     </div>
   );
 }

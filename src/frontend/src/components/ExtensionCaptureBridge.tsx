@@ -114,14 +114,15 @@ export function ExtensionCaptureBridge() {
   const [pendingCapture, setPendingCapture] =
     useState<ExtensionCapturePayload | null>(null);
   const pendingSinceRef = useRef<number>(0);
+  const legacyCapture = useRef(false);
   const inFlightCaptureIdsRef = useRef<Set<string>>(new Set());
   const processedCaptureIdsRef = useRef<Set<string>>(new Set());
 
   const reportResult = useCallback((result: Record<string, unknown>) => {
     window.postMessage(
       {
-        source: "quantum-caffeine-app",
-        type: "QUANTUM_EXTENSION_CAPTURE_RESULT",
+        source: legacyCapture.current ? "quantum-caffeine-app" : "profit-yellow-caffeine-app",
+        type: legacyCapture.current ? "QUANTUM_EXTENSION_CAPTURE_RESULT" : "PROFIT_YELLOW_EXTENSION_CAPTURE_RESULT",
         result,
       },
       window.location.origin,
@@ -309,9 +310,13 @@ export function ExtensionCaptureBridge() {
 
   useEffect(() => {
     async function handleMessage(event: MessageEvent<ExtensionCaptureMessage>) {
-      if (event.source !== window) return;
-      if (event.data?.source !== "quantum-extension") return;
-      if (event.data?.type !== "QUANTUM_EXTENSION_CAPTURE") return;
+      if (event.source !== window || event.origin !== window.location.origin) return;
+      // Older capture-only installs still use the original wire protocol.
+      const legacy = event.data?.source === "quantum-extension" &&
+        event.data?.type === "QUANTUM_EXTENSION_CAPTURE";
+      if (!legacy && (event.data?.source !== "profit-yellow-extension" ||
+        event.data?.type !== "PROFIT_YELLOW_EXTENSION_CAPTURE")) return;
+      legacyCapture.current = legacy;
 
       const capture = event.data.capture || {};
       pendingSinceRef.current = Date.now();

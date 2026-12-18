@@ -238,7 +238,7 @@ async function transcribeBlob(blob: Blob): Promise<string> {
 function getApiKey(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem("quantum.openaiApiKey");
+    return window.localStorage.getItem("profitYellow.openaiApiKey");
   } catch {
     return null;
   }
