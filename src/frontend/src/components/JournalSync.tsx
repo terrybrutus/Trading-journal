@@ -17,6 +17,8 @@ import {
 type Cloud = Awaited<ReturnType<typeof journalFiles>>;
 type View = {
   owner: string;
+  exportOnly?: boolean;
+  lastSync?: number;
   status: string;
   snapshots: Snapshot[];
   files?: Cloud;
@@ -39,6 +41,8 @@ export function JournalSync({ children }: { children: ReactNode }) {
     if (!identity || owner === "2vxsx-fae") return;
     let active = true;
     let loading = false;
+    let queued = false;
+    let heartbeat = Date.now();
     const cloud = journalFiles(identity);
     const cache = new Map<string, { version: string; snapshot: Snapshot }>();
     function send(message: unknown) {
@@ -55,13 +59,18 @@ export function JournalSync({ children }: { children: ReactNode }) {
       link: () => send({ type: "sync", link: true, owner }),
     });
     async function refresh() {
-      if (loading) return;
+      if (loading) {
+        queued = true;
+        return;
+      }
       loading = true;
       try {
         const files = await cloud;
         const listing = await files.pyList();
         const snapshots: Snapshot[] = [];
-        for (const file of listing.filter(([name]) => name.endsWith(".json"))) {
+        for (const file of listing.filter(([name]) =>
+          /^device-[a-z0-9-]+\.json$/i.test(name),
+        )) {
           const [name, version] = file;
           if (cache.get(name)?.version !== version)
             cache.set(name, {
@@ -75,6 +84,10 @@ export function JournalSync({ children }: { children: ReactNode }) {
         update({ status: `Journal unavailable · ${String(e)}` });
       } finally {
         loading = false;
+        if (active && queued) {
+          queued = false;
+          void refresh();
+        }
       }
     }
     async function receive(event: MessageEvent) {
@@ -86,8 +99,14 @@ export function JournalSync({ children }: { children: ReactNode }) {
       )
         return;
       const m = event.data.message;
+      if (!m || (m.owner && m.owner !== owner)) return;
       if (m.type === "status") {
-        update({ status: m.state });
+        heartbeat = Date.now();
+        update({
+          status: m.state,
+          exportOnly: m.direction === "export",
+          lastSync: m.state === "Synced" ? heartbeat : undefined,
+        });
         if (m.state === "Synced") void refresh();
       } else if (m.type === "call" && m.owner === owner) {
         try {
@@ -100,8 +119,21 @@ export function JournalSync({ children }: { children: ReactNode }) {
     }
     window.addEventListener("message", receive);
     function poll() {
+      if (Date.now() - heartbeat > 30000)
+        update({
+          status: "Showing saved records · Waiting for PY",
+          lastSync: undefined,
+        });
       send({ type: "sync", owner });
     }
+    function resume() {
+      if (document.visibilityState === "visible") {
+        poll();
+        void refresh();
+      }
+    }
+    window.addEventListener("focus", resume);
+    document.addEventListener("visibilitychange", resume);
     poll();
     void refresh();
     const timer = setInterval(poll, 5000);
@@ -124,6 +156,8 @@ export function JournalSync({ children }: { children: ReactNode }) {
       clearInterval(timer);
       clearInterval(reload);
       window.removeEventListener("message", receive);
+      window.removeEventListener("focus", resume);
+      document.removeEventListener("visibilitychange", resume);
     };
   }, [identity, owner]);
   return (
