@@ -6,11 +6,11 @@ type = "motoko"
 main = "main.mo"
 
 [build]
-commands = ["node build-diagnostics.mjs build", "pnpm bindgen"]
+commands = ["node src/backend/build-diagnostics.mjs build", "pnpm bindgen"]
 out = "dist"
 
 [check]
-commands = ["node build-diagnostics.mjs check"]
+commands = ["node src/backend/build-diagnostics.mjs check"]
 
 [check.fix]
 commands = ["mops check --fix"]
