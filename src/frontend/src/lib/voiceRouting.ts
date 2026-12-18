@@ -41,7 +41,7 @@ export interface AiSuggestedField<T = string | number | undefined> {
  * here; the universal mic reads it. Kept under a namespaced key so it does
  * not collide with other app storage.
  */
-export const OPENAI_API_KEY_STORAGE = "quantum.openaiApiKey";
+export const OPENAI_API_KEY_STORAGE = "profitYellow.openaiApiKey";
 
 /**
  * Default model for voice-to-field routing. `gpt-4o-mini` is the cheapest

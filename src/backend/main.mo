@@ -12,8 +12,12 @@ import MixinObjectStorage "mo:caffeineai-object-storage/Mixin";
 
 import Types "types/trading-journal";
 import TradingJournalApi "mixins/trading-journal-api";
+import Files "lib/journal-files";
+import JournalSync "mixins/journal-sync";
 
 actor {
+  let journalFiles : Map.Map<Principal, Files.Vault>;
+  include JournalSync(journalFiles);
   // Access control state — initialized via the migration chain under
   // --enhanced-migration (no inline initializer allowed).
   let accessControlState : AccessControl.AccessControlState;

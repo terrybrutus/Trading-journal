@@ -3,6 +3,7 @@ import {
   TradeFilters,
 } from "@/components/TradeFilters";
 import { TradeImportPanel } from "@/components/TradeImportPanel";
+import { SyncedJournal } from "@/components/JournalSync";
 import { TradeList } from "@/components/TradeList";
 import {
   toTradeListFilter,
@@ -136,6 +137,7 @@ export function Journal() {
 
   return (
     <div className="space-y-4 animate-fade-in" data-ocid="journal.page">
+      <SyncedJournal />
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-xl font-semibold tracking-tight">
@@ -228,7 +230,7 @@ type JournalBins = {
   trashed: Set<string>;
 };
 
-const JOURNAL_BINS_KEY = "quantumJournalBins";
+const JOURNAL_BINS_KEY = "profitYellowJournalBins";
 
 function readBins(): JournalBins {
   try {

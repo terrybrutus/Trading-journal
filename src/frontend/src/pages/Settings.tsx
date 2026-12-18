@@ -311,14 +311,15 @@ export function Settings() {
         <CardHeader>
           <CardTitle>Chrome Extension</CardTitle>
           <CardDescription>
-            A browser extension that lives on TradingView and hands finished
-            trade captures to the logged-in Caffeine app.
+            Sign in with the same Internet Identity on each computer. Open Journal
+            and choose Link this device once per Chrome profile. Keep the site open
+            to sync saved trades, notes, tags and screenshots.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 text-sm">
           <div className="space-y-2">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              What it captures
+              Optional chart capture
             </div>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               <li>
@@ -339,12 +340,12 @@ export function Settings() {
 
           <div className="space-y-2">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              What it does
+              How chart capture works
             </div>
             <p className="text-muted-foreground">
               When you trigger the extension on a TradingView chart, it gathers
               the details above, opens this Caffeine app, and hands the capture
-              to the app using your API token. Bias Journal creates a{" "}
+              to the app using your API token. Profit Yellow creates a{" "}
               <span className="font-medium text-foreground">draft trade</span>{" "}
               pre-filled with the symbol, direction, prices, size, realized
               P&amp;L, and reflection notes. The draft is yours to review and
@@ -355,12 +356,12 @@ export function Settings() {
 
           <div className="space-y-2 rounded-md border border-border/60 bg-muted/30 p-3">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              Repo location
+              Journal sync
             </div>
             <p className="text-muted-foreground">
-              The unpacked extension source lives in{" "}
-              <code className="font-mono">extension/</code> in this GitHub
-              export. Load that folder in Chrome on Windows or macOS.
+              Use the full Profit Yellow extension on Windows and macOS.
+              Synced records appear in the Profit Yellow sync section of Journal.
+              The API token below is only for optional chart capture.
             </p>
           </div>
 

@@ -46,6 +46,7 @@ type EmotionalState__244255224 =
   {#anxious; #calm; #euphoric; #fearful; #greedy; #neutral};
 type EmotionalState__765040326 =
   {#anxious; #calm; #euphoric; #fearful; #greedy; #neutral};
+type File__64827923 = {chunks : [Blob]; version : Text};
 type Internal__41346355<K, V> =
   {children : [var ?Node__1000929467<K, V>]; data : Data__80296667<K, V>};
 type Leaf__712614010<K, V> = {data : Data__80296667<K, V>};
@@ -109,6 +110,17 @@ type NewActor__454194852 =
     tradeState : TradeState__11984102;
     trades : Map__222667396<Nat, NewTradeRow__683609414>
   };
+type NewActor__50489404 =
+  {
+    accessControlState : AccessControlState__836714403;
+    apiTokens : Map__222667396<Principal, TokenRow__870051161>;
+    audioByTrade : Map__222667396<Nat, List__560604548<AudioRow__305280063>>;
+    journalFiles : Map__222667396<Principal, Vault__865764599>;
+    mediaByTrade : Map__222667396<Nat, List__560604548<MediaRow__1025346719>>;
+    skippedTrades : Map__222667396<Nat, SkippedRow__583914574>;
+    tradeState : TradeState__11984102;
+    trades : Map__222667396<Nat, NewTradeRow__683609414>
+  };
 type NewActor__712482421 =
   {
     accessControlState : AccessControlState__836714403;
@@ -159,6 +171,7 @@ type OldActor__120828250 =
     trades : Map__222667396<Nat, OldTradeRow__511558448>
   };
 type OldActor__39218976 = {};
+type OldActor__449625557 = NewActor__454194852;
 type OldTradeRow__511558448 =
   {
     confidenceRating : Nat;
@@ -286,9 +299,11 @@ type Trade__832295503 =
     updatedAtNs : Int
   };
 type UserRole__686137147 = {#admin; #guest; #user};
+type Vault__865764599 = Map__222667396<Text, File__64827923>;
 {
   "20260721_000000" : (_old : OldActor__39218976) -> NewActor__712482421;
-  "20260721_000001" : (old : OldActor__120828250) -> NewActor__454194852
+  "20260721_000001" : (old : OldActor__120828250) -> NewActor__454194852;
+  "20261217_000000" : (old : OldActor__449625557) -> NewActor__50489404
 }
 actor  {
   stable accessControlState :
@@ -304,6 +319,11 @@ actor  {
   stable audioByTrade :
     {
       var root : Node__1000929467<Nat, List__560604548<AudioRecap__70771988>>;
+      var size : Nat__1040412405
+    };
+  stable journalFiles :
+    {
+      var root : Node__1000929467<Principal, Vault__865764599>;
       var size : Nat__1040412405
     };
   stable mediaByTrade :

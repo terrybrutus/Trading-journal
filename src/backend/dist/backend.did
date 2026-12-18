@@ -359,6 +359,15 @@ service : {
       items: vec Trade;
       total: nat;
     }) query;
+  pyChunk: (name: text, version: text, index: nat, data: blob) -> ();
+  pyCommit: (name: text, version: text, previous: text, count: nat) -> ();
+  pyList: () -> (vec record {
+                       text;
+                       text;
+                       nat;
+                     }) query;
+  pyRead: (name: text, version: text, index: nat) -> (blob) query;
+  pyRemoveImage: (name: text, previous: text) -> ();
   receiveExtensionCapture: (capture: ExtensionCapture) -> (CaptureResult);
   regenerateApiToken: () -> (text);
   schema: () -> (text) query;
