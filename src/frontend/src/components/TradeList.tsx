@@ -89,7 +89,9 @@ export function TradeList({
         className="bg-card border border-border rounded-lg shadow-subtle divide-y divide-border overflow-hidden"
       >
         <TradeListHeader
-          allSelected={trades.every((trade) => selectedIds.has(trade.id.toString()))}
+          allSelected={trades.every((trade) =>
+            selectedIds.has(trade.id.toString()),
+          )}
           onToggleAll={
             onSelectedIdsChange
               ? () => {

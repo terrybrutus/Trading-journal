@@ -1,9 +1,9 @@
+import { SyncedJournal } from "@/components/JournalSync";
 import {
   type TradeFilterValues,
   TradeFilters,
 } from "@/components/TradeFilters";
 import { TradeImportPanel } from "@/components/TradeImportPanel";
-import { SyncedJournal } from "@/components/JournalSync";
 import { TradeList } from "@/components/TradeList";
 import {
   toTradeListFilter,
@@ -68,7 +68,10 @@ export function Journal() {
   }, [data?.items, localBins, view]);
 
   const selectedVisibleIds = useMemo(
-    () => visibleTrades.map((trade) => trade.id.toString()).filter((id) => selectedIds.has(id)),
+    () =>
+      visibleTrades
+        .map((trade) => trade.id.toString())
+        .filter((id) => selectedIds.has(id)),
     [selectedIds, visibleTrades],
   );
 
@@ -107,21 +110,33 @@ export function Journal() {
   function archiveSelected() {
     writeBins({
       archived: new Set([...localBins.archived, ...selectedVisibleIds]),
-      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id))),
+      trashed: new Set(
+        [...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)),
+      ),
     });
   }
 
   function trashSelected() {
     writeBins({
-      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
+      archived: new Set(
+        [...localBins.archived].filter(
+          (id) => !selectedVisibleIds.includes(id),
+        ),
+      ),
       trashed: new Set([...localBins.trashed, ...selectedVisibleIds]),
     });
   }
 
   function restoreSelected() {
     writeBins({
-      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
-      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id))),
+      archived: new Set(
+        [...localBins.archived].filter(
+          (id) => !selectedVisibleIds.includes(id),
+        ),
+      ),
+      trashed: new Set(
+        [...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)),
+      ),
     });
   }
 
@@ -130,8 +145,14 @@ export function Journal() {
       await deleteTrade.mutateAsync(BigInt(id));
     }
     writeBins({
-      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
-      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id))),
+      archived: new Set(
+        [...localBins.archived].filter(
+          (id) => !selectedVisibleIds.includes(id),
+        ),
+      ),
+      trashed: new Set(
+        [...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)),
+      ),
     });
   }
 
@@ -170,7 +191,11 @@ export function Journal() {
                   : "bg-secondary/50 text-muted-foreground hover:text-foreground"
               }`}
             >
-              {item === "active" ? "Active" : item === "archive" ? "Archive" : "Trash"}
+              {item === "active"
+                ? "Active"
+                : item === "archive"
+                  ? "Archive"
+                  : "Trash"}
             </button>
           ))}
         </div>
@@ -180,30 +205,62 @@ export function Journal() {
           </span>
           {view === "active" && (
             <>
-              <button type="button" disabled={selectedVisibleIds.length === 0} onClick={archiveSelected} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40">
+              <button
+                type="button"
+                disabled={selectedVisibleIds.length === 0}
+                onClick={archiveSelected}
+                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+              >
                 <Archive className="size-3.5" /> Archive
               </button>
-              <button type="button" disabled={selectedVisibleIds.length === 0} onClick={trashSelected} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40">
+              <button
+                type="button"
+                disabled={selectedVisibleIds.length === 0}
+                onClick={trashSelected}
+                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+              >
                 <Trash2 className="size-3.5" /> Trash
               </button>
             </>
           )}
           {view === "archive" && (
             <>
-              <button type="button" disabled={selectedVisibleIds.length === 0} onClick={restoreSelected} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40">
+              <button
+                type="button"
+                disabled={selectedVisibleIds.length === 0}
+                onClick={restoreSelected}
+                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+              >
                 <RotateCcw className="size-3.5" /> Restore
               </button>
-              <button type="button" disabled={selectedVisibleIds.length === 0} onClick={trashSelected} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40">
+              <button
+                type="button"
+                disabled={selectedVisibleIds.length === 0}
+                onClick={trashSelected}
+                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+              >
                 <Trash2 className="size-3.5" /> Move to trash
               </button>
             </>
           )}
           {view === "trash" && (
             <>
-              <button type="button" disabled={selectedVisibleIds.length === 0} onClick={restoreSelected} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40">
+              <button
+                type="button"
+                disabled={selectedVisibleIds.length === 0}
+                onClick={restoreSelected}
+                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+              >
                 <RotateCcw className="size-3.5" /> Restore
               </button>
-              <button type="button" disabled={selectedVisibleIds.length === 0 || deleteTrade.isPending} onClick={deleteSelectedForever} className="inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40">
+              <button
+                type="button"
+                disabled={
+                  selectedVisibleIds.length === 0 || deleteTrade.isPending
+                }
+                onClick={deleteSelectedForever}
+                className="inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40"
+              >
                 <Trash2 className="size-3.5" /> Delete forever
               </button>
             </>

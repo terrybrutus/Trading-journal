@@ -311,9 +311,9 @@ export function Settings() {
         <CardHeader>
           <CardTitle>Chrome Extension</CardTitle>
           <CardDescription>
-            Sign in with the same Internet Identity on each computer. Open Journal
-            and choose Link this device once per Chrome profile. Keep the site open
-            to sync saved trades, notes, tags and screenshots.
+            Sign in with the same Internet Identity on each computer. Open
+            Journal and choose Link this device once per Chrome profile. Keep
+            the site open to sync saved trades, notes, tags and screenshots.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 text-sm">
@@ -359,9 +359,9 @@ export function Settings() {
               Journal sync
             </div>
             <p className="text-muted-foreground">
-              Use the full Profit Yellow extension on Windows and macOS.
-              Synced records appear in the Profit Yellow sync section of Journal.
-              The API token below is only for optional chart capture.
+              Use the full Profit Yellow extension on Windows and macOS. Synced
+              records appear in the Profit Yellow sync section of Journal. The
+              API token below is only for optional chart capture.
             </p>
           </div>
 

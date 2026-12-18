@@ -45,25 +45,33 @@ function directionFor(side: string): Direction {
 }
 
 function makeId(parts: Array<string | number | undefined>) {
-  return parts.filter((part) => part !== undefined && `${part}`.length > 0).join("|");
+  return parts
+    .filter((part) => part !== undefined && `${part}`.length > 0)
+    .join("|");
 }
 
 export function parseBrokerImport(input: string, source: "csv" | "text") {
-  return source === "csv" ? parseCsvNotifications(input) : parsePastedTradingPanel(input);
+  return source === "csv"
+    ? parseCsvNotifications(input)
+    : parsePastedTradingPanel(input);
 }
 
 export function parseCsvNotifications(input: string): ImportedTradeRow[] {
   const rows = parseCsv(input.trim());
   if (rows.length < 2) return [];
   const [header, ...body] = rows;
-  const indexes = new Map(header.map((name, index) => [name.trim().toLowerCase(), index]));
+  const indexes = new Map(
+    header.map((name, index) => [name.trim().toLowerCase(), index]),
+  );
 
   const fills = body.flatMap((row): ImportedFill[] => {
     const symbol = row[indexes.get("symbol") ?? -1]?.trim();
     const occurredAt = row[indexes.get("time") ?? -1]?.trim();
     const title = row[indexes.get("title") ?? -1]?.trim() ?? "";
     const text = row[indexes.get("text") ?? -1]?.trim() ?? "";
-    const match = text.match(/\b(Buy|Sell)\s+([\d.]+)\s+at\s+([\d,]+(?:\.\d+)?)/i);
+    const match = text.match(
+      /\b(Buy|Sell)\s+([\d.]+)\s+at\s+([\d,]+(?:\.\d+)?)/i,
+    );
     const orderId = title.match(/\((\d+)\)/)?.[1];
     if (!symbol || !occurredAt || !match || !/executed/i.test(title)) return [];
 
@@ -72,18 +80,24 @@ export function parseCsvNotifications(input: string): ImportedTradeRow[] {
     const price = cleanNumber(match[3]);
     if (!size || price === undefined) return [];
 
-    return [{
-      symbol,
-      side,
-      orderType: title.replace(/\s+on\s+.*$/i, "").replace(/\s+executed/i, "").trim() || "Order",
-      size,
-      price,
-      status: "filled",
-      occurredAt,
-      orderId,
-      raw: [title, text].join(" - "),
-      source: "csv",
-    }];
+    return [
+      {
+        symbol,
+        side,
+        orderType:
+          title
+            .replace(/\s+on\s+.*$/i, "")
+            .replace(/\s+executed/i, "")
+            .trim() || "Order",
+        size,
+        price,
+        status: "filled",
+        occurredAt,
+        orderId,
+        raw: [title, text].join(" - "),
+        source: "csv",
+      },
+    ];
   });
 
   return fillsToTrades(fills);
@@ -99,7 +113,10 @@ export function parsePastedTradingPanel(input: string): ImportedTradeRow[] {
   for (let index = 0; index < lines.length; index += 1) {
     const symbol = lines[index];
     const side = lines[index + 1]?.toLowerCase();
-    if (!/^[A-Z0-9._:-]+$/i.test(symbol) || (side !== "buy" && side !== "sell")) {
+    if (
+      !/^[A-Z0-9._:-]+$/i.test(symbol) ||
+      (side !== "buy" && side !== "sell")
+    ) {
       continue;
     }
 
@@ -110,7 +127,7 @@ export function parsePastedTradingPanel(input: string): ImportedTradeRow[] {
       .filter((value): value is number => value !== undefined);
     const orderType = orderLine.replace(/[\d.\s]+/g, " ").trim() || "Order";
     const size = numericParts[0];
-    const filledSize = numericParts[1];
+
     if (!size) continue;
 
     let cursor = index + 3;
@@ -125,8 +142,11 @@ export function parsePastedTradingPanel(input: string): ImportedTradeRow[] {
     const status = lines[cursor]?.toLowerCase() ?? "";
     const detail = lines[cursor + 1] ?? "";
     const detailParts = detail.split(/\t+/).map((part) => part.trim());
-    const occurredAt = detailParts.find((part) => /^\d{4}-\d{2}-\d{2}/.test(part)) ?? "";
-    const linkedOrderId = detailParts.find((part) => /^[A-Z0-9._:-]+:\d+$/i.test(part));
+    const occurredAt =
+      detailParts.find((part) => /^\d{4}-\d{2}-\d{2}/.test(part)) ?? "";
+    const linkedOrderId = detailParts.find((part) =>
+      /^[A-Z0-9._:-]+:\d+$/i.test(part),
+    );
     const orderId = detailParts.find((part) => /^\d{6,}$/.test(part));
     const pnl = pnlFromDetailParts(detailParts);
     const price = prices.at(-1);
@@ -156,9 +176,13 @@ export function parsePastedTradingPanel(input: string): ImportedTradeRow[] {
 function pnlFromDetailParts(parts: string[]): number | undefined {
   const numeric = parts
     .map((part) => ({ raw: part, value: cleanNumber(part) }))
-    .filter((part): part is { raw: string; value: number } => part.value !== undefined);
+    .filter(
+      (part): part is { raw: string; value: number } =>
+        part.value !== undefined,
+    );
   const withoutIds = numeric.filter(
-    (part) => !/^\d{6,}$/.test(part.raw) && !/^\d{4}-\d{2}-\d{2}/.test(part.raw),
+    (part) =>
+      !/^\d{6,}$/.test(part.raw) && !/^\d{4}-\d{2}-\d{2}/.test(part.raw),
   );
   if (withoutIds.length <= 1) return undefined;
   return withoutIds.at(-1)?.value;
@@ -181,12 +205,20 @@ function fillsToTrades(fills: ImportedFill[]): ImportedTradeRow[] {
   const trades: ImportedTradeRow[] = [];
   const sorted = [...fills]
     .filter((fill) => fill.status === "filled")
-    .sort((a, b) => Date.parse(a.occurredAt.replace(" ", "T")) - Date.parse(b.occurredAt.replace(" ", "T")));
+    .sort(
+      (a, b) =>
+        Date.parse(a.occurredAt.replace(" ", "T")) -
+        Date.parse(b.occurredAt.replace(" ", "T")),
+    );
   const used = new Set<ImportedFill>();
 
   for (const close of sorted) {
     const linkedOrderId = close.linkedOrderId?.split(":").pop();
-    if (!linkedOrderId || linkedOrderId === close.orderId || close.pnl === undefined) {
+    if (
+      !linkedOrderId ||
+      linkedOrderId === close.orderId ||
+      close.pnl === undefined
+    ) {
       continue;
     }
     const entry = sorted.find(
@@ -203,7 +235,14 @@ function fillsToTrades(fills: ImportedFill[]): ImportedTradeRow[] {
     used.add(entry);
     used.add(close);
     trades.push({
-      id: makeId([close.symbol, entry.occurredAt, close.occurredAt, entry.orderId, close.orderId, entry.size]),
+      id: makeId([
+        close.symbol,
+        entry.occurredAt,
+        close.occurredAt,
+        entry.orderId,
+        close.orderId,
+        entry.size,
+      ]),
       symbol: close.symbol,
       direction: directionFor(entry.side),
       entryOrderType: entry.orderType,
@@ -226,11 +265,21 @@ function fillsToTrades(fills: ImportedFill[]): ImportedTradeRow[] {
     for (const fill of sorted) {
       if (used.has(fill)) continue;
       const linkedOrderId = fill.linkedOrderId?.split(":").pop();
-      if (fill.pnl !== undefined && linkedOrderId && linkedOrderId !== fill.orderId) {
+      if (
+        fill.pnl !== undefined &&
+        linkedOrderId &&
+        linkedOrderId !== fill.orderId
+      ) {
         continue;
       }
       trades.push({
-        id: makeId([fill.symbol, fill.occurredAt, fill.orderId, fill.side, fill.size]),
+        id: makeId([
+          fill.symbol,
+          fill.occurredAt,
+          fill.orderId,
+          fill.side,
+          fill.size,
+        ]),
         symbol: fill.symbol,
         direction: directionFor(fill.side),
         entryOrderType: fill.orderType,
@@ -280,7 +329,14 @@ function fillsToTrades(fills: ImportedFill[]): ImportedTradeRow[] {
 
     const closeSize = Math.min(open.remaining, fill.size);
     trades.push({
-      id: makeId([fill.symbol, open.openedAt, fill.occurredAt, open.orderId, fill.orderId, closeSize]),
+      id: makeId([
+        fill.symbol,
+        open.openedAt,
+        fill.occurredAt,
+        open.orderId,
+        fill.orderId,
+        closeSize,
+      ]),
       symbol: fill.symbol,
       direction: open.direction,
       entryOrderType: open.orderType,
@@ -305,7 +361,13 @@ function fillsToTrades(fills: ImportedFill[]): ImportedTradeRow[] {
 
   for (const open of positions.values()) {
     trades.push({
-      id: makeId([open.symbol, open.openedAt, open.orderId, open.direction, open.remaining]),
+      id: makeId([
+        open.symbol,
+        open.openedAt,
+        open.orderId,
+        open.direction,
+        open.remaining,
+      ]),
       symbol: open.symbol,
       direction: open.direction,
       entryOrderType: open.orderType,
