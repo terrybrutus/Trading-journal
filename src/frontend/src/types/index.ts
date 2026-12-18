@@ -8,8 +8,8 @@
 // type (e.g. `TradeOrigin`) and the runtime namespace (e.g.
 // `TradeOrigin.selfGenerated`).
 import {
-  Direction,
   EmotionalState,
+  type Direction as GeneratedDirection,
   MediaType,
   TradeOrigin,
   UserRole,
@@ -71,11 +71,17 @@ export type {
   Variant_userUpload_chromeExtension,
 };
 
+// Bindgen versions differ in how they escape the direction keys.
+export type Direction = GeneratedDirection;
+export const Direction = {
+  long_: "long" as GeneratedDirection & "long",
+  short_: "short" as GeneratedDirection & "short",
+};
+
 // Runtime enums — re-exported as values so callers can use both the type
 // (e.g. `TradeOrigin`) and the runtime namespace (e.g.
 // `TradeOrigin.selfGenerated`).
 export {
-  Direction,
   EmotionalState,
   MediaType,
   TradeOrigin,
