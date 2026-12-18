@@ -1,0 +1,180 @@
+import { type Snapshot, renderEntries } from "./journalCloud";
+import type { Row } from "./journalCloud";
+export type Item = { id: string; row: Row; stamp: string };
+export type Session = {
+  date: string;
+  rows: Item[];
+  closed?: number;
+  reported?: number;
+  broker?: number;
+  pnl?: number;
+  source?: string;
+  note: string;
+  tags: string[];
+  images: string[];
+};
+const iso = /^\d{4}-\d\d-\d\d/;
+function stamp(value = "") {
+  if (/(?:Z|[+-]\d\d:\d\d)$/i.test(value) && Number.isFinite(Date.parse(value)))
+    return new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/New_York",
+      dateStyle: "short",
+      timeStyle: "medium",
+      hourCycle: "h23",
+    }).format(new Date(value));
+  return value
+    .replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/, (_, m, d, y) =>
+      [y, m.padStart(2, "0"), d.padStart(2, "0")].join("-"),
+    )
+    .replace(", ", " ")
+    .replace("T", " ");
+}
+function day(time: string, futures: boolean) {
+  if (!iso.test(time)) return "";
+  const d = new Date(`${time.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(+d)) return "";
+  if (futures) {
+    const hour = Number(time.match(/ (\d{1,2}):/)?.[1] ?? 0);
+    if ((/PM/i.test(time) ? (hour % 12) + 12 : hour) >= 18)
+      d.setUTCDate(d.getUTCDate() + 1);
+    while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return d.toISOString().slice(0, 10);
+}
+function split(s: string) {
+  try {
+    const v = JSON.parse(s);
+    if (Array.isArray(v)) return v.map(String);
+  } catch {}
+  return [s];
+}
+export function sessions(snapshots: Snapshot[]) {
+  const { records, fields, images } = renderEntries(snapshots);
+  const accounts = new Map<string, Map<string, Session>>();
+  const links = new Map<string, Set<string>>();
+  for (const s of snapshots)
+    for (const [key, data] of s.trades) {
+      const name = key.slice(key.indexOf("/") + 1);
+      const ps = links.get(name) ?? new Set<string>();
+      if (key.startsWith("py-tradovate-records/")) ps.add("Tradovate");
+      if (key.startsWith("py-connections/"))
+        for (const p of Object.values(data))
+          if (typeof p === "string") ps.add(p);
+      links.set(name, ps);
+    }
+  function lucid(name: string) {
+    const set = links.get(name);
+    return `${set?.size === 1 ? [...set][0] : "Lucid"}/${name}`;
+  }
+  function get(account: string, date: string) {
+    const key = account.startsWith("Lucid/")
+      ? lucid(account.slice(6))
+      : account;
+    const days = accounts.get(key) ?? new Map<string, Session>();
+    accounts.set(key, days);
+    const d: Session = days.get(date) ?? {
+      date,
+      rows: [],
+      note: "",
+      tags: [],
+      images: [],
+    };
+    days.set(date, d);
+    return d;
+  }
+  function note(path: string) {
+    const [a, date] = split(
+      path.slice("py-day-note/".length).replace(/\/tags$/, ""),
+    );
+    return get(a.includes("/") ? a : `Paper Trading/${a}`, date || "");
+  }
+  for (const [key, r] of fields) {
+    const [path, date] = JSON.parse(key);
+    if (path.startsWith("py-day-note/")) {
+      const d = note(path);
+      if (path.endsWith("/tags"))
+        d.tags = String(r.value)
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+      else d.note = String(r.value);
+    } else if (typeof r.value === "number") {
+      const name = path.slice(path.indexOf("/") + 1);
+      if (path.startsWith("py-lucid-daily/"))
+        get(lucid(name), date).reported = r.value;
+      else if (path.startsWith("py-journal-closed/"))
+        get(split(name).join("/"), date).broker = r.value;
+    }
+  }
+  for (const [uid, r] of images) if (!r.deleted) note(r.entry).images.push(uid);
+  for (const [id, { account, row }] of records) {
+    const path = JSON.parse(id)[0];
+    const paper = path.startsWith("profit-yellow-broker-v1/");
+    const name = paper
+      ? `Paper Trading/${account}`
+      : path.startsWith("py-tradovate-records/")
+        ? `Tradovate/${account}`
+        : split(account).join("/");
+    const time =
+      paper && row.closed
+        ? new Date(row.closed).toISOString().replace("T", " ").slice(0, 19)
+        : [stamp(row.time), stamp(row.bought), stamp(row.sold)].sort().at(-1) ||
+          "";
+    get(name, day(time, name.startsWith("Tradovate/"))).rows.push({
+      id,
+      row,
+      stamp: time,
+    });
+  }
+  for (const days of accounts.values()) {
+    const pos = new Map<string, number>();
+    for (const d of [...days.values()].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    )) {
+      d.rows.sort(
+        (a, b) =>
+          a.stamp.localeCompare(b.stamp) ||
+          a.id.localeCompare(b.id, "en", { numeric: true }),
+      );
+      const outcomes = d.rows.filter(
+        ({ row: r }) => r.kind !== "order" && Number.isFinite(r.pnl),
+      );
+      if (d.reported != null) {
+        d.pnl = d.reported;
+        d.source = "Lucid";
+      } else if (d.broker != null) {
+        d.pnl = d.broker;
+        d.source = "Broker";
+      } else if (outcomes.length) {
+        d.pnl = outcomes.reduce((s, x) => s + Number(x.row.pnl), 0);
+        d.source = "Saved trades";
+      }
+      if (!d.date) continue;
+      const orders = d.rows.filter((x) => x.row.kind === "order");
+      if (!orders.length) {
+        if (outcomes.length) d.closed = outcomes.length;
+        continue;
+      }
+      let closed = 0;
+      for (const { row: r } of orders) {
+        if (!r.symbol || !r.qty || !["Buy", "Sell"].includes(String(r.side)))
+          continue;
+        const before = pos.get(r.symbol) ?? 0;
+        const after = before + (r.side === "Buy" ? r.qty : -r.qty);
+        pos.set(r.symbol, after);
+        if (before && Math.sign(before) !== Math.sign(after)) closed++;
+      }
+      d.closed = closed;
+    }
+  }
+  return [...accounts]
+    .map(([name, map]) => ({
+      name,
+      days: [...map.values()].sort((a, b) => b.date.localeCompare(a.date)),
+    }))
+    .sort(
+      (a, b) =>
+        b.days[0].date.localeCompare(a.days[0].date) ||
+        a.name.localeCompare(b.name),
+    );
+}

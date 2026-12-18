@@ -101,7 +101,6 @@ export function Layout() {
                 <Outlet />
               </div>
             </main>
-            <Footer />
           </div>
         </div>
 
@@ -157,9 +156,6 @@ function Brand() {
       <div className="font-display text-lg font-semibold tracking-tight">
         Profit Yellow
       </div>
-      <span className="text-muted-foreground ml-auto font-mono text-[10px] uppercase tracking-widest">
-        Journal
-      </span>
     </div>
   );
 }
@@ -292,30 +288,5 @@ function AuthBadge() {
     >
       {isLoggingIn ? "Connecting…" : "Sign in"}
     </button>
-  );
-}
-
-function Footer() {
-  const year = new Date().getFullYear();
-  const href = `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(
-    typeof window !== "undefined" ? window.location.hostname : "profit-yellow",
-  )}`;
-  return (
-    <footer className="bg-card border-t border-border px-4 py-4 md:px-8">
-      <div className="text-muted-foreground flex items-center justify-between text-xs">
-        <span className="font-mono">
-          © {year}. Built with love using{" "}
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary hover:underline"
-          >
-            caffeine.ai
-          </a>
-        </span>
-        <span className="hidden sm:inline">Profit Yellow</span>
-      </div>
-    </footer>
   );
 }

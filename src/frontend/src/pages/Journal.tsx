@@ -1,4 +1,4 @@
-import { SyncedJournal } from "@/components/JournalSync";
+import { SyncedJournal } from "@/components/Overview";
 import {
   type TradeFilterValues,
   TradeFilters,
@@ -159,125 +159,130 @@ export function Journal() {
   return (
     <div className="space-y-4 animate-fade-in" data-ocid="journal.page">
       <SyncedJournal />
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="font-display text-xl font-semibold tracking-tight">
-            Trade journal
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            Search, filter, and review every entry. Views are shareable via URL.
-          </p>
+      <details
+        className="py-extra"
+        open={
+          merged.view === "archive" ||
+          merged.view === "trash" ||
+          !!merged.q ||
+          undefined
+        }
+      >
+        <summary>
+          Website entries & CSV import{" "}
+          {data?.total ? ` · ${String(data.total)}` : ""}
+        </summary>
+        <div className="space-y-4">
+          <TradeImportPanel />
+
+          <TradeFilters
+            values={filterValues}
+            onChange={handleChange}
+            onReset={handleReset}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
+            <div className="flex flex-wrap gap-2">
+              {(["active", "archive", "trash"] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setView(item)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-smooth ${
+                    view === item
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary/50 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {item === "active"
+                    ? "Active"
+                    : item === "archive"
+                      ? "Archive"
+                      : "Trash"}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted-foreground">
+                {selectedVisibleIds.length} selected
+              </span>
+              {view === "active" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={selectedVisibleIds.length === 0}
+                    onClick={archiveSelected}
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+                  >
+                    <Archive className="size-3.5" /> Archive
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedVisibleIds.length === 0}
+                    onClick={trashSelected}
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+                  >
+                    <Trash2 className="size-3.5" /> Trash
+                  </button>
+                </>
+              )}
+              {view === "archive" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={selectedVisibleIds.length === 0}
+                    onClick={restoreSelected}
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+                  >
+                    <RotateCcw className="size-3.5" /> Restore
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedVisibleIds.length === 0}
+                    onClick={trashSelected}
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+                  >
+                    <Trash2 className="size-3.5" /> Move to trash
+                  </button>
+                </>
+              )}
+              {view === "trash" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={selectedVisibleIds.length === 0}
+                    onClick={restoreSelected}
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
+                  >
+                    <RotateCcw className="size-3.5" /> Restore
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      selectedVisibleIds.length === 0 || deleteTrade.isPending
+                    }
+                    onClick={deleteSelectedForever}
+                    className="inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40"
+                  >
+                    <Trash2 className="size-3.5" /> Delete forever
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          <TradeList
+            trades={visibleTrades}
+            isLoading={isLoading}
+            isError={isError}
+            total={data?.total}
+            offset={offset}
+            limit={limit}
+            selectedIds={selectedIds}
+            onSelectedIdsChange={setSelectedIds}
+          />
         </div>
-      </div>
-
-      <TradeImportPanel />
-
-      <TradeFilters
-        values={filterValues}
-        onChange={handleChange}
-        onReset={handleReset}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
-        <div className="flex flex-wrap gap-2">
-          {(["active", "archive", "trash"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setView(item)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-smooth ${
-                view === item
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary/50 text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {item === "active"
-                ? "Active"
-                : item === "archive"
-                  ? "Archive"
-                  : "Trash"}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">
-            {selectedVisibleIds.length} selected
-          </span>
-          {view === "active" && (
-            <>
-              <button
-                type="button"
-                disabled={selectedVisibleIds.length === 0}
-                onClick={archiveSelected}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
-              >
-                <Archive className="size-3.5" /> Archive
-              </button>
-              <button
-                type="button"
-                disabled={selectedVisibleIds.length === 0}
-                onClick={trashSelected}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
-              >
-                <Trash2 className="size-3.5" /> Trash
-              </button>
-            </>
-          )}
-          {view === "archive" && (
-            <>
-              <button
-                type="button"
-                disabled={selectedVisibleIds.length === 0}
-                onClick={restoreSelected}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
-              >
-                <RotateCcw className="size-3.5" /> Restore
-              </button>
-              <button
-                type="button"
-                disabled={selectedVisibleIds.length === 0}
-                onClick={trashSelected}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
-              >
-                <Trash2 className="size-3.5" /> Move to trash
-              </button>
-            </>
-          )}
-          {view === "trash" && (
-            <>
-              <button
-                type="button"
-                disabled={selectedVisibleIds.length === 0}
-                onClick={restoreSelected}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40"
-              >
-                <RotateCcw className="size-3.5" /> Restore
-              </button>
-              <button
-                type="button"
-                disabled={
-                  selectedVisibleIds.length === 0 || deleteTrade.isPending
-                }
-                onClick={deleteSelectedForever}
-                className="inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40"
-              >
-                <Trash2 className="size-3.5" /> Delete forever
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      <TradeList
-        trades={visibleTrades}
-        isLoading={isLoading}
-        isError={isError}
-        total={data?.total}
-        offset={offset}
-        limit={limit}
-        selectedIds={selectedIds}
-        onSelectedIdsChange={setSelectedIds}
-      />
+      </details>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import {
   fileRequest,
   journalFiles,
   loadFile,
-  renderEntries,
 } from "@/lib/journalCloud";
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import {
@@ -133,7 +132,10 @@ export function JournalSync({ children }: { children: ReactNode }) {
     </JournalContext.Provider>
   );
 }
-function Screenshot({ file, files }: { file: Listing[number]; files: Cloud }) {
+export function Screenshot({
+  file,
+  files,
+}: { file: Listing[number]; files: Cloud }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   useEffect(
@@ -163,80 +165,6 @@ function Screenshot({ file, files }: { file: Listing[number]; files: Cloud }) {
     </button>
   );
 }
-export function SyncedJournal() {
-  const v = useContext(JournalContext);
-  const { records, fields, images } = renderEntries(v.snapshots);
-  return (
-    <section
-      className="space-y-2 rounded border p-4"
-      aria-label="Synced Profit Yellow journal"
-    >
-      <h3 className="font-semibold">Profit Yellow sync</h3>
-      <output>{v.status}</output>
-      {v.status === "Link this device" && (
-        <button type="button" className="underline" onClick={v.link}>
-          Link this device and sync its saved journal
-        </button>
-      )}
-      {!!records.size && (
-        <details open>
-          <summary>
-            {records.size}{" "}
-            {records.size === 1 ? "journal record" : "journal records"}
-          </summary>
-          {Array.from(records, ([key, { account, row: r }]) => (
-            <p key={key}>
-              {account} ·{" "}
-              {r.time ||
-                r.sold ||
-                (r.closed ? new Date(r.closed).toLocaleString() : "")}{" "}
-              · {r.chart || r.symbol} ·{" "}
-              {typeof r.side === "number"
-                ? r.side > 0
-                  ? "Long"
-                  : "Short"
-                : r.side}{" "}
-              {r.qty} ·{" "}
-              {[r.entry ?? r.price ?? r.buyPrice, r.exit ?? r.sellPrice]
-                .filter((x) => x != null)
-                .join(" → ")}{" "}
-              {r.pnl != null ? ` · P&L $${r.pnl}` : ""}
-            </p>
-          ))}
-        </details>
-      )}
-      {Array.from(fields, ([key, row]) => {
-        const [path, date] = JSON.parse(key);
-        const [prefix, ...parts] = path.split("/");
-        const body = parts.join("/").replace(/\/tags$/, "");
-        let label = body;
-        try {
-          const value = JSON.parse(body);
-          label = Array.isArray(value) ? value.join(" · ") : body;
-        } catch {
-          /* Plain account name. */
-        }
-        return (
-          <p key={key}>
-            {label} {date} ·{" "}
-            {prefix === "py-day-note"
-              ? path.endsWith("/tags")
-                ? "Tags"
-                : "Note"
-              : "Daily P&L"}{" "}
-            · {row.value}
-          </p>
-        );
-      })}
-      {Array.from(images, ([uid, image]) => {
-        const file = v.listing.find(([name]) => name === `${uid}.image`);
-        return !image.deleted && file && v.files ? (
-          <div key={uid}>
-            {image.entry.slice("py-day-note/".length)} ·{" "}
-            <Screenshot files={v.files} file={file} />
-          </div>
-        ) : null;
-      })}
-    </section>
-  );
+export function useJournal() {
+  return useContext(JournalContext);
 }

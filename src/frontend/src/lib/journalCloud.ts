@@ -80,7 +80,9 @@ export type Snapshot = {
   images: Record<string, { entry: string; deleted: boolean; type?: string }>;
   trades: [string, Record<string, Row> | Row[]][];
 };
-type Row = {
+export type Row = {
+  kind?: string;
+  timeSource?: string;
   key?: string;
   id?: string;
   chart?: string;
