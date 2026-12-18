@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
+import { average, performanceFor, stats } from "../lib/performance";
 import type { Session } from "../lib/sessions";
-import { performanceFor, stats, average } from "../lib/performance";
 
 const fmt = (v?: number) =>
   v == null
@@ -8,9 +8,9 @@ const fmt = (v?: number) =>
     : v.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const color = (v?: number) => (v ? (v > 0 ? "gain" : "loss") : "");
 const factor = (x?: number) =>
-  x === Infinity ? "No losses" : (x?.toFixed(2) ?? "—");
+  x === Number.POSITIVE_INFINITY ? "No losses" : (x?.toFixed(2) ?? "—");
 const pct = (w: number, n: number) =>
-  n ? ((100 * w) / n).toFixed(1) + "%" : "—";
+  n ? `${((100 * w) / n).toFixed(1)}%` : "—";
 export function Performance({
   days,
   detail,
@@ -28,8 +28,8 @@ export function Performance({
   const trades = data.trades.filter((t) => dates.includes(t.date));
   const reported = data.dated.filter((d) => dates.includes(d.date));
   const results = trades.map((t) => t.pnl);
-  const s = stats(results),
-    daily = stats(reported.map((d) => d.pnl!));
+  const s = stats(results);
+  const daily = stats(reported.map((d) => d.pnl!));
   const fields = [
     ["stop", "Initial stop"],
     ["target", "Initial target"],
@@ -46,9 +46,13 @@ export function Performance({
     );
   const minutes = trades.flatMap((t) => (t.minutes != null ? [t.minutes] : []));
   let cum = 0;
-  const curve = [0, ...reported.map((d) => (cum += d.pnl!))];
-  const hi = Math.max(...curve),
-    lo = Math.min(...curve);
+  const curve = [0];
+  for (const d of reported) {
+    cum += d.pnl!;
+    curve.push(cum);
+  }
+  const hi = Math.max(...curve);
+  const lo = Math.min(...curve);
   const y = (n: number) => 130 - (120 * (n - lo)) / (hi - lo || 1);
   return (
     <>
@@ -98,7 +102,7 @@ export function Performance({
           </strong>
           <small>
             {s.win && s.loss
-              ? (s.win / -s.loss).toFixed(2) + "× payoff"
+              ? `${(s.win / -s.loss).toFixed(2)}× payoff`
               : "Payoff needs wins and losses"}
           </small>
         </div>
@@ -108,10 +112,9 @@ export function Performance({
           {data.estimated
             ? "Estimates assume a flat start and match saved fills to flat or reversal. Missing fills or order update times can skew results. Daily totals stay separate. "
             : ""}
-          {data.open ? data.open + " unmatched positions across history. " : ""}
+          {data.open ? `${data.open} unmatched positions across history. ` : ""}
           {data.skipped
-            ? data.skipped +
-              " unsupported or overlapping records excluded across history."
+            ? `${data.skipped} unsupported or overlapping records excluded across history.`
             : ""}
         </p>
       )}
@@ -134,13 +137,11 @@ export function Performance({
                   viewBox="0 0 600 145"
                   preserveAspectRatio="none"
                   role="img"
-                  aria-label={
-                    "Cumulative session results " + curve.map(fmt).join(", ")
-                  }
+                  aria-label={`Cumulative session results ${curve.map(fmt).join(", ")}`}
                 >
                   <title>Cumulative reported P&amp;L</title>
                   <path
-                    d={"M0 " + y(0) + " H600"}
+                    d={`M0 ${y(0)} H600`}
                     stroke="#778090"
                     strokeDasharray="4 4"
                   />
@@ -195,7 +196,7 @@ export function Performance({
               Longest losing streak <b>{s.n ? s.maxLosses : "—"}</b> · Average
               hold{" "}
               <b>
-                {minutes.length ? average(minutes)?.toFixed(1) + " min" : "—"}
+                {minutes.length ? `${average(minutes)?.toFixed(1)} min` : "—"}
               </b>{" "}
               · Closed trade drawdown <b>{s.n ? fmt(s.dd) : "—"}</b>
             </p>

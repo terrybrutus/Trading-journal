@@ -25,14 +25,14 @@ export function average(v: number[]) {
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined;
 }
 export function stats(v: number[]) {
-  const w = v.filter((x) => x > 0),
-    l = v.filter((x) => x < 0);
+  const w = v.filter((x) => x > 0);
+  const l = v.filter((x) => x < 0);
   const sum = (x: number[]) => x.reduce((a, b) => a + b, 0);
-  let equity = 0,
-    peak = 0,
-    dd = 0,
-    streak = 0,
-    maxLosses = 0;
+  let equity = 0;
+  let peak = 0;
+  let dd = 0;
+  let streak = 0;
+  let maxLosses = 0;
   for (const n of v) {
     equity += n;
     peak = Math.max(peak, equity);
@@ -51,7 +51,11 @@ export function stats(v: number[]) {
     win: average(w),
     loss: average(l),
     expectancy: average(v),
-    pf: l.length ? sum(w) / -sum(l) : w.length ? Infinity : undefined,
+    pf: l.length
+      ? sum(w) / -sum(l)
+      : w.length
+        ? Number.POSITIVE_INFINITY
+        : undefined,
   };
 }
 export function performanceFor(days: Session[]) {
@@ -110,7 +114,7 @@ export function performanceFor(days: Session[]) {
         ?.match(
           /^(MNQ|NQ|MES|ES|MYM|YM|M2K|RTY)(?:[FGHJKMNQUVXZ]\d{1,4}|1!)?$/,
         )?.[1];
-      const time = Date.parse(stamp.replace("T", " ") + " GMT");
+      const time = Date.parse(`${stamp.replace("T", " ")} GMT`);
       if (
         !root ||
         !Number.isFinite(time) ||

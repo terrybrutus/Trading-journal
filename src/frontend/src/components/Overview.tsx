@@ -1,7 +1,7 @@
-import { Performance } from "./Performance";
 import { useMemo, useState } from "react";
 import { type Session, sessions } from "../lib/sessions";
 import { Screenshot, useJournal } from "./JournalSync";
+import { Performance } from "./Performance";
 const money = (x?: number) =>
   x == null
     ? "—"
