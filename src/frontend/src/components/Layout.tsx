@@ -38,7 +38,7 @@ const NAV_ITEMS: NavItem[] = [
     ocid: "nav.journal",
   },
   {
-    label: "New Trade",
+    label: "Manual entry",
     to: "/trades/new",
     icon: PlusCircle,
     protected: true,
@@ -257,7 +257,7 @@ function HeaderTitle() {
 function routeTitle(pathname: string): string {
   if (pathname === "/") return "Dashboard";
   if (pathname === "/journal") return "Trade Journal";
-  if (pathname === "/trades/new") return "New Trade";
+  if (pathname === "/trades/new") return "Manual entry · Website only";
   if (pathname.startsWith("/trades/")) return "Trade Detail";
   if (pathname === "/analytics") return "Bias Analytics";
   if (pathname === "/settings") return "Settings";

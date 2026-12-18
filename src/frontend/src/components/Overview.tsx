@@ -282,8 +282,13 @@ export function SyncedJournal({
         <output className={v.status === "Synced" ? "gain" : ""}>
           {v.status === "Link this device" ? (
             <button type="button" onClick={v.link}>
-              Link this device and sync its saved journal
+              Link this device to share saved PY history
             </button>
+          ) : v.status === "Synced" && v.lastSync ? (
+            <span title={new Date(v.lastSync).toLocaleString()}>
+              Synced ·{" "}
+              {v.exportOnly ? "PY  →  Website" : "Update PY for one-way sync"}
+            </span>
           ) : (
             v.status
           )}
@@ -291,6 +296,10 @@ export function SyncedJournal({
       </div>
       {account ? (
         <div className="py-stack" key={account.name}>
+          <div className="py-origin">
+            <strong>Extension history</strong>
+            <small>Read-only · Manual entries stay outside these totals.</small>
+          </div>
           {!journal && (
             <Metrics days={days.filter((d) => d.date)} mode={mode} />
           )}
