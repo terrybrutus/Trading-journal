@@ -2,10 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateTrade } from "@/hooks";
-import {
-  type ImportedTradeRow,
-  parseBrokerImport,
-} from "@/lib/tradeImport";
+import { type ImportedTradeRow, parseBrokerImport } from "@/lib/tradeImport";
 import { Direction, EmotionalState, TradeOrigin } from "@/types";
 import { Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -56,7 +53,8 @@ export function TradeImportPanel() {
     setSourceLabel(label);
     if (nextRows.length === 0) {
       toast("No filled trades found", {
-        description: "Try a TradingView notification CSV or copied trading panel text.",
+        description:
+          "Try a TradingView notification CSV or copied trading panel text.",
       });
     }
   }
@@ -93,7 +91,8 @@ export function TradeImportPanel() {
           positionSize: row.size,
           confidenceRating: 1n,
           preTradeThesis: {
-            thesis: "Imported broker execution. Add thesis/reflection before final review.",
+            thesis:
+              "Imported broker execution. Add thesis/reflection before final review.",
             counterReasons: [],
           },
           preSessionEmotion: {
@@ -127,7 +126,9 @@ export function TradeImportPanel() {
               Import broker executions to drafts
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              Upload a TradingView notification CSV or paste broker panel rows here. Caffeine owns execution matching; the extension only captures charts and voice notes.
+              Upload a TradingView notification CSV or paste broker panel rows
+              here. Caffeine owns execution matching; the extension only
+              captures charts and voice notes.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -138,7 +139,12 @@ export function TradeImportPanel() {
               className="hidden"
               onChange={(event) => handleFile(event.target.files?.[0])}
             />
-            <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => fileRef.current?.click()}
+            >
               <Upload className="size-4" />
               CSV
             </Button>
@@ -153,7 +159,12 @@ export function TradeImportPanel() {
             onChange={(event) => setRawText(event.target.value)}
             placeholder="Paste copied TradingView broker panel rows here..."
           />
-          <Button type="button" variant="secondary" onClick={parseText} disabled={!rawText.trim()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={parseText}
+            disabled={!rawText.trim()}
+          >
             Parse text
           </Button>
         </div>
@@ -162,17 +173,36 @@ export function TradeImportPanel() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                {rows.length} filled execution{rows.length === 1 ? "" : "s"} from {sourceLabel}
+                {rows.length} filled execution{rows.length === 1 ? "" : "s"}{" "}
+                from {sourceLabel}
               </span>
               <div className="flex items-center gap-2">
-                <Button type="button" size="sm" variant="ghost" onClick={() => setSelected(new Set(rows.map((row) => row.id)))}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    setSelected(new Set(rows.map((row) => row.id)))
+                  }
+                >
                   Select all
                 </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setSelected(new Set())}
+                >
                   Clear
                 </Button>
-                <Button type="button" size="sm" onClick={createSelectedDrafts} disabled={selectedRows.length === 0 || createTrade.isPending}>
-                  Create {selectedRows.length} draft{selectedRows.length === 1 ? "" : "s"}
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={createSelectedDrafts}
+                  disabled={selectedRows.length === 0 || createTrade.isPending}
+                >
+                  Create {selectedRows.length} draft
+                  {selectedRows.length === 1 ? "" : "s"}
                 </Button>
               </div>
             </div>
@@ -204,14 +234,26 @@ export function TradeImportPanel() {
                           onChange={() => toggleRow(row.id)}
                         />
                       </td>
-                      <td className="p-2 font-mono text-muted-foreground">{row.occurredAt}</td>
+                      <td className="p-2 font-mono text-muted-foreground">
+                        {row.occurredAt}
+                      </td>
                       <td className="p-2 font-semibold">{row.symbol}</td>
                       <td className="p-2">{sideLabel(row.direction)}</td>
                       <td className="p-2 font-mono">{row.size}</td>
-                      <td className="p-2 font-mono">{row.entryPrice.toFixed(2)}</td>
-                      <td className="p-2 font-mono">{row.exitPrice === undefined ? "-" : row.exitPrice.toFixed(2)}</td>
-                      <td className="p-2 font-mono">{row.pnl === undefined ? "-" : row.pnl.toFixed(2)}</td>
-                      <td className="p-2 text-muted-foreground">{row.status}</td>
+                      <td className="p-2 font-mono">
+                        {row.entryPrice.toFixed(2)}
+                      </td>
+                      <td className="p-2 font-mono">
+                        {row.exitPrice === undefined
+                          ? "-"
+                          : row.exitPrice.toFixed(2)}
+                      </td>
+                      <td className="p-2 font-mono">
+                        {row.pnl === undefined ? "-" : row.pnl.toFixed(2)}
+                      </td>
+                      <td className="p-2 text-muted-foreground">
+                        {row.status}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

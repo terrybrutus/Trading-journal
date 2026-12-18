@@ -1,4 +1,4 @@
-import { Direction, EmotionalState, TradeOrigin } from "@/types";
+import { type Direction, EmotionalState, TradeOrigin } from "@/types";
 
 /**
  * Human-readable label maps for backend enum variants.
@@ -24,8 +24,8 @@ const EMOTION_LABELS: Record<EmotionalState, string> = {
 };
 
 const DIRECTION_LABELS: Record<Direction, string> = {
-  [Direction.long_]: "Long",
-  [Direction.short_]: "Short",
+  long: "Long",
+  short: "Short",
 };
 
 /** Human-readable label for a `TradeOrigin` variant. */

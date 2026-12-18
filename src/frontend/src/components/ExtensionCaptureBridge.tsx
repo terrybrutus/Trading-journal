@@ -79,11 +79,15 @@ function cleanText(value: unknown): string | undefined {
 }
 
 function cleanNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function cleanFiniteMs(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function rawOption<T>(value: T | undefined): [] | [T] {
@@ -121,8 +125,12 @@ export function ExtensionCaptureBridge() {
   const reportResult = useCallback((result: Record<string, unknown>) => {
     window.postMessage(
       {
-        source: legacyCapture.current ? "quantum-caffeine-app" : "profit-yellow-caffeine-app",
-        type: legacyCapture.current ? "QUANTUM_EXTENSION_CAPTURE_RESULT" : "PROFIT_YELLOW_EXTENSION_CAPTURE_RESULT",
+        source: legacyCapture.current
+          ? "quantum-caffeine-app"
+          : "profit-yellow-caffeine-app",
+        type: legacyCapture.current
+          ? "QUANTUM_EXTENSION_CAPTURE_RESULT"
+          : "PROFIT_YELLOW_EXTENSION_CAPTURE_RESULT",
         result,
       },
       window.location.origin,
@@ -178,7 +186,8 @@ export function ExtensionCaptureBridge() {
           ok: false,
           captureId,
           deliveryId,
-          error: "This extension capture expired before Caffeine imported it. Send it again.",
+          error:
+            "This extension capture expired before Caffeine imported it. Send it again.",
         });
         return true;
       }
@@ -210,17 +219,30 @@ export function ExtensionCaptureBridge() {
           cleanText(capture.transcript)
             ? `Transcript:\n${cleanText(capture.transcript)}`
             : undefined,
-          cleanText(capture.bucket) ? `Bucket: ${cleanText(capture.bucket)}` : undefined,
+          cleanText(capture.bucket)
+            ? `Bucket: ${cleanText(capture.bucket)}`
+            : undefined,
           captureId ? `Extension capture: ${captureId}` : undefined,
           [
-            cleanText(capture.direction) ? `Direction: ${cleanText(capture.direction)}` : undefined,
-            cleanNumber(capture.entryPrice) !== undefined ? `Entry: ${cleanNumber(capture.entryPrice)}` : undefined,
-            cleanNumber(capture.exitPrice) !== undefined ? `Exit: ${cleanNumber(capture.exitPrice)}` : undefined,
-            cleanNumber(capture.size) !== undefined || cleanNumber(capture.positionSize) !== undefined
+            cleanText(capture.direction)
+              ? `Direction: ${cleanText(capture.direction)}`
+              : undefined,
+            cleanNumber(capture.entryPrice) !== undefined
+              ? `Entry: ${cleanNumber(capture.entryPrice)}`
+              : undefined,
+            cleanNumber(capture.exitPrice) !== undefined
+              ? `Exit: ${cleanNumber(capture.exitPrice)}`
+              : undefined,
+            cleanNumber(capture.size) !== undefined ||
+            cleanNumber(capture.positionSize) !== undefined
               ? `Size: ${cleanNumber(capture.size) ?? cleanNumber(capture.positionSize)}`
               : undefined,
-            cleanNumber(capture.realizedPnl) !== undefined ? `P/L: ${cleanNumber(capture.realizedPnl)}` : undefined,
-          ].filter(Boolean).join(" | ") || undefined,
+            cleanNumber(capture.realizedPnl) !== undefined
+              ? `P/L: ${cleanNumber(capture.realizedPnl)}`
+              : undefined,
+          ]
+            .filter(Boolean)
+            .join(" | ") || undefined,
         ].filter(Boolean);
 
         const mediaStorageKey = await uploadDataUrl(
@@ -283,10 +305,10 @@ export function ExtensionCaptureBridge() {
         if (captureId) processedCaptureIdsRef.current.add(captureId);
         toast.success(`Extension draft created: trade ${result.tradeId}`);
         reportResult({
-              ok: true,
-              captureId,
-              deliveryId,
-              tradeId: result.tradeId.toString(),
+          ok: true,
+          captureId,
+          deliveryId,
+          tradeId: result.tradeId.toString(),
           mediaId: result.mediaId.toString(),
           wasDraftCreated: result.wasDraftCreated,
         });
@@ -310,12 +332,18 @@ export function ExtensionCaptureBridge() {
 
   useEffect(() => {
     async function handleMessage(event: MessageEvent<ExtensionCaptureMessage>) {
-      if (event.source !== window || event.origin !== window.location.origin) return;
+      if (event.source !== window || event.origin !== window.location.origin)
+        return;
       // Older capture-only installs still use the original wire protocol.
-      const legacy = event.data?.source === "quantum-extension" &&
+      const legacy =
+        event.data?.source === "quantum-extension" &&
         event.data?.type === "QUANTUM_EXTENSION_CAPTURE";
-      if (!legacy && (event.data?.source !== "profit-yellow-extension" ||
-        event.data?.type !== "PROFIT_YELLOW_EXTENSION_CAPTURE")) return;
+      if (
+        !legacy &&
+        (event.data?.source !== "profit-yellow-extension" ||
+          event.data?.type !== "PROFIT_YELLOW_EXTENSION_CAPTURE")
+      )
+        return;
       legacyCapture.current = legacy;
 
       const capture = event.data.capture || {};

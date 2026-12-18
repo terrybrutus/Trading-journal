@@ -15,10 +15,14 @@ declare global {
 }
 
 // Preserve existing local preferences during the journal rename.
-for (const [oldKey, newKey] of [["quantumJournalBins", "profitYellowJournalBins"], ["quantum.openaiApiKey", "profitYellow.openaiApiKey"]]) {
+for (const [oldKey, newKey] of [
+  ["quantumJournalBins", "profitYellowJournalBins"],
+  ["quantum.openaiApiKey", "profitYellow.openaiApiKey"],
+]) {
   const saved = localStorage.getItem(oldKey);
   if (saved !== null) {
-    if (localStorage.getItem(newKey) === null) localStorage.setItem(newKey, saved);
+    if (localStorage.getItem(newKey) === null)
+      localStorage.setItem(newKey, saved);
     localStorage.removeItem(oldKey);
   }
 }
