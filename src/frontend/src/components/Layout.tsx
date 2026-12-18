@@ -88,7 +88,10 @@ export function Layout() {
                 aria-label="Close navigation"
               />
               <div className="absolute left-0 top-0 h-full w-64 bg-sidebar border-r border-sidebar-border shadow-elevated animate-fade-in">
-                <Sidebar onNavigate={() => setMobileOpen(false)} />
+                <SidebarContent
+                  currentPath={location.pathname}
+                  onNavigate={() => setMobileOpen(false)}
+                />
               </div>
             </div>
           )}
@@ -259,7 +262,7 @@ function routeTitle(pathname: string): string {
   if (pathname === "/journal") return "Trade Journal";
   if (pathname === "/trades/new") return "Manual entry · Website only";
   if (pathname.startsWith("/trades/")) return "Trade Detail";
-  if (pathname === "/analytics") return "Bias Analytics";
+  if (pathname === "/analytics") return "Analytics";
   if (pathname === "/settings") return "Settings";
   return "Profit Yellow";
 }

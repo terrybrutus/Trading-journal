@@ -160,6 +160,7 @@ export function performanceFor(days: Session[]) {
     }
   return {
     trades,
+    undated: days.reduce((n, d) => n + (d.date ? 0 : d.rows.length), 0),
     skipped,
     open: positions.size,
     estimated: orders.size > 0,
