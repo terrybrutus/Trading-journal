@@ -107,12 +107,18 @@ export function Performance({
           </small>
         </div>
       </div>
-      {(data.estimated || data.skipped > 0 || data.open > 0) && (
+      {(data.estimated ||
+        data.skipped > 0 ||
+        data.open > 0 ||
+        data.undated > 0) && (
         <p>
           {data.estimated
             ? "Estimates assume a flat start and match saved fills to flat or reversal. Missing fills or order update times can skew results. Daily totals stay separate. "
             : ""}
-          {data.open ? `${data.open} unmatched positions across history. ` : ""}
+          {data.open
+            ? `Unmatched positions in saved history · ${data.open}. `
+            : ""}
+          {data.undated ? `Undated records excluded · ${data.undated}. ` : ""}
           {data.skipped
             ? `${data.skipped} unsupported or overlapping records excluded across history.`
             : ""}
