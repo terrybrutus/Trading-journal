@@ -1,3 +1,4 @@
+import { Performance } from "./Performance";
 import { useMemo, useState } from "react";
 import { type Session, sessions } from "../lib/sessions";
 import { Screenshot, useJournal } from "./JournalSync";
@@ -19,32 +20,22 @@ const dateLabel = (iso: string) =>
         year: "numeric",
       })
     : "Undated";
-function Metrics({ days, mode }: { days: Session[]; mode: string }) {
+function Metrics({ days }: { days: Session[] }) {
   const known = days.filter((d) => d.pnl != null);
   const values = known.map((d) => d.pnl ?? 0);
   const sum = values.reduce((a, b) => a + b, 0);
   const wins = values.filter((v) => v > 0).length;
   const latest = days.find((d) => d.date);
-  const analytics = mode === "analytics";
+
   const best = Math.max(...values);
   const worst = Math.min(...values);
   return (
     <>
       <div className="py-metrics">
         <div>
-          <span>{analytics ? "Best day" : "Latest session"}</span>
-          <strong className={tone(analytics ? best : latest?.pnl)}>
-            {money(
-              analytics ? (values.length ? best : undefined) : latest?.pnl,
-            )}
-          </strong>
-          <small>
-            {dateLabel(
-              analytics
-                ? (known.find((d) => d.pnl === best)?.date ?? "")
-                : (latest?.date ?? ""),
-            )}
-          </small>
+          <span>Latest session</span>
+          <strong className={tone(latest?.pnl)}>{money(latest?.pnl)}</strong>
+          <small>{dateLabel(latest?.date ?? "")}</small>
         </div>
         <div>
           <span>Recorded P&L</span>
@@ -67,17 +58,9 @@ function Metrics({ days, mode }: { days: Session[]; mode: string }) {
           </small>
         </div>
         <div>
-          <span>{analytics ? "Worst day" : "Closed trades"}</span>
-          <strong className={analytics ? tone(worst) : ""}>
-            {analytics
-              ? money(values.length ? worst : undefined)
-              : (latest?.closed ?? "—")}
-          </strong>
-          <small>
-            {analytics
-              ? dateLabel(known.find((d) => d.pnl === worst)?.date ?? "")
-              : "Latest session · saved history"}
-          </small>
+          <span>Closed trades</span>
+          <strong>{latest?.closed ?? "—"}</strong>
+          <small>Latest session</small>
         </div>
       </div>
       {known.length > 0 && (
@@ -300,62 +283,59 @@ export function SyncedJournal({
             <strong>Extension history</strong>
             <small>Read-only · Manual entries stay outside these totals.</small>
           </div>
-          {!journal && (
-            <Metrics days={days.filter((d) => d.date)} mode={mode} />
+          {mode === "dashboard" && (
+            <Metrics days={days.filter((d) => d.date)} />
           )}
-          <div className="py-days">
-            <h2>
-              {journal
-                ? "Trading days"
-                : mode === "analytics"
-                  ? "Session breakdown"
-                  : "Recent sessions"}{" "}
-              <small>
-                {count} journal {count === 1 ? "record" : "records"}
-              </small>
-            </h2>
-            {journal && (
-              <div className="py-tools">
-                <input
-                  type="search"
-                  aria-label="Search journal"
-                  placeholder="Search symbols, notes or tags"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <input
-                  type="month"
-                  aria-label="Month"
-                  value={month}
-                  onChange={(e) => setMonth(e.target.value)}
-                />
-                {(query || month) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMonth("");
-                      setQuery("");
-                    }}
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            )}
-            {list.map((d, i) => (
-              <Day
-                key={d.date}
-                d={d}
-                expanded={i === 0 && mode !== "analytics"}
-              />
-            ))}
-            {!list.length && <p>No matching sessions.</p>}
-            {!journal && match.length > 5 && (
-              <button type="button" onClick={() => setAll(!all)}>
-                {all ? "Show fewer" : "Show all sessions"}
-              </button>
-            )}
-          </div>
+          {!journal && (
+            <Performance days={days} detail={mode === "analytics"} />
+          )}
+          {mode !== "analytics" && (
+            <div className="py-days">
+              <h2>
+                {journal ? "Trading days" : "Recent sessions"}{" "}
+                <small>
+                  {count} journal {count === 1 ? "record" : "records"}
+                </small>
+              </h2>
+              {journal && (
+                <div className="py-tools">
+                  <input
+                    type="search"
+                    aria-label="Search journal"
+                    placeholder="Search symbols, notes or tags"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  <input
+                    type="month"
+                    aria-label="Month"
+                    value={month}
+                    onChange={(e) => setMonth(e.target.value)}
+                  />
+                  {(query || month) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMonth("");
+                        setQuery("");
+                      }}
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              )}
+              {list.map((d, i) => (
+                <Day key={d.date} d={d} expanded={i === 0 && journal} />
+              ))}
+              {!list.length && <p>No matching sessions.</p>}
+              {!journal && match.length > 5 && (
+                <button type="button" onClick={() => setAll(!all)}>
+                  {all ? "Show fewer" : "Show all sessions"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <div className="py-days">

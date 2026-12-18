@@ -615,3 +615,6 @@ body,
     display: none;
   }
 }
+.py-distance {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px;margin-bottom:16px}
+.py-distance strong {display:block;font-size:22px}
+.py-days p+p {margin-top:12px}

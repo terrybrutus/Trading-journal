@@ -96,6 +96,11 @@ export type Row = {
   sellPrice?: number;
   pnl?: number;
   closed?: number;
+  opened?: number;
+  initialStop?: number;
+  initialTarget?: number;
+  maePoints?: number;
+  mfePoints?: number;
   time?: string;
   bought?: string;
   sold?: string;
