@@ -73,7 +73,11 @@ export function performanceFor(days: Session[]) {
     ),
   );
   let skipped = 0;
-  for (const d of sorted)
+  for (const d of sorted) {
+    if (d.sessionFlat) {
+      skipped += positions.size;
+      positions.clear();
+    }
     for (const { row: r, stamp } of d.rows) {
       const symbol = r.symbol || r.chart || "Unknown";
       if (r.kind !== "order") {
@@ -158,6 +162,7 @@ export function performanceFor(days: Session[]) {
           side: q > 0 ? "Long" : "Short",
         });
     }
+  }
   return {
     trades,
     undated: days.reduce((n, d) => n + (d.date ? 0 : d.rows.length), 0),

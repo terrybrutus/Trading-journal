@@ -19,3 +19,9 @@ const [x,y]=a.trades;assert.deepEqual([x.stop,x.target,x.mae,x.mfe,x.move],[5,10
 test('profit factor, expectancy, drawdown and giveback',()=>{
 const s=stats([100,-20,-30,0,10]);assert.deepEqual([s.pf,s.expectancy,s.dd,s.maxLosses,s.giveback],[2.2,12,50,2,40]);assert.equal(stats([]).pf,undefined);assert.equal(stats([1]).pf,Infinity);assert.equal(stats([-40]).giveback,undefined);
 });
+
+test("Lucid incomplete previous day cannot contaminate the next session",()=>{
+ const newer=day("2026-01-02",fill(3,100),fill(-2,101),fill(-1,102),fill(3,104));
+ const a=performanceFor([day("2026-01-01",fill(-1,110)),{...newer,sessionFlat:true}]);
+ assert.equal(a.trades.length,1);assert.equal(a.trades[0].pnl,8);assert.equal(a.open,1);assert.equal(a.skipped,1);
+});

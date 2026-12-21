@@ -22,7 +22,22 @@ const dateLabel = (iso: string) =>
     : "Undated";
 // A reported zero alone cannot establish whether the user traded.
 const isSummaryZero = (d: Session) => d.pnl === 0 && d.rows.length === 0;
-function Metrics({ days }: { days: Session[] }) {
+function Metrics({ days, futures }: { days: Session[]; futures: boolean }) {
+  const local = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: futures ? "America/New_York" : "UTC",
+    dateStyle: "short",
+    timeStyle: "short",
+    hourCycle: "h23",
+  }).format(new Date());
+  const session = new Date(`${local.slice(0, 10)}T12:00:00Z`);
+  if (futures) {
+    if (Number(local.slice(11, 13)) >= 18)
+      session.setUTCDate(session.getUTCDate() + 1);
+    while ([0, 6].includes(session.getUTCDay()))
+      session.setUTCDate(session.getUTCDate() + 1);
+  }
+  const date = session.toISOString().slice(0, 10);
+  const today = days.find((d) => d.date === date);
   const known = days.filter((d) => d.pnl != null);
   const values = known.map((d) => d.pnl ?? 0);
   const sum = values.reduce((a, b) => a + b, 0);
@@ -58,12 +73,15 @@ function Metrics({ days }: { days: Session[] }) {
           </small>
         </div>
         <div>
-          <span>Closed trades</span>
-          <strong>{latest?.closed ?? "—"}</strong>
+          <span>{futures ? "Trades this session" : "Closed today"}</span>
+          <strong>{today?.openedTrades ?? today?.closed ?? "—"}</strong>
           <small>
-            {latest?.closed == null
-              ? "Count unavailable"
-              : dateLabel(latest.date)}
+            {dateLabel(date)} ·{" "}
+            {today?.closed != null
+              ? `${today.closed} closed`
+              : futures
+                ? "Waiting for fills"
+                : "No saved trades"}
           </small>
         </div>
       </div>
@@ -82,6 +100,7 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
       <summary>
         <b>{dateLabel(d.date)}</b>
         <small>
+          {d.openedTrades != null ? `${d.openedTrades} opened · ` : ""}
           {d.closed != null ? `${d.closed} closed · ` : ""}
           {fills
             ? `${fills} fills`
@@ -275,7 +294,10 @@ export function SyncedJournal({
             <small>Zero P&L days without fills appear in Journal only.</small>
           )}
           {mode === "dashboard" && (
-            <Metrics days={activeDays.filter((d) => d.date)} />
+            <Metrics
+              futures={account.name.startsWith("Tradovate/")}
+              days={activeDays.filter((d) => d.date)}
+            />
           )}
           {mode === "analytics" && <Performance days={activeDays} detail />}
           {mode !== "analytics" && (
