@@ -2,6 +2,8 @@ import { type Snapshot, renderEntries } from "./journalCloud";
 import type { Row } from "./journalCloud";
 export type Item = { id: string; row: Row; stamp: string };
 export type Session = {
+  parts?: { name: string; session: Session }[];
+  pairs?: import("./performance").Trade[];
   date: string;
   rows: Item[];
   closed?: number;
@@ -52,6 +54,7 @@ function split(s: string) {
 }
 export function sessions(snapshots: Snapshot[]) {
   const { records, fields, images } = renderEntries(snapshots);
+  const recent = new Map<string, number>();
   const accounts = new Map<string, Map<string, Session>>();
   const links = new Map<string, Set<string>>();
   for (const s of snapshots)
@@ -122,6 +125,14 @@ export function sessions(snapshots: Snapshot[]) {
         ? new Date(row.closed).toISOString().replace("T", " ").slice(0, 19)
         : [stamp(row.time), stamp(row.bought), stamp(row.sold)].sort().at(-1) ||
           "";
+    const ms =
+      paper && row.closed
+        ? Date.parse(`${stamp(new Date(row.closed).toISOString())} GMT`)
+        : iso.test(time) && time.includes(":")
+          ? Date.parse(`${time.replace("T", " ")} GMT`)
+          : undefined;
+    if (ms && Number.isFinite(ms))
+      recent.set(name, Math.max(recent.get(name) ?? 0, ms));
     get(name, day(time, name.startsWith("Tradovate/"))).rows.push({
       id,
       row,
@@ -179,12 +190,50 @@ export function sessions(snapshots: Snapshot[]) {
   }
   return [...accounts]
     .map(([name, map]) => ({
+      last: recent.get(name) ?? 0,
       name,
       days: [...map.values()].sort((a, b) => b.date.localeCompare(a.date)),
     }))
     .sort(
       (a, b) =>
+        b.last - a.last ||
         b.days[0].date.localeCompare(a.days[0].date) ||
         a.name.localeCompare(b.name),
     );
+}
+
+export function combined(groups: ReturnType<typeof sessions>) {
+  const dates = new Map<string, Session>();
+  for (const g of groups)
+    for (const d of g.days) {
+      const day: Session = dates.get(d.date) ?? {
+        date: d.date,
+        rows: [],
+        note: "",
+        tags: [],
+        images: [],
+        parts: [],
+      };
+      day.parts?.push({ name: g.name, session: d });
+      day.rows.push(...d.rows);
+      if (d.pnl != null) day.pnl = (day.pnl ?? 0) + d.pnl;
+      if (d.closed != null) day.closed = (day.closed ?? 0) + d.closed;
+      if (d.openedTrades != null || d.closed != null)
+        day.openedTrades =
+          (day.openedTrades ?? 0) + (d.openedTrades ?? d.closed ?? 0);
+      if (d.note)
+        day.note += [day.note ? "\n" : "", g.name, " · ", d.note].join("");
+      day.tags.push(...d.tags);
+      day.images.push(...d.images);
+      day.source = day.parts?.some(
+        (x) => x.session.pnl == null && x.session.rows.length,
+      )
+        ? "Partial · reported accounts only"
+        : "Reported accounts";
+      dates.set(d.date, day);
+    }
+  return {
+    name: "All accounts",
+    days: [...dates.values()].sort((a, b) => b.date.localeCompare(a.date)),
+  };
 }

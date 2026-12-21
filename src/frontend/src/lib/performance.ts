@@ -1,5 +1,16 @@
 import type { Session } from "./sessions";
-type Trade = {
+export type Trade = {
+  key?: string;
+  qty?: number;
+  entry?: number;
+  exit?: number;
+  begin?: string;
+  end?: string;
+  account?: string;
+  estimated?: boolean;
+  orderType?: string;
+  sl?: number;
+  tp?: number;
   date: string;
   symbol: string;
   side: string;
@@ -59,13 +70,51 @@ export function stats(v: number[]) {
   };
 }
 export function performanceFor(days: Session[]) {
+  if (!days.some((d) => d.parts)) return matchTrades(days);
+  const groups = new Map<string, Session[]>();
+  for (const day of days)
+    for (const { name, session } of day.parts ?? []) {
+      const list = groups.get(name) ?? [];
+      list.push(session);
+      groups.set(name, list);
+    }
+  const results = Array.from(groups, ([account, list]) => ({
+    account,
+    ...matchTrades(list),
+  }));
+  return {
+    trades: results
+      .flatMap((g) => g.trades.map((t) => ({ ...t, account: g.account })))
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) ||
+          (a.end ?? "").localeCompare(b.end ?? ""),
+      ),
+    skipped: results.reduce((s, g) => s + g.skipped, 0),
+    open: results.reduce((s, g) => s + g.open, 0),
+    undated: results.reduce((s, g) => s + g.undated, 0),
+    estimated: results.some((g) => g.estimated),
+    dated: days
+      .filter((d) => d.date && Number.isFinite(d.pnl))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
+function matchTrades(days: Session[]) {
   const sorted = days
     .filter((d) => d.date)
     .sort((a, b) => a.date.localeCompare(b.date));
   const trades: Trade[] = [];
   const positions = new Map<
     string,
-    { qty: number; volume: number; cash: number; start: number; side: string }
+    {
+      qty: number;
+      volume: number;
+      cash: number;
+      entryCash: number;
+      first: Partial<Trade>;
+      start: number;
+      side: string;
+    }
   >();
   const orders = new Set(
     sorted.flatMap((d) =>
@@ -78,7 +127,7 @@ export function performanceFor(days: Session[]) {
       skipped += positions.size;
       positions.clear();
     }
-    for (const { row: r, stamp } of d.rows) {
+    for (const { id, row: r, stamp } of d.rows) {
       const symbol = r.symbol || r.chart || "Unknown";
       if (r.kind !== "order") {
         if (
@@ -89,7 +138,15 @@ export function performanceFor(days: Session[]) {
           continue;
         }
         const side =
-          r.side === 1 ? "Long" : r.side === -1 ? "Short" : "Matched";
+          r.kind === "pair" && r.bought && r.sold && r.bought !== r.sold
+            ? Date.parse(r.bought) < Date.parse(r.sold)
+              ? "Long"
+              : "Short"
+            : r.side === 1
+              ? "Long"
+              : r.side === -1
+                ? "Short"
+                : "Matched";
         const delta = (level?: number) =>
           Number.isFinite(level) && Number.isFinite(r.entry)
             ? Math.abs(level! - r.entry!)
@@ -98,6 +155,19 @@ export function performanceFor(days: Session[]) {
           symbol,
           date: d.date,
           side,
+          key: id,
+          qty: r.qty,
+          entry: r.entry ?? (side === "Long" ? r.buyPrice : r.sellPrice),
+          exit: r.exit ?? (side === "Long" ? r.sellPrice : r.buyPrice),
+          begin: r.opened
+            ? new Date(r.opened).toISOString()
+            : side === "Long"
+              ? r.bought
+              : r.sold,
+          end: stamp,
+          sl: r.initialStop,
+          tp: r.initialTarget,
+          orderType: r.orderType,
           pnl: r.pnl!,
           move: delta(r.exit),
           minutes:
@@ -137,7 +207,16 @@ export function performanceFor(days: Session[]) {
           q * pos.qty < 0
             ? Math.sign(q) * Math.min(Math.abs(q), Math.abs(pos.qty))
             : q;
-        if (pos.qty * part > 0) pos.volume += Math.abs(part);
+        if (pos.qty * part > 0) {
+          pos.volume += Math.abs(part);
+          pos.entryCash += Math.abs(part) * r.price!;
+          pos.first = {
+            ...pos.first,
+            sl: undefined,
+            tp: undefined,
+            orderType: "Scaled",
+          };
+        }
         pos.qty += part;
         pos.cash -= part * r.price!;
         q -= part;
@@ -145,7 +224,21 @@ export function performanceFor(days: Session[]) {
           trades.push({
             symbol,
             date: d.date,
+            ...pos.first,
             side: pos.side,
+            estimated: true,
+            qty: pos.volume,
+            entry: pos.entryCash / pos.volume,
+            exit:
+              (pos.entryCash + (pos.side === "Long" ? pos.cash : -pos.cash)) /
+              pos.volume,
+            end: stamp,
+            stop: pos.first.sl
+              ? Math.abs(pos.first.sl - pos.entryCash / pos.volume)
+              : undefined,
+            target: pos.first.tp
+              ? Math.abs(pos.first.tp - pos.entryCash / pos.volume)
+              : undefined,
             move: Math.abs(pos.cash) / pos.volume,
             pnl: Math.round(pos.cash * points[root] * 100) / 100,
             minutes: (time - pos.start) / 60000,
@@ -158,6 +251,14 @@ export function performanceFor(days: Session[]) {
           qty: q,
           volume: Math.abs(q),
           cash: -q * r.price!,
+          entryCash: Math.abs(q) * r.price!,
+          first: {
+            begin: stamp,
+            key: id,
+            orderType: r.orderType,
+            sl: r.initialStop,
+            tp: r.initialTarget,
+          },
           start: time,
           side: q > 0 ? "Long" : "Short",
         });

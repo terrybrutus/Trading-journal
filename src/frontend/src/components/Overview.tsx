@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { type Session, sessions } from "../lib/sessions";
+import { useEffect, useMemo, useState } from "react";
+import { performanceFor } from "../lib/performance";
+import { type Session, combined, sessions } from "../lib/sessions";
 import { Screenshot, useJournal } from "./JournalSync";
 import { Performance } from "./Performance";
 const money = (x?: number) =>
@@ -88,6 +89,80 @@ function Metrics({ days, futures }: { days: Session[]; futures: boolean }) {
     </>
   );
 }
+function SyncTime({ at }: { at: number }) {
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - at) / 1000));
+  return (
+    <span title={new Date(at).toLocaleString()}>
+      Synced · {seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m`}{" "}
+      ago
+    </span>
+  );
+}
+const price = (n?: number) =>
+  n?.toLocaleString("en-US", { maximumFractionDigits: 5 }) ?? "—";
+function Trades({ d }: { d: Session }) {
+  const pairs = d.pairs ?? [];
+  const recent = [...pairs].reverse();
+  if (!pairs.length)
+    return d.rows.length ? (
+      <small>No complete trades matched. Check the fills below.</small>
+    ) : null;
+  return (
+    <section className="trade-pairs">
+      <h3>
+        Closed trades{" "}
+        <small>
+          {pairs.filter((t) => t.pnl > 0).length} wins ·{" "}
+          {pairs.filter((t) => t.pnl < 0).length} losses ·{" "}
+          {pairs.filter((t) => !t.pnl).length} flat
+        </small>
+      </h3>
+      {pairs.some((t) => t.estimated) && (
+        <small>
+          Estimated from saved fills before fees. Missing fills can change the
+          result.
+        </small>
+      )}
+      {recent.map((t) => (
+        <article key={JSON.stringify([t.account, t.key])}>
+          <div>
+            <b>
+              {t.symbol} · {t.side} × {t.qty ?? "—"}
+            </b>
+            <strong className={tone(t.pnl)}>{money(t.pnl)}</strong>
+          </div>
+          {t.account && <small>{t.account.replace("/", " · ")}</small>}
+          <div>
+            <span>
+              {t.side === "Short" ? "Sell" : "Buy"} {price(t.entry)} →{" "}
+              {t.side === "Short" ? "Buy" : "Sell"} {price(t.exit)}
+            </span>
+            <small>
+              {t.begin?.slice(11, 19)} {t.begin ? "→" : ""}{" "}
+              {t.end?.slice(11, 19)}
+            </small>
+          </div>
+          {(t.orderType || t.sl || t.tp) && (
+            <small>
+              {[
+                t.orderType,
+                t.sl && `SL ${price(t.sl)}`,
+                t.tp && `TP ${price(t.tp)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+          )}
+        </article>
+      ))}
+    </section>
+  );
+}
 function Day({ d, expanded }: { d: Session; expanded: boolean }) {
   const v = useJournal();
   const fills = d.rows.filter((x) => x.row.kind === "order").length;
@@ -143,54 +218,71 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
             <small key={uid}>Screenshot unavailable</small>
           );
         })}
+        <Trades d={d} />
         {d.rows.length > 0 && (
-          <div className="py-scroll">
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "Time",
-                    "Symbol",
-                    "Side",
-                    "Qty",
-                    "Price / levels",
-                    "P&L",
-                  ].map((label) => (
-                    <th key={label}>{label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {d.rows.map(({ id, row: r, stamp }) => (
-                  <tr key={id}>
-                    <td title={stamp}>
-                      {stamp.slice(11) || "—"}
-                      {r.timeSource ? "*" : ""}
-                    </td>
-                    <td>{r.symbol || r.chart || "—"}</td>
-                    <td>
-                      {r.kind === "pair"
-                        ? "Matched"
-                        : typeof r.side === "number"
-                          ? r.side > 0
-                            ? "Long"
-                            : "Short"
-                          : r.side || "—"}
-                    </td>
-                    <td>{r.qty ?? "—"}</td>
-                    <td>
-                      {r.kind === "pair"
-                        ? `Buy ${r.buyPrice} / Sell ${r.sellPrice}`
-                        : [r.entry ?? r.price, r.exit]
-                            .filter((n) => n != null)
-                            .join(" → ") || "—"}
-                    </td>
-                    <td className={tone(r.pnl)}>{money(r.pnl)}</td>
+          <details>
+            <summary>Execution details · {d.rows.length}</summary>
+            <div className="py-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Time",
+                      "Symbol",
+                      "Side",
+                      "Qty",
+                      "Price / levels",
+                      "Order type",
+                    ].map((label) => (
+                      <th key={label}>{label}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {d.rows.map(({ id, row: r, stamp }) => (
+                    <tr key={id}>
+                      <td title={stamp}>
+                        {stamp.slice(11) || "—"}
+                        {r.timeSource ? "*" : ""}
+                      </td>
+                      <td>
+                        {r.symbol || r.chart || "—"}
+                        {d.parts && (
+                          <small>
+                            {" "}
+                            ·{" "}
+                            {
+                              d.parts.find((x) =>
+                                x.session.rows.some((y) => y.id === id),
+                              )?.name
+                            }
+                          </small>
+                        )}
+                      </td>
+                      <td>
+                        {r.kind === "pair"
+                          ? "Matched"
+                          : typeof r.side === "number"
+                            ? r.side > 0
+                              ? "Long"
+                              : "Short"
+                            : r.side || "—"}
+                      </td>
+                      <td>{r.qty ?? "—"}</td>
+                      <td>
+                        {r.kind === "pair"
+                          ? `Buy ${r.buyPrice} / Sell ${r.sellPrice}`
+                          : [r.entry ?? r.price, r.exit]
+                              .filter((n) => n != null)
+                              .join(" → ") || "—"}
+                      </td>
+                      <td>{r.orderType ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         )}
         {d.rows.some((x) => x.row.timeSource) && (
           <small>* Order update time</small>
@@ -302,11 +394,39 @@ export function SyncedJournal({
   const [query, setQuery] = useState("");
   const [month, setMonth] = useState("");
 
-  const key = `py-account:${v.owner}`;
-  const account =
-    groups.find((g) => g.name === (picked || sessionStorage.getItem(key))) ??
-    groups[0];
-  const days = account?.days ?? [];
+  const key = `py-mode-v2:${v.owner}`;
+  const storage =
+    typeof localStorage === "undefined" ? sessionStorage : localStorage;
+  const choice = picked || storage.getItem(key) || "auto";
+  const all = choice === "all" || choice === "all-paper";
+  const matched = groups.find((g) => g.name === choice);
+  const selected = all ? choice : matched ? choice : "auto";
+  const account = useMemo(
+    () =>
+      all
+        ? combined(
+            groups.filter(
+              (g) =>
+                choice === "all-paper" || !g.name.startsWith("Paper Trading/"),
+            ),
+          )
+        : (matched ?? groups[0]),
+    [all, groups, choice, matched],
+  );
+  const days = useMemo(() => {
+    const raw = account?.days ?? [];
+    const pairs = performanceFor(raw).trades;
+    return raw.map((d) => ({
+      ...d,
+      pairs: pairs.filter((t) => t.date === d.date),
+    }));
+  }, [account]);
+  function choose(value: string) {
+    storage.setItem(key, value);
+    setPicked(value);
+    setMonth("");
+    setQuery("");
+  }
   const journal = mode === "journal";
   const q = query.toLowerCase().trim();
   const match = days.filter(
@@ -337,23 +457,56 @@ export function SyncedJournal({
   return (
     <section className="py-view" aria-label="Profit Yellow journal">
       <div className="py-tools">
-        {account && (
-          <select
-            aria-label="Account"
-            value={account.name}
-            onChange={(e) => {
-              sessionStorage.setItem(key, e.target.value);
-              setPicked(e.target.value);
-              setMonth("");
-              setQuery("");
-            }}
-          >
-            {groups.map((g) => (
-              <option key={g.name} value={g.name}>
-                {g.name.replace("/", " · ")}
-              </option>
-            ))}
-          </select>
+        {groups.length > 0 && (
+          <>
+            <select
+              aria-label="Account mode"
+              value={all ? "all" : selected === "auto" ? "auto" : "pin"}
+              onChange={(e) =>
+                choose(
+                  e.target.value === "pin"
+                    ? (
+                        groups.find((g) => g.name === account?.name) ??
+                        groups[0]
+                      ).name
+                    : e.target.value,
+                )
+              }
+            >
+              <option value="auto">Auto · Last traded</option>
+              <option value="pin">Pinned account</option>
+              <option value="all">All accounts</option>
+            </select>
+            {all ? (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={choice === "all-paper"}
+                  onChange={(e) =>
+                    choose(e.target.checked ? "all-paper" : "all")
+                  }
+                />{" "}
+                Include paper
+              </label>
+            ) : selected === "auto" ? (
+              <b>
+                {account?.name.replace("/", " · ")}
+                {!groups[0]?.last ? " · No timed fills" : ""}
+              </b>
+            ) : (
+              <select
+                aria-label="Account"
+                value={selected}
+                onChange={(e) => choose(e.target.value)}
+              >
+                {groups.map((g) => (
+                  <option key={g.name} value={g.name}>
+                    {g.name.replace("/", " · ")}
+                  </option>
+                ))}
+              </select>
+            )}
+          </>
         )}
         <output
           className={
@@ -367,17 +520,17 @@ export function SyncedJournal({
               Link this device
             </button>
           ) : v.status === "Synced" && v.lastSync ? (
-            <span title={new Date(v.lastSync).toLocaleString()}>Synced</span>
+            <SyncTime at={v.lastSync} />
           ) : (
             v.status
           )}
         </output>
       </div>
       {account ? (
-        <div className="py-stack" key={account.name}>
+        <div className="py-stack" key={all ? selected : account.name}>
           {mode === "dashboard" && (
             <Metrics
-              futures={account.name.startsWith("Tradovate/")}
+              futures={all || account.name.startsWith("Tradovate/")}
               days={activeDays.filter((d) => d.date)}
             />
           )}
