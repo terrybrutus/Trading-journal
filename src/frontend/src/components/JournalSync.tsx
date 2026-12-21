@@ -17,6 +17,7 @@ import {
 type Cloud = Awaited<ReturnType<typeof journalFiles>>;
 type View = {
   owner: string;
+  issue?: string;
   exportOnly?: boolean;
   lastSync?: number;
   status: string;
@@ -43,7 +44,11 @@ export function JournalSync({ children }: { children: ReactNode }) {
     let loading = false;
     let queued = false;
     let heartbeat = Date.now();
-    const cloud = journalFiles(identity);
+    let cloud: ReturnType<typeof journalFiles> | undefined;
+    const connect = () => {
+      cloud ??= journalFiles(identity);
+      return cloud;
+    };
     const cache = new Map<string, { version: string; snapshot: Snapshot }>();
     function send(message: unknown) {
       if (active)
@@ -65,7 +70,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
       }
       loading = true;
       try {
-        const files = await cloud;
+        const files = await connect();
         const listing = await files.pyList();
         const snapshots: Snapshot[] = [];
         for (const file of listing.filter(([name]) =>
@@ -79,9 +84,14 @@ export function JournalSync({ children }: { children: ReactNode }) {
             });
           snapshots.push(cache.get(name)!.snapshot);
         }
-        update({ files, listing, snapshots });
+        update({ files, listing, snapshots, issue: undefined });
       } catch (e) {
-        update({ status: `Journal unavailable · ${String(e)}` });
+        cloud = undefined;
+        update({
+          issue: /no query method|IC0536|method not found/i.test(String(e))
+            ? "This site needs the journal service update."
+            : "Journal refresh failed. Retrying automatically.",
+        });
       } finally {
         loading = false;
         if (active && queued) {
@@ -103,14 +113,19 @@ export function JournalSync({ children }: { children: ReactNode }) {
       if (m.type === "status") {
         heartbeat = Date.now();
         update({
-          status: m.state,
+          status:
+            typeof m.state === "string" &&
+            m.state.length <= 84 &&
+            !/reject|error|request id|canister|principal/i.test(m.state)
+              ? m.state
+              : "Extension sync paused",
           exportOnly: m.direction === "export",
           lastSync: m.state === "Synced" ? heartbeat : undefined,
         });
         if (m.state === "Synced") void refresh();
       } else if (m.type === "call" && m.owner === owner) {
         try {
-          const value = await fileRequest(await cloud, m.op, m.args);
+          const value = await fileRequest(await connect(), m.op, m.args);
           send({ type: "reply", id: m.id, value });
         } catch (e) {
           send({ type: "reply", id: m.id, error: String(e) });
@@ -121,7 +136,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
     function poll() {
       if (Date.now() - heartbeat > 30000)
         update({
-          status: "Showing saved records · Waiting for PY",
+          status: "Extension offline",
           lastSync: undefined,
         });
       send({ type: "sync", owner });
@@ -144,8 +159,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
           v.status === "Checking extension connection"
             ? {
                 ...v,
-                status:
-                  "No sync response yet. Check that Profit Yellow is enabled for this site.",
+                status: "Extension offline",
               }
             : v,
         );

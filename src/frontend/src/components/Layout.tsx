@@ -155,7 +155,22 @@ function SidebarContent({
 function Brand() {
   return (
     <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5">
-      <img src="/profit-yellow.png" alt="" className="size-7 rounded-md" />
+      <svg
+        aria-hidden="true"
+        className="size-7 shrink-0"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 32 32"
+      >
+        <rect width="32" height="32" rx="8" fill="#ffca46" />
+        <path
+          d="M7 23l7-8 4 4 7-10m-8 0h8v8"
+          stroke="#10151d"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </svg>
       <div className="font-display text-lg font-semibold tracking-tight">
         Profit Yellow
       </div>
