@@ -656,3 +656,44 @@ body,
     content: "−";
   }
 }
+
+.trade-pairs {
+  display: grid;
+  gap: 8px;
+}
+.trade-pairs h3,
+.trade-pairs article > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.trade-pairs h3 {
+  font-weight: 650;
+}
+.trade-pairs article {
+  padding: 12px 14px;
+  background: #131c26;
+  border: 1px solid #2b3846;
+  border-radius: 10px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.trade-pairs article strong {
+  font-size: 17px;
+}
+.py-body details > summary {
+  color: #ffce58;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.py-tools label input[type="checkbox"] {
+  accent-color: #ffce58;
+}
+.py-tools b {
+  overflow-wrap: anywhere;
+}
+.py-tools output {
+  margin-left: auto;
+}

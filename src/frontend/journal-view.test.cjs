@@ -69,6 +69,7 @@ const state = {
 };
 const { SyncedJournal } = use("components/Overview.tsx", {
   "../lib/sessions": sessions,
+  "../lib/performance":use("lib/performance.ts"),
   "./Performance": perf,
   "./JournalSync": { useJournal: () => state },
 });
@@ -136,3 +137,27 @@ const sample = {
 const today = sessions.sessions([sample])[0].days[0];
 assert.equal(today.closed, 1);
 assert.equal(today.openedTrades, 2);
+
+const other = { ...data,fields:{},trades:[["py-tradovate-records/SECOND",[
+  {id:"a",kind:"order",time:"2026-12-16 12:00:00",side:"Sell",qty:3,symbol:"MNQZ6",price:120,orderType:"Market",initialStop:130,initialTarget:100},
+  {id:"b",kind:"order",time:"2026-12-16 12:01:00",side:"Buy",qty:3,symbol:"MNQZ6",price:110}
+]]]};
+const first=JSON.parse(JSON.stringify(data));
+first.trades[0][1].pop();
+state.snapshots=[first,other];
+assert.match(render("dashboard"),/Tradovate · SECOND/);
+assert.match(render("journal"),/Sell 120 → Buy 110/);
+assert.match(render("journal"),/\+\$60.00/);
+assert.match(render("journal"),/Market · SL 130 · TP 100/);
+global.sessionStorage.getItem=()=> "Tradovate/TEST";
+assert.doesNotMatch(render("journal"),/Sell 120/);
+global.sessionStorage.getItem=()=> "all";
+assert.match(render("journal"),/Sell 120/);
+assert.match(render("journal"),/Buy 100/);
+const isolated=sessions.combined(sessions.sessions([first,other]));
+const info=use("lib/performance.ts").performanceFor(isolated.days);
+assert.deepEqual(info.trades.map(t=>t.pnl),[2,60]);
+assert.equal(info.trades[1].qty,3);
+assert.equal(info.trades[1].entry,120);
+assert.equal(info.trades[1].exit,110);
+console.log("Passed same-day auto, pinned, combined account isolation, pairing and prices");

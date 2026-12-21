@@ -97,6 +97,7 @@ export type Row = {
   pnl?: number;
   closed?: number;
   opened?: number;
+  orderType?: string;
   initialStop?: number;
   initialTarget?: number;
   maePoints?: number;
@@ -113,11 +114,14 @@ export function renderEntries(snapshots: Snapshot[]) {
     for (const [account, rows] of s.trades) {
       if (account.startsWith("py-connections/")) continue;
       for (const r of Object.values(rows)) {
-        if (r && (r.key || r.id))
-          records.set(JSON.stringify([account, r.key ?? r.id]), {
+        if (r && (r.key || r.id)) {
+          const id = JSON.stringify([account, r.key ?? r.id]);
+          const old = records.get(id)?.row;
+          records.set(id, {
             account: account.slice(account.indexOf("/") + 1),
-            row: r,
+            row: { ...old, ...r },
           });
+        }
       }
     }
     for (const [key, row] of Object.entries(s.fields)) {
