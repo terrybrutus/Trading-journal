@@ -45,7 +45,7 @@ export function Analytics() {
     <>
       <SyncedJournal mode="analytics" />
       <details className="py-extra">
-        <summary>Website entries · Bias & self-assessment</summary>
+        <summary>Manual entries · Self-assessment</summary>
         <WebsiteAnalytics />
       </details>
     </>
@@ -89,11 +89,8 @@ function WebsiteAnalytics() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
-            Website analysis
-          </h1>
           <p className="text-sm text-muted-foreground">
             Bias signatures, confidence outcomes, and self-assessment.
           </p>

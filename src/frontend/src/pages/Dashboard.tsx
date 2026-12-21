@@ -8,7 +8,7 @@ export function Dashboard() {
       <SyncedJournal mode="dashboard" />
       {!!data?.items.length && (
         <details className="py-extra">
-          <summary>Recent website entries</summary>
+          <summary>Recent manual entries</summary>
           {data.items.map((t) => (
             <Link
               className="block py-2"

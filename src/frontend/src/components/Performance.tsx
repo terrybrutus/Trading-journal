@@ -193,11 +193,16 @@ export function Performance({
                 );
               })}
             </div>
-            <p>
-              Stops and targets require the original bracket. MAE and MFE
-              require the worst and best prices while the trade was open.
-              Missing values are excluded.
-            </p>
+            <details>
+              <summary className="cursor-pointer text-primary">
+                How these distances are measured
+              </summary>
+              <p>
+                Stops and targets use the original bracket. MAE and MFE use the
+                worst and best prices while the trade was open. A dash means the
+                data was unavailable.
+              </p>
+            </details>
             <p>
               Longest losing streak <b>{s.n ? s.maxLosses : "—"}</b> · Average
               hold{" "}

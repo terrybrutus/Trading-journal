@@ -169,7 +169,7 @@ export function Journal() {
         }
       >
         <summary>
-          Website entries & CSV import{" "}
+          Manual entries & CSV import{" "}
           {data?.total ? ` · ${String(data.total)}` : ""}
         </summary>
         <div className="space-y-4">

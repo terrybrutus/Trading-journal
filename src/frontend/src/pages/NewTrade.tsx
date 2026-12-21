@@ -51,11 +51,8 @@ export function NewTrade() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">
-          New Trade
-        </h1>
         <p className="text-sm text-muted-foreground">
-          Capture the thesis, confidence, and counter-thesis before entry.
+          Manual trades stay separate from synced results.
         </p>
       </div>
       <TradeForm onSubmit={onSubmit} submitting={createTrade.isPending} />

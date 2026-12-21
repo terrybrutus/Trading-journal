@@ -20,25 +20,25 @@ const dateLabel = (iso: string) =>
         year: "numeric",
       })
     : "Undated";
+// A reported zero alone cannot establish whether the user traded.
+const isSummaryZero = (d: Session) => d.pnl === 0 && d.rows.length === 0;
 function Metrics({ days }: { days: Session[] }) {
   const known = days.filter((d) => d.pnl != null);
   const values = known.map((d) => d.pnl ?? 0);
   const sum = values.reduce((a, b) => a + b, 0);
   const wins = values.filter((v) => v > 0).length;
-  const latest = days.find((d) => d.date);
+  const latest = known[0];
 
-  const best = Math.max(...values);
-  const worst = Math.min(...values);
   return (
     <>
       <div className="py-metrics">
         <div>
-          <span>Latest session</span>
+          <span>Latest P&L</span>
           <strong className={tone(latest?.pnl)}>{money(latest?.pnl)}</strong>
-          <small>{dateLabel(latest?.date ?? "")}</small>
+          <small>{latest ? dateLabel(latest.date) : "Awaiting P&L"}</small>
         </div>
         <div>
-          <span>Recorded P&L</span>
+          <span>Total P&L</span>
           <strong className={tone(sum)}>
             {money(values.length ? sum : undefined)}
           </strong>
@@ -60,42 +60,13 @@ function Metrics({ days }: { days: Session[] }) {
         <div>
           <span>Closed trades</span>
           <strong>{latest?.closed ?? "—"}</strong>
-          <small>Latest session</small>
+          <small>
+            {latest?.closed == null
+              ? "Count unavailable"
+              : dateLabel(latest.date)}
+          </small>
         </div>
       </div>
-      {known.length > 0 && (
-        <div className="py-plot">
-          <h2>
-            Daily P&L{" "}
-            <small>Last {Math.min(30, known.length)} reported sessions</small>
-          </h2>
-          <div className="py-bars">
-            {known
-              .slice(0, 30)
-              .reverse()
-              .map((d) => (
-                <div
-                  key={d.date}
-                  title={`${dateLabel(d.date)} · ${money(d.pnl)}`}
-                >
-                  <i
-                    className={tone(d.pnl)}
-                    style={{
-                      height: `${Math.max(
-                        1,
-                        (Math.abs(d.pnl ?? 0) /
-                          Math.max(1, Math.abs(best), Math.abs(worst))) *
-                          46,
-                      )}%`,
-                      [(d.pnl ?? 0) < 0 ? "top" : "bottom"]: "50%",
-                    }}
-                  />
-                  <span>{d.date.slice(5).replace("-", "/")}</span>
-                </div>
-              ))}
-          </div>
-        </div>
-      )}
     </>
   );
 }
@@ -112,7 +83,11 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
         <b>{dateLabel(d.date)}</b>
         <small>
           {d.closed != null ? `${d.closed} closed · ` : ""}
-          {fills ? `${fills} fills` : `${d.rows.length} records`}
+          {fills
+            ? `${fills} fills`
+            : d.rows.length
+              ? `${d.rows.length} records`
+              : "No saved fills"}
           {d.note ? " · Note" : ""}
           {d.images.length ? " · Screenshot" : ""}
           {conflict ? " · Check totals" : ""}
@@ -122,7 +97,7 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
       <div className="py-body">
         {d.source && (
           <small>
-            {d.source} P&L {money(d.pnl)}
+            Source · {d.source}
             {conflict && (
               <em>
                 {" "}
@@ -239,7 +214,16 @@ export function SyncedJournal({
           .includes(q)),
   );
   const count = days.reduce((n, d) => n + d.rows.length, 0);
-  const list = journal || all ? match : match.slice(0, 5);
+  const activeDays = useMemo(
+    () => days.filter((d) => !isSummaryZero(d)),
+    [days],
+  );
+  const visible = journal ? match : activeDays.filter((d) => d.date);
+  const firstDetail =
+    visible.find(
+      (d) => d.rows.length || d.note || d.images.length || d.tags.length,
+    ) ?? visible[0];
+  const list = journal || all ? visible : visible.slice(0, 5);
   return (
     <section className="py-view" aria-label="Profit Yellow journal">
       <div className="py-tools">
@@ -262,15 +246,23 @@ export function SyncedJournal({
             ))}
           </select>
         )}
-        <output className={v.status === "Synced" ? "gain" : ""}>
-          {v.status === "Link this device" ? (
+        <output
+          className={
+            v.issue ? "py-warning" : v.status === "Synced" ? "gain" : ""
+          }
+        >
+          {v.issue ? (
+            (account ? "Showing saved data · " : "") + v.issue
+          ) : v.status === "Link this device" ? (
             <button type="button" onClick={v.link}>
-              Link this device to share saved PY history
+              Link this device
             </button>
           ) : v.status === "Synced" && v.lastSync ? (
             <span title={new Date(v.lastSync).toLocaleString()}>
               Synced ·{" "}
-              {v.exportOnly ? "PY  →  Website" : "Update PY for one-way sync"}
+              {v.exportOnly
+                ? "Read-only"
+                : "Update extension for read-only sync"}
             </span>
           ) : (
             v.status
@@ -279,22 +271,21 @@ export function SyncedJournal({
       </div>
       {account ? (
         <div className="py-stack" key={account.name}>
-          <div className="py-origin">
-            <strong>Extension history</strong>
-            <small>Read-only · Manual entries stay outside these totals.</small>
-          </div>
+          {!journal && activeDays.length < days.length && (
+            <small>Zero P&L days without fills appear in Journal only.</small>
+          )}
           {mode === "dashboard" && (
-            <Metrics days={days.filter((d) => d.date)} />
+            <Metrics days={activeDays.filter((d) => d.date)} />
           )}
-          {!journal && (
-            <Performance days={days} detail={mode === "analytics"} />
-          )}
+          {mode === "analytics" && <Performance days={activeDays} detail />}
           {mode !== "analytics" && (
             <div className="py-days">
               <h2>
-                {journal ? "Trading days" : "Recent sessions"}{" "}
+                {journal ? "Trading days" : "Session results"}{" "}
                 <small>
-                  {count} journal {count === 1 ? "record" : "records"}
+                  {journal
+                    ? `${list.length} of ${days.length} sessions · ${count} total records`
+                    : "Select a day for details"}
                 </small>
               </h2>
               {journal && (
@@ -325,11 +316,21 @@ export function SyncedJournal({
                   )}
                 </div>
               )}
-              {list.map((d, i) => (
-                <Day key={d.date} d={d} expanded={i === 0 && journal} />
+              {list.map((d) => (
+                <Day
+                  key={d.date}
+                  d={d}
+                  expanded={d === firstDetail && journal}
+                />
               ))}
-              {!list.length && <p>No matching sessions.</p>}
-              {!journal && match.length > 5 && (
+              {!list.length && (
+                <p>
+                  {journal
+                    ? "No matching sessions."
+                    : "No dated activity yet. See Journal for all records."}
+                </p>
+              )}
+              {!journal && visible.length > 5 && (
                 <button type="button" onClick={() => setAll(!all)}>
                   {all ? "Show fewer" : "Show all sessions"}
                 </button>
@@ -337,7 +338,7 @@ export function SyncedJournal({
             </div>
           )}
         </div>
-      ) : (
+      ) : v.issue ? null : (
         <div className="py-days">
           <h2>
             {v.owner
@@ -346,7 +347,7 @@ export function SyncedJournal({
           </h2>
           <p>
             {v.owner
-              ? "Open this site in Chrome with Profit Yellow enabled and link this device once."
+              ? "Open Profit Yellow in Chrome and link this device when prompted."
               : "Use the same identity on each device to see your trading history."}
           </p>
         </div>
