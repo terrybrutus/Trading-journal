@@ -562,3 +562,97 @@ body,
 .py-days p + p {
   margin-top: 12px;
 }
+
+.py-calendar {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.py-calendar h2,
+.month-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.month-tools small {
+  margin-right: auto;
+}
+.month-tools button {
+  padding: 4px 10px;
+  border: 1px solid #424752;
+  border-radius: 7px;
+  color: #ffcf60;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.month-grid small {
+  text-align: center;
+}
+.month-grid button {
+  background: #272d36;
+  color: #f4f4f6;
+  border-radius: 8px;
+  padding: 6px;
+  min-height: 58px;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.month-grid button:disabled {
+  background: #141920;
+  color: #929ead;
+  cursor: default;
+}
+.month-grid button.gain {
+  background: #103b34;
+  color: #78f3c8;
+}
+.month-grid button.loss {
+  background: #44242d;
+  color: #ff9dad;
+}
+.month-grid button:not(:disabled):hover,
+.month-grid button[aria-pressed="true"] {
+  border-color: #ffcd54;
+}
+.month-grid button span {
+  font-size: 13px;
+}
+.month-grid button:enabled span {
+  color: white;
+}
+.month-grid strong {
+  font-size: clamp(11px, 2cqi, 16px);
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+@container (max-width: 540px) {
+  .month-grid {
+    gap: 3px;
+  }
+  .month-grid button {
+    padding: 2px;
+    min-height: 42px;
+  }
+  .month-grid strong {
+    display: none;
+  }
+  .month-grid button:enabled:after {
+    content: "·";
+    font-weight: bold;
+    line-height: 9px;
+  }
+  .month-grid button.gain:after {
+    content: "+";
+  }
+  .month-grid button.loss:after {
+    content: "−";
+  }
+}
