@@ -202,6 +202,97 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
     </details>
   );
 }
+function Calendar({ days }: { days: Session[] }) {
+  const [chosen, setChosen] = useState("");
+  const [selected, setSelected] = useState("");
+  const month = chosen || days[0]?.date.slice(0, 7);
+  if (!month) return <p>No dated sessions yet.</p>;
+  const start = new Date(`${month}-01T12:00:00Z`);
+  const move = (offset: number) => {
+    const next = new Date(start);
+    next.setUTCMonth(start.getUTCMonth() + offset);
+    setChosen(next.toISOString().slice(0, 7));
+    setSelected("");
+  };
+  const end = new Date(start);
+  end.setUTCMonth(start.getUTCMonth() + 1, 0);
+  const rows = days.filter((d) => d.date.startsWith(month));
+  const reported = rows.filter((d) => d.pnl != null);
+  const net = reported.reduce((total, d) => total + (d.pnl ?? 0), 0);
+  const detail = rows.find((d) => d.date === selected);
+  return (
+    <section className="py-days py-calendar" aria-label="Session calendar">
+      <h2>
+        <span>
+          {start.toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </span>
+        <span className={tone(net)}>{reported.length ? money(net) : "—"}</span>
+      </h2>
+      <div className="month-tools">
+        <small>
+          {reported.length} reported {reported.length === 1 ? "day" : "days"}
+        </small>
+        <button
+          type="button"
+          aria-label="Previous month"
+          onClick={() => move(-1)}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setChosen("");
+            setSelected("");
+          }}
+        >
+          Latest
+        </button>
+        <button type="button" aria-label="Next month" onClick={() => move(1)}>
+          ›
+        </button>
+      </div>
+      <div className="month-grid">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((w) => (
+          <small key={w}>{w}</small>
+        ))}
+        {Array.from({ length: end.getUTCDate() }, (_, i) => {
+          const date = `${month}-${String(i + 1).padStart(2, "0")}`;
+          const row = rows.find((d) => d.date === date);
+          const value = row?.pnl;
+          const label =
+            dateLabel(date) +
+            (row ? ` · ${value == null ? "Details" : money(value)}` : "");
+          return (
+            <button
+              key={date}
+              type="button"
+              disabled={!row}
+              aria-pressed={selected === date}
+              title={label}
+              aria-label={label}
+              style={
+                i === 0 ? { gridColumnStart: start.getUTCDay() + 1 } : undefined
+              }
+              className={tone(value)}
+              onClick={() => setSelected(date === selected ? "" : date)}
+            >
+              <span>{i + 1}</span>
+              {row && (
+                <strong>{value == null ? "Details" : money(value)}</strong>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {detail && <Day key={detail.date} d={detail} expanded />}
+    </section>
+  );
+}
 export function SyncedJournal({
   mode = "journal",
 }: { mode?: "dashboard" | "journal" | "analytics" }) {
@@ -210,7 +301,7 @@ export function SyncedJournal({
   const [picked, setPicked] = useState("");
   const [query, setQuery] = useState("");
   const [month, setMonth] = useState("");
-  const [all, setAll] = useState(false);
+
   const key = `py-account:${v.owner}`;
   const account =
     groups.find((g) => g.name === (picked || sessionStorage.getItem(key))) ??
@@ -242,7 +333,7 @@ export function SyncedJournal({
     visible.find(
       (d) => d.rows.length || d.note || d.images.length || d.tags.length,
     ) ?? visible[0];
-  const list = journal || all ? visible : visible.slice(0, 5);
+  const list = visible;
   return (
     <section className="py-view" aria-label="Profit Yellow journal">
       <div className="py-tools">
@@ -255,7 +346,6 @@ export function SyncedJournal({
               setPicked(e.target.value);
               setMonth("");
               setQuery("");
-              setAll(false);
             }}
           >
             {groups.map((g) => (
@@ -277,12 +367,7 @@ export function SyncedJournal({
               Link this device
             </button>
           ) : v.status === "Synced" && v.lastSync ? (
-            <span title={new Date(v.lastSync).toLocaleString()}>
-              Synced ·{" "}
-              {v.exportOnly
-                ? "Read-only"
-                : "Update extension for read-only sync"}
-            </span>
+            <span title={new Date(v.lastSync).toLocaleString()}>Synced</span>
           ) : (
             v.status
           )}
@@ -290,24 +375,23 @@ export function SyncedJournal({
       </div>
       {account ? (
         <div className="py-stack" key={account.name}>
-          {!journal && activeDays.length < days.length && (
-            <small>Zero P&L days without fills appear in Journal only.</small>
-          )}
           {mode === "dashboard" && (
             <Metrics
               futures={account.name.startsWith("Tradovate/")}
               days={activeDays.filter((d) => d.date)}
             />
           )}
+          {mode === "dashboard" && (
+            <Calendar days={activeDays.filter((d) => d.date)} />
+          )}
           {mode === "analytics" && <Performance days={activeDays} detail />}
-          {mode !== "analytics" && (
+          {journal && (
             <div className="py-days">
               <h2>
-                {journal ? "Trading days" : "Session results"}{" "}
+                Trading days{" "}
                 <small>
-                  {journal
-                    ? `${list.length} of ${days.length} sessions · ${count} total records`
-                    : "Select a day for details"}
+                  {list.length} of {days.length} sessions · {count} total
+                  records
                 </small>
               </h2>
               {journal && (
@@ -351,11 +435,6 @@ export function SyncedJournal({
                     ? "No matching sessions."
                     : "No dated activity yet. See Journal for all records."}
                 </p>
-              )}
-              {!journal && visible.length > 5 && (
-                <button type="button" onClick={() => setAll(!all)}>
-                  {all ? "Show fewer" : "Show all sessions"}
-                </button>
               )}
             </div>
           )}
