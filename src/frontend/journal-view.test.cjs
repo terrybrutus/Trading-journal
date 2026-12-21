@@ -111,3 +111,24 @@ assert.match(render("dashboard"), /33%/);
 console.log(
   "Passed dashboard, deduplication, journal, analytics and error screens",
 );
+
+const sample = {
+  ...data,
+  trades: [
+    [
+      "py-tradovate-records/LTE123456",
+      [-1, 3, -2, -1, 3].map((q, i) => ({
+        id: String(i),
+        kind: "order",
+        symbol: "MNQH7",
+        side: q > 0 ? "Buy" : "Sell",
+        qty: Math.abs(q),
+        time: `2026-12-${i ? 17 : 16} 10:0${i}:00`,
+      })),
+    ],
+  ],
+  fields: {},
+};
+const today = sessions.sessions([sample])[0].days[0];
+assert.equal(today.closed, 1);
+assert.equal(today.openedTrades, 2);

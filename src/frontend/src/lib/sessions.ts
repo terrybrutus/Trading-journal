@@ -5,6 +5,8 @@ export type Session = {
   date: string;
   rows: Item[];
   closed?: number;
+  openedTrades?: number;
+  sessionFlat?: boolean;
   reported?: number;
   broker?: number;
   pnl?: number;
@@ -126,11 +128,16 @@ export function sessions(snapshots: Snapshot[]) {
       stamp: time,
     });
   }
-  for (const days of accounts.values()) {
+  for (const [account, days] of accounts) {
     const pos = new Map<string, number>();
     for (const d of [...days.values()].sort((a, b) =>
       a.date.localeCompare(b.date),
     )) {
+      // Lucid evaluation positions cannot carry into the next session.
+      if (/^Tradovate\/LTE\d{6,}$/i.test(account)) {
+        pos.clear();
+        d.sessionFlat = true;
+      }
       d.rows.sort(
         (a, b) =>
           a.stamp.localeCompare(b.stamp) ||
@@ -155,16 +162,19 @@ export function sessions(snapshots: Snapshot[]) {
         if (outcomes.length) d.closed = outcomes.length;
         continue;
       }
+      let opened = 0;
       let closed = 0;
       for (const { row: r } of orders) {
         if (!r.symbol || !r.qty || !["Buy", "Sell"].includes(String(r.side)))
           continue;
         const before = pos.get(r.symbol) ?? 0;
         const after = before + (r.side === "Buy" ? r.qty : -r.qty);
+        if (after && Math.sign(before) !== Math.sign(after)) opened++;
         pos.set(r.symbol, after);
         if (before && Math.sign(before) !== Math.sign(after)) closed++;
       }
       d.closed = closed;
+      d.openedTrades = opened;
     }
   }
   return [...accounts]
