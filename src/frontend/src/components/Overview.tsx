@@ -1,7 +1,7 @@
-import { JournalReviews } from "./JournalReviews";
 import { useEffect, useMemo, useState } from "react";
 import { performanceFor } from "../lib/performance";
 import { type Session, combined, sessions } from "../lib/sessions";
+import { JournalReviews } from "./JournalReviews";
 import { useJournal } from "./JournalSync";
 import { Performance } from "./Performance";
 const money = (x?: number) =>
@@ -104,8 +104,6 @@ function SyncTime({ at }: { at: number }) {
     </span>
   );
 }
-const price = (n?: number) =>
-  n?.toLocaleString("en-US", { maximumFractionDigits: 5 }) ?? "—";
 function Day({ d, expanded }: { d: Session; expanded: boolean }) {
   const vOwner = useJournal().owner;
   const fills = d.rows.filter((x) => x.row.kind === "order").length;

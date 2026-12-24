@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Trade } from "../lib/performance";
 import "./review.css";
 export type Review = {
@@ -33,12 +33,12 @@ function Photo({
   const [url, set] = useState("");
   const [error, fail] = useState(false);
   useEffect(() => {
-    let active = true,
-      u = "";
+    let active = true;
+    let u = "";
     set("");
     fail(false);
     store
-      .read(name + ".image")
+      .read(`${name}.image`)
       .then((b) => {
         if (active) {
           u = URL.createObjectURL(b);
@@ -58,7 +58,12 @@ function Photo({
       alt="Chart screenshot"
       loading={large ? "eager" : "lazy"}
       src={url}
-      onLoad={(e)=>e.currentTarget.style.setProperty("--native", e.currentTarget.naturalWidth+"px")}
+      onLoad={(e) =>
+        e.currentTarget.style.setProperty(
+          "--native",
+          `${e.currentTarget.naturalWidth}px`,
+        )
+      }
       onError={() => fail(true)}
     />
   ) : (
@@ -82,9 +87,9 @@ function Viewer({
   active: string;
   trades: Trade[];
 }) {
-  const [name, pick] = useState(first),
-    [zoom, set] = useState(0),
-    ref = useRef<HTMLDialogElement>(null);
+  const [name, pick] = useState(first);
+  const [zoom, set] = useState(0);
+  const ref = useRef<HTMLDialogElement>(null);
   const i = names.indexOf(name);
   const step = (delta: number) => {
     pick(names[(i + delta + names.length) % names.length]);
@@ -107,19 +112,35 @@ function Viewer({
       }}
     >
       <header>
-        <button onClick={() => step(-1)} aria-label="Previous screenshot">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="Previous screenshot"
+        >
           ←
         </button>{" "}
         {i + 1} / {names.length}{" "}
-        <button onClick={() => step(1)} aria-label="Next screenshot">
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="Next screenshot"
+        >
           →
         </button>
-        <button onClick={() => set(0)}>Fit</button>
-        <button onClick={() => set(1)}>100%</button>
-        <button onClick={() => set(Math.min(5, (zoom || 1) + 0.5))}>
+        <button type="button" onClick={() => set(0)}>
+          Fit
+        </button>
+        <button type="button" onClick={() => set(1)}>
+          100%
+        </button>
+        <button
+          type="button"
+          onClick={() => set(Math.min(5, (zoom || 1) + 0.5))}
+        >
           Zoom +
         </button>
         <button
+          type="button"
           onClick={() =>
             document.fullscreenElement
               ? document.exitFullscreen()
@@ -128,7 +149,9 @@ function Viewer({
         >
           Full screen
         </button>
-        <button onClick={close}>Close ×</button>
+        <button type="button" onClick={close}>
+          Close ×
+        </button>
       </header>
       <div
         className="yr-canvas"
@@ -152,8 +175,9 @@ function Viewer({
             ))}
           </select>
           <button
+            type="button"
             onClick={() => {
-              select(active + "\n" + name);
+              select(`${active}\n${name}`);
               close();
             }}
           >
@@ -169,29 +193,32 @@ export function TradeReview({
   images,
   store,
 }: { trades: Trade[]; images: string[]; store: Store }) {
-  const [active, choose] = useState(""),
-    [split, layout] = useState(false),
-    [pick, show] = useState(false);
-  const [view, open] = useState(""),
-    [to, target] = useState("");
-  const buffer = "py-review-buffer/"+JSON.stringify([store.namespace,trades[0]?.date]);
-  const [local, update] = useState<Review[]>([]),
-    [drafts, edit] = useState<Record<string, Review>>(()=>{
-      try{return JSON.parse(sessionStorage.getItem(buffer)||"{}")}catch{return {}}
-    });
-  useEffect(()=>{try{sessionStorage.setItem(buffer,JSON.stringify(drafts))}catch{tell("Draft storage unavailable. Save before leaving.")}},[drafts,buffer]);
-  const [busy, working] = useState(false),
-    [notice, tell] = useState("");
+  const [active, choose] = useState("");
+  const [split, layout] = useState(false);
+  const [pick, show] = useState(false);
+  const [view, open] = useState("");
+  const [to, target] = useState("");
+  const buffer = `py-review-buffer/${JSON.stringify([store.namespace, trades[0]?.date])}`;
+  const [local, update] = useState<Review[]>([]);
+  const [drafts, edit] = useState<Record<string, Review>>(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(buffer) || "{}");
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(buffer, JSON.stringify(drafts));
+    } catch {
+      tell("Draft storage unavailable. Save before leaving.");
+    }
+  }, [drafts, buffer]);
+  const [busy, working] = useState(false);
+  const [notice, tell] = useState("");
   const [added, addImage] = useState<string[]>([]);
   const rows = trades.filter((t) => t.key);
-  const [autoFailed,stopAuto]=useState(false);
-  useEffect(()=>{
-    if(busy||autoFailed||store.locked)return;
-    const key=Object.keys(drafts).find(k=>rows.some(t=>t.key===k)&&drafts[k].id===(latest(k)?.id||""));
-    if(!key)return;
-    const timer=setTimeout(()=>void save(key),1800);
-    return ()=>clearTimeout(timer);
-  },[drafts,busy,autoFailed,store.history,local,store.locked]);
+  const [autoFailed, stopAuto] = useState(false);
   const versions = (key: string) =>
     [
       ...new Map(
@@ -201,6 +228,17 @@ export function TradeReview({
       ).values(),
     ].sort((a, b) => b.at - a.at || b.id.localeCompare(a.id));
   const latest = (key: string) => versions(key)[0];
+  const pending = Object.values(drafts).find(
+    (d) =>
+      rows.some((t) => t.key === d.key) && d.id === (latest(d.key)?.id || ""),
+  );
+  const persist = useRef(save);
+  persist.current = save;
+  useEffect(() => {
+    if (busy || autoFailed || store.locked || !pending) return;
+    const timer = setTimeout(() => void persist.current(pending.key), 1800);
+    return () => clearTimeout(timer);
+  }, [pending, busy, autoFailed, store.locked]);
   const value = (key: string): Review =>
     drafts[key] ||
     latest(key) || {
@@ -241,7 +279,7 @@ export function TradeReview({
         type="button"
         className="yr-photo"
         key={name}
-        aria-label={"Enlarge chart " + (index + 1)}
+        aria-label={`Enlarge chart ${index + 1}`}
         onClick={() => {
           target(active || rows[0]?.key || "");
           open(name);
@@ -263,17 +301,18 @@ export function TradeReview({
         id: crypto.randomUUID(),
       };
       await store.add(
-        "review-" + r.id + ".json",
+        `review-${r.id}.json`,
         new Blob([JSON.stringify(r)], { type: "application/json" }),
       );
       update((a) => [...a, r]);
       edit((a) => {
-        if (a[key] !== d) return a[key]?{...a,[key]:{...a[key],id:r.id}}:a;
+        if (a[key] !== d)
+          return a[key] ? { ...a, [key]: { ...a[key], id: r.id } } : a;
         const next = { ...a };
         delete next[key];
         return next;
       });
-      tell("Saved · " + new Date().toLocaleTimeString());
+      tell(`Saved · ${new Date().toLocaleTimeString()}`);
       store.refresh();
     } catch {
       stopAuto(true);
@@ -292,8 +331,8 @@ export function TradeReview({
           file.size > 16000000
         )
           throw Error();
-        const uid = "review-" + crypto.randomUUID();
-        await store.add(uid + ".image", file);
+        const uid = `review-${crypto.randomUUID()}`;
+        await store.add(`${uid}.image`, file);
         addImage((a) => [...a, uid]);
         links[uid] = "During";
         change(key, { links: { ...links } });
@@ -305,8 +344,8 @@ export function TradeReview({
     }
   }
   function editor(key: string) {
-    const r = value(key),
-      history = versions(key);
+    const r = value(key);
+    const history = versions(key);
     return (
       <section
         className="yr-edit"
@@ -361,6 +400,7 @@ export function TradeReview({
                 ))}
               </select>
               <button
+                type="button"
                 onClick={() => {
                   const links = { ...r.links };
                   delete links[n];
@@ -373,7 +413,11 @@ export function TradeReview({
           ))}
         </div>
         <footer>
-          <button onClick={() => show(!pick)} aria-expanded={pick}>
+          <button
+            type="button"
+            onClick={() => show(!pick)}
+            aria-expanded={pick}
+          >
             Link screenshots
           </button>
           <label className="yr-file">
@@ -390,6 +434,7 @@ export function TradeReview({
             />
           </label>
           <button
+            type="button"
             className="yr-save"
             disabled={busy || !drafts[key]}
             onClick={() => save(key)}
@@ -397,8 +442,12 @@ export function TradeReview({
             Save note
           </button>
         </footer>
-        <small role="status">
-            {busy ? "Saving…" : drafts[key] && drafts[key].id!==(latest(key)?.id||"") ? "Another edit arrived. Review saved versions before saving." : notice || "Paste a chart with Ctrl+V or ⌘V"}
+        <small>
+          {busy
+            ? "Saving…"
+            : drafts[key] && drafts[key].id !== (latest(key)?.id || "")
+              ? "Another edit arrived. Review saved versions before saving."
+              : notice || "Paste a chart with Ctrl+V or ⌘V"}
         </small>
         {pick && (
           <section>
@@ -407,20 +456,26 @@ export function TradeReview({
               {names.map((n, i) => (
                 <div key={n}>
                   {thumb(n, i)}
-                  <button disabled={!!r.links[n]} onClick={() => link(key, n)}>
-                    {r.links[n] ? "Linked ✓" : "Link #" + (i + 1)}
+                  <button
+                    type="button"
+                    disabled={!!r.links[n]}
+                    onClick={() => link(key, n)}
+                  >
+                    {r.links[n] ? "Linked ✓" : `Link #${i + 1}`}
                   </button>
                 </div>
               ))}
             </div>
           </section>
         )}
-        {(history.length > 1 || (history.length && drafts[key] && drafts[key].id!==history[0].id)) ? (
+        {history.length > 1 ||
+        (history.length && drafts[key] && drafts[key].id !== history[0].id) ? (
           <details>
             <summary>Saved versions ({history.length})</summary>
             {history.map((h) => (
               <div key={h.id}>
                 <button
+                  type="button"
                   onClick={() =>
                     change(key, {
                       note: h.note,
@@ -443,6 +498,7 @@ export function TradeReview({
   const card = (t: Trade, j: number) => (
     <article key={t.key} data-active={active === t.key}>
       <button
+        type="button"
         className="yr-row"
         disabled={store.locked}
         onClick={() => select(!split && active === t.key ? "" : t.key!)}
@@ -455,7 +511,8 @@ export function TradeReview({
         </strong>
         <small>
           {t.begin?.slice(11, 19)} → {t.end?.slice(11, 19)} ·{" "}
-          {t.side==="Short"?"Sell":"Buy"} {t.entry ?? "—"} → {t.side==="Short"?"Buy":"Sell"} {t.exit ?? "—"}
+          {t.side === "Short" ? "Sell" : "Buy"} {t.entry ?? "—"} →{" "}
+          {t.side === "Short" ? "Buy" : "Sell"} {t.exit ?? "—"}
         </small>
         <span>
           {drafts[t.key!] ? "Unsaved" : latest(t.key!) ? "Review" : "Add note"}{" "}
@@ -463,7 +520,7 @@ export function TradeReview({
         </span>
         {(t.orderType || t.sl || t.tp) && (
           <small>
-            {[t.orderType, t.sl && "SL " + t.sl, t.tp && "TP " + t.tp]
+            {[t.orderType, t.sl && `SL ${t.sl}`, t.tp && `TP ${t.tp}`]
               .filter(Boolean)
               .join(" · ")}
           </small>
@@ -479,10 +536,15 @@ export function TradeReview({
         <>
           <header>
             <h3>Closed trades · {rows.length}</h3>
-            <button aria-pressed={!split} onClick={() => layout(false)}>
+            <button
+              type="button"
+              aria-pressed={!split}
+              onClick={() => layout(false)}
+            >
               List
             </button>
             <button
+              type="button"
               aria-pressed={split}
               onClick={() => {
                 layout(true);
@@ -497,12 +559,15 @@ export function TradeReview({
           )}
           <div className={split ? "yr-split" : ""}>
             <div>{rows.map(card)}</div>
-            {!store.locked && split && active && rows.some(t=>t.key===active) && (
-              <div>
-                <h3>Trade #{rows.findIndex((t) => t.key === active) + 1}</h3>
-                {editor(active)}
-              </div>
-            )}
+            {!store.locked &&
+              split &&
+              active &&
+              rows.some((t) => t.key === active) && (
+                <div>
+                  <h3>Trade #{rows.findIndex((t) => t.key === active) + 1}</h3>
+                  {editor(active)}
+                </div>
+              )}
           </div>
         </>
       )}

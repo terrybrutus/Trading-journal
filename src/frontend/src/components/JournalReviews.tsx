@@ -1,16 +1,16 @@
-import { useEffect, useState, useCallback, useRef } from "react";
-import { useJournal } from "./JournalSync";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { loadFile } from "../lib/journalCloud";
 import type { Session } from "../lib/sessions";
-import { TradeReview, type Review } from "./TradeReview";
+import { useJournal } from "./JournalSync";
+import { type Review, TradeReview } from "./TradeReview";
 export function JournalReviews({ day }: { day: Session }) {
   const journal = useJournal();
   const files = journal.files;
   const cache = useRef(new Map<string, Blob>());
   const listing = useRef(journal.listing);
   listing.current = journal.listing;
-  const [history, set] = useState<Review[]>([]),
-    [error, fail] = useState(false);
+  const [history, set] = useState<Review[]>([]);
+  const [error, fail] = useState(false);
   const read = useCallback(
     async (name: string) => {
       const b = cache.current.get(name);
@@ -24,8 +24,8 @@ export function JournalReviews({ day }: { day: Session }) {
     [files],
   );
   const [ready, loaded] = useState(false);
-  const [visible, show] = useState(false),
-    ref = useRef<HTMLDivElement>(null);
+  const [visible, show] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!.closest("details");
     const sync = () => show(!!el?.open);
@@ -63,8 +63,8 @@ export function JournalReviews({ day }: { day: Session }) {
       listing.current.some(([n]) => n === name)
     )
       throw Error("Invalid new file");
-    const version = crypto.randomUUID(),
-      count = Math.ceil(blob.size / 262144);
+    const version = crypto.randomUUID();
+    const count = Math.ceil(blob.size / 262144);
     for (let i = 0; i < count; i++)
       await files.pyChunk(
         name,
@@ -91,21 +91,29 @@ export function JournalReviews({ day }: { day: Session }) {
       {error && (
         <p>Could not load saved versions. Reopen the journal before editing.</p>
       )}
-      {(
+      {
         <TradeReview
-          key={JSON.stringify([journal.owner,day.date,day.pairs?.[0]?.key && JSON.parse(day.pairs[0].key)[0]])}
+          key={JSON.stringify([
+            journal.owner,
+            day.date,
+            day.pairs?.[0]?.key && JSON.parse(day.pairs[0].key)[0],
+          ])}
           trades={day.pairs || []}
           images={visible ? day.images : []}
           store={{
             locked: !ready || !files || error || !visible,
-            namespace: JSON.stringify([journal.owner,day.date,day.pairs?.[0]?.key && JSON.parse(day.pairs[0].key)[0]]),
+            namespace: JSON.stringify([
+              journal.owner,
+              day.date,
+              day.pairs?.[0]?.key && JSON.parse(day.pairs[0].key)[0],
+            ]),
             read,
             add,
             history,
             refresh: () => window.dispatchEvent(new Event("py-review-refresh")),
           }}
         />
-      )}
+      }
     </div>
   );
 }
