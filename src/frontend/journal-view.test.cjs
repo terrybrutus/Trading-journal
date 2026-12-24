@@ -68,6 +68,11 @@ const state = {
   exportOnly: true,
 };
 const { SyncedJournal } = use("components/Overview.tsx", {
+  "./JournalReviews": use("components/JournalReviews.tsx", {
+    "./JournalSync": { useJournal: () => state },
+    "../lib/journalCloud": cloud,
+    "./TradeReview": use("components/TradeReview.tsx", { "./review.css": {} }),
+  }),
   "../lib/sessions": sessions,
   "../lib/performance":use("lib/performance.ts"),
   "./Performance": perf,

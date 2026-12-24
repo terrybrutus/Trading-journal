@@ -147,6 +147,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
         void refresh();
       }
     }
+    window.addEventListener("py-review-refresh", refresh);
     window.addEventListener("focus", resume);
     document.addEventListener("visibilitychange", resume);
     poll();
@@ -170,6 +171,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
       clearInterval(timer);
       clearInterval(reload);
       window.removeEventListener("message", receive);
+      window.removeEventListener("py-review-refresh", refresh);
       window.removeEventListener("focus", resume);
       document.removeEventListener("visibilitychange", resume);
     };

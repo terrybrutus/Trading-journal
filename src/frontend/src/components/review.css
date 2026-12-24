@@ -1,0 +1,24 @@
+.yr,.yr-modal{--gold:#ffcc55;--line:#303c48;--panel:#131c26;color:#f5f7fb;font:14px/1.5 system-ui;min-width:0;container-type:inline-size;color-scheme:dark}
+.yr header,.yr footer,.yr-modal header,.yr-modal footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;background:none;position:static;padding:0;height:auto}
+.yr h3{margin:0 auto 0 0;font-size:17px}.yr small{font-size:12px;color:#b3c4d6}
+.yr button,.yr-file,.yr-modal button,.yr-modal select{font:inherit;background:#17202c;color:#f3f6fa;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
+.yr button:hover,.yr-modal button:hover,.yr button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.yr button:disabled{opacity:.65;cursor:default}.yr .yr-save,.yr .yr-save:hover{background:var(--gold);color:#161107;margin-left:auto;font-weight:700}
+.yr article{border-radius:12px;border:1px solid var(--line);background:var(--panel);margin:9px 0;overflow:hidden}
+.yr article[data-active=true]{border-color:var(--gold)}
+.yr .yr-row{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;padding:14px;gap:5px;background:transparent;border:0;align-items:center}
+.yr-row span,.yr-row strong{text-align:right}.yr-row span{color:var(--gold);font-size:12px}
+.yr-edit{display:grid;gap:10px;padding:12px;min-width:0}.yr-edit label{display:grid;gap:5px;margin:0;font-size:13px}
+.yr :is(input,textarea,select){box-sizing:border-box;width:100%;min-width:0;background:#090f16;color:#fff;border:1px solid #435162;padding:9px;border-radius:7px;font:inherit}
+.yr textarea{resize:vertical;line-height:1.6}.yr :focus-visible,.yr-modal :focus-visible{outline:2px solid var(--gold)}
+.yr-grid,.yr-two{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.yr-grid>div{display:grid;gap:5px;min-width:0}.yr-strip{display:flex;overflow:auto;gap:10px;margin:10px 0}
+.yr .yr-photo{width:100%;padding:0;position:relative;aspect-ratio:1.8;overflow:hidden;display:block;min-height:60px}
+.yr-strip .yr-photo{flex:0 0 clamp(130px,23%,270px)}
+.yr .yr-photo img{width:100%;height:100%;max-height:none;object-fit:cover;margin:0}.yr-photo b{position:absolute;right:4px;top:4px;background:#080f19dc;padding:1px 5px;color:white;border-radius:5px}
+.yr-file{position:relative;overflow:hidden}.yr-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.yr-modal[open]{position:fixed;margin:auto;width:96vw;height:94vh;max-width:100vw;max-height:100vh;background:#0e151d;border:1px solid var(--line);padding:14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-radius:15px;box-sizing:border-box}
+.yr-modal::backdrop{background:#000c}.yr-canvas{overflow:auto;background:#05080c;min-height:0}.yr-modal .yr-canvas img{display:block;width:calc(var(--native, 100%) * var(--zoom));max-width:none;max-height:none;height:auto;margin:auto}.yr-modal .yr-canvas[data-fit=true] img{width:100%;height:100%;object-fit:contain}
+@container (min-width:680px){.yr-split{display:grid;grid-template-columns:minmax(250px,36%) minmax(0,1fr);gap:20px}.yr-split>div:last-child{background:var(--panel);border-radius:12px;padding:12px;margin-top:9px}}
+@container (max-width:420px){.yr .yr-row{padding:9px}.yr .yr-row small{grid-column:1/-1}.yr .yr-row span{text-align:left}.yr-edit{padding:8px}.yr button{font-size:12px}}
+

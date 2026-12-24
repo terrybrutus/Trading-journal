@@ -1,7 +1,8 @@
+import { JournalReviews } from "./JournalReviews";
 import { useEffect, useMemo, useState } from "react";
 import { performanceFor } from "../lib/performance";
 import { type Session, combined, sessions } from "../lib/sessions";
-import { Screenshot, useJournal } from "./JournalSync";
+import { useJournal } from "./JournalSync";
 import { Performance } from "./Performance";
 const money = (x?: number) =>
   x == null
@@ -105,66 +106,8 @@ function SyncTime({ at }: { at: number }) {
 }
 const price = (n?: number) =>
   n?.toLocaleString("en-US", { maximumFractionDigits: 5 }) ?? "—";
-function Trades({ d }: { d: Session }) {
-  const pairs = d.pairs ?? [];
-  const recent = [...pairs].reverse();
-  if (!pairs.length)
-    return d.rows.length ? (
-      <small>No complete trades matched. Check the fills below.</small>
-    ) : null;
-  return (
-    <section className="trade-pairs">
-      <h3>
-        Closed trades{" "}
-        <small>
-          {pairs.filter((t) => t.pnl > 0).length} wins ·{" "}
-          {pairs.filter((t) => t.pnl < 0).length} losses ·{" "}
-          {pairs.filter((t) => !t.pnl).length} flat
-        </small>
-      </h3>
-      {pairs.some((t) => t.estimated) && (
-        <small>
-          Estimated from saved fills before fees. Missing fills can change the
-          result.
-        </small>
-      )}
-      {recent.map((t) => (
-        <article key={JSON.stringify([t.account, t.key])}>
-          <div>
-            <b>
-              {t.symbol} · {t.side} × {t.qty ?? "—"}
-            </b>
-            <strong className={tone(t.pnl)}>{money(t.pnl)}</strong>
-          </div>
-          {t.account && <small>{t.account.replace("/", " · ")}</small>}
-          <div>
-            <span>
-              {t.side === "Short" ? "Sell" : "Buy"} {price(t.entry)} →{" "}
-              {t.side === "Short" ? "Buy" : "Sell"} {price(t.exit)}
-            </span>
-            <small>
-              {t.begin?.slice(11, 19)} {t.begin ? "→" : ""}{" "}
-              {t.end?.slice(11, 19)}
-            </small>
-          </div>
-          {(t.orderType || t.sl || t.tp) && (
-            <small>
-              {[
-                t.orderType,
-                t.sl && `SL ${price(t.sl)}`,
-                t.tp && `TP ${price(t.tp)}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-          )}
-        </article>
-      ))}
-    </section>
-  );
-}
 function Day({ d, expanded }: { d: Session; expanded: boolean }) {
-  const v = useJournal();
+  const vOwner = useJournal().owner;
   const fills = d.rows.filter((x) => x.row.kind === "order").length;
   const conflict =
     d.reported != null &&
@@ -200,7 +143,12 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
             )}
           </small>
         )}
-        {d.note && <p>{d.note}</p>}
+        {d.note && (
+          <section>
+            <h3>Day notes</h3>
+            <p style={{ whiteSpace: "pre-wrap" }}>{d.note}</p>
+          </section>
+        )}
         {d.tags.length > 0 && (
           <div>
             {[...new Set(d.tags)].map((t) => (
@@ -210,15 +158,22 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
             ))}
           </div>
         )}
-        {d.images.map((uid) => {
-          const file = v.listing.find(([n]) => n === `${uid}.image`);
-          return file && v.files ? (
-            <Screenshot key={uid} file={file} files={v.files} />
-          ) : (
-            <small key={uid}>Screenshot unavailable</small>
-          );
-        })}
-        <Trades d={d} />
+        {d.parts ? (
+          d.parts.map(({ name, session }) => (
+            <section key={name}>
+              <h3>{name}</h3>
+              <JournalReviews
+                key={vOwner + name + d.date}
+                day={{
+                  ...session,
+                  pairs: d.pairs?.filter((t) => t.account === name),
+                }}
+              />
+            </section>
+          ))
+        ) : (
+          <JournalReviews key={vOwner + d.date} day={d} />
+        )}
         {d.rows.length > 0 && (
           <details>
             <summary>Execution details · {d.rows.length}</summary>
