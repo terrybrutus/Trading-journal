@@ -518,6 +518,12 @@ export function TradeReview({
           {drafts[t.key!] ? "Unsaved" : latest(t.key!) ? "Review" : "Add note"}{" "}
           ›
         </span>
+        {t.sampled && (
+          <small>
+            Observed MFE {t.mfe?.toFixed(2)} pts · MAE {t.mae?.toFixed(2)} pts ·
+            sampled
+          </small>
+        )}
         {(t.orderType || t.sl || t.tp) && (
           <small>
             {[t.orderType, t.sl && `SL ${t.sl}`, t.tp && `TP ${t.tp}`]

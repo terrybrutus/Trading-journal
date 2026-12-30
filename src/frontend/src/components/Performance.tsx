@@ -177,6 +177,12 @@ export function Performance({
             <h2>
               Execution <small>Average distances in points</small>
             </h2>
+            {trades.some((t) => t.sampled) && (
+              <small>
+                Includes sampled excursions. Prices between observations may be
+                missed.
+              </small>
+            )}
             <div className="py-distance">
               {fields.map(([key, label]) => {
                 const a = trades.flatMap((t) =>
@@ -198,9 +204,10 @@ export function Performance({
                 How these distances are measured
               </summary>
               <p>
-                Stops and targets use the original bracket. MAE and MFE use the
-                worst and best prices while the trade was open. A dash means the
-                data was unavailable.
+                Stops and targets use the original bracket. For matched orders,
+                observed excursions use saved open P&L samples and the exit,
+                converted to points per contract. Moves between samples may be
+                missed. A dash means no usable data.
               </p>
             </details>
             <p>

@@ -325,3 +325,28 @@ assert(
 console.log(
   "PASS all challenge metrics, missing data, older device, account isolation",
 );
+
+{
+  const copy = structuredClone(other);
+  const k = JSON.stringify([copy.trades[0][0], "a"]);
+  const sample = {
+    first: "2026-12-16 12:00:10",
+    last: "2026-12-16 12:00:45",
+    best: 90,
+    worst: -30,
+    count: 2,
+  };
+  const get = (a) =>
+    use("lib/performance.ts").performanceFor(
+      sessions.sessions([{ ...copy, excursions: { [k]: a } }])[0].days,
+    ).trades[0];
+  assert.equal(get([sample]).mfe, 15);
+  assert.equal(get([sample]).mae, 5);
+  assert.equal(
+    get([{ ...sample, last: "2026-12-16 12:01:01" }]).mae,
+    undefined,
+  );
+  assert.equal(get([]).mfe, undefined);
+  assert.equal(get([{ ...sample, best: 3 }]).mfe, 10);
+  console.log("PASS sampled short, fill boundary, missing observations");
+}
