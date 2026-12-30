@@ -70,7 +70,7 @@ const state = {
   lastSync: 9,
   exportOnly: true,
 };
-const { SyncedJournal } = use("components/Overview.tsx", {
+const { SyncedJournal, ChallengeBalance } = use("components/Overview.tsx", {
   "../lib/restoreNotes": {},
   "./JournalReviews": use("components/JournalReviews.tsx", {
     "./JournalSync": { useJournal: () => state },
@@ -279,3 +279,49 @@ assert.equal(
 );
 report.time = Date.parse(`${date}T18:00Z`);
 assert.equal(dayOf().pnl, 30);
+
+const accountName = "Tradovate/LTE123456";
+const card = (snapshots) =>
+  renderToStaticMarkup(
+    createElement(ChallengeBalance, { account: accountName, snapshots }),
+  );
+const modern = {
+  challenges: {
+    [accountName]: {
+      balance: 50600,
+      at: 1000,
+      start: 50000,
+      target: 3000,
+      checked: 900,
+      floor: 48400,
+      floorAt: 950,
+    },
+  },
+};
+const older = {
+  challenges: {
+    [accountName]: { balance: 50100, at: 800, floor: 48300, floorAt: 800 },
+  },
+};
+for (const markup of [card([modern, older]), card([older, modern])]) {
+  for (const label of [
+    "$50,600.00",
+    "$50,000.00",
+    "$3,000.00",
+    "$2,400.00",
+    "$48,400.00",
+    "$2,200.00",
+    "20.00%",
+    "Last verified",
+  ])
+    assert(markup.includes(label), label);
+}
+assert(card([]).includes("Waiting for a saved balance"));
+assert(
+  !card([
+    { challenges: { "Tradovate/LTE123457": modern.challenges[accountName] } },
+  ]).includes("$50,600"),
+);
+console.log(
+  "PASS all challenge metrics, missing data, older device, account isolation",
+);

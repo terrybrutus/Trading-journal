@@ -45382,7 +45382,7 @@ function sessions(snapshots) {
       if (d2.sessionFlat && closed && closed === opened && d2.broker != null && d2.reported != null && d2.brokerTime && d2.reportedTime && d2.brokerTime > d2.reportedTime) {
         const last2 = (_a2 = orders.at(-1)) == null ? void 0 : _a2.stamp;
         const result = performanceFor([d2]);
-        if (last2 && stamp(new Date(d2.brokerTime).toISOString()) >= last2 && !result.open && !result.skipped && result.trades.length === closed && stamp(new Date(d2.reportedTime).toISOString()) < last2) {
+        if (last2 && stamp(new Date(d2.brokerTime).toISOString()) >= last2 && !result.open && !result.skipped && result.trades.length === closed) {
           d2.pnl = d2.broker;
           d2.source = "Broker";
         }
@@ -46397,6 +46397,96 @@ const dateLabel = (iso2) => iso2 ? (/* @__PURE__ */ new Date(`${iso2}T12:00:00Z`
   year: "numeric"
 }) : "Undated";
 const isSummaryZero = (d2) => d2.pnl === 0 && d2.rows.length === 0;
+function ChallengeBalance({
+  account,
+  snapshots
+}) {
+  if (!/^Tradovate\/LTE\d{6,}$/.test(account)) return null;
+  const rows = snapshots.flatMap(
+    (s) => {
+      var _a2;
+      return ((_a2 = s.challenges) == null ? void 0 : _a2[account]) ? [s.challenges[account]] : [];
+    }
+  );
+  const valid = (v2) => typeof v2 === "number" && Number.isFinite(v2) && v2 > 0;
+  const time = (v2) => valid(v2) && v2 <= Date.now() + 6e4;
+  const b2 = rows.filter((r2) => valid(r2.balance) && time(r2.at)).sort((a2, b22) => (b22.at ?? 0) - (a2.at ?? 0))[0];
+  const f2 = rows.filter((r2) => valid(r2.floor) && time(r2.floorAt)).sort(
+    (a2, b22) => (b22.floor ?? 0) - (a2.floor ?? 0) || (b22.floorAt ?? 0) - (a2.floorAt ?? 0)
+  )[0];
+  const rule = rows.filter((r2) => valid(r2.start) && valid(r2.target) && time(r2.checked)).sort((a2, b22) => (b22.checked ?? 0) - (a2.checked ?? 0))[0];
+  const balance = b2 == null ? void 0 : b2.balance;
+  const start = rule == null ? void 0 : rule.start;
+  const target = rule == null ? void 0 : rule.target;
+  const floor2 = f2 == null ? void 0 : f2.floor;
+  const gain = balance != null && start != null ? balance - start : void 0;
+  const pct2 = gain != null && target ? gain / target * 100 : void 0;
+  const price = (x2) => money(x2).replace(/^\+/, "");
+  const date = (t) => t ? new Date(t).toLocaleString("en-US", {
+    timeZone: "America/New_York",
+    timeZoneName: "short"
+  }) : "Awaiting verification";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { "aria-label": "Challenge balance", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { children: [
+      "Challenge · ",
+      (b2 == null ? void 0 : b2.session) ?? "Awaiting snapshot"
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-metrics", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Challenge balance" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: price(balance) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          "Starting balance ",
+          price(start)
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Profit target" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: price(target) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          gain != null && target ? price(Math.max(0, target - gain)) : "—",
+          " ",
+          "remaining"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Trailing floor" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: price(floor2) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          "Remaining drawdown",
+          " ",
+          balance != null && floor2 != null ? price(balance - floor2) : "—"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Challenge progress" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: pct2 != null ? `${pct2.toFixed(2)}%` : "—" }),
+        pct2 != null && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "progress",
+          {
+            "aria-label": "Challenge progress",
+            value: Math.max(0, Math.min(pct2, 100)),
+            max: "100",
+            style: { width: "100%", accentColor: "#ffd446" }
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          money(gain),
+          " from start"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+      "Settled balance · Last verified ",
+      date(b2 == null ? void 0 : b2.at),
+      " · Floor verified",
+      " ",
+      date(f2 == null ? void 0 : f2.floorAt),
+      " · Excludes open P&L"
+    ] }),
+    !b2 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Waiting for a saved balance from PY 1.8.72 or newer. Journal totals cannot verify your balance." })
+  ] });
+}
 function Metrics({ days, futures }) {
   const local = new Intl.DateTimeFormat("sv-SE", {
     timeZone: futures ? "America/New_York" : "UTC",
@@ -46557,7 +46647,7 @@ function Day({ d: d2, expanded }) {
           d2.source,
           " only.",
           " ",
-          d2.source === "Broker" && "Lucid predates the last fill."
+          d2.source === "Broker" && "The newer broker report covers the last saved fill."
         ] })
       ] }),
       d2.note && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
@@ -46857,13 +46947,22 @@ function SyncedJournal({
     ] }),
     journal && account && !all && v2.files && /* @__PURE__ */ jsxRuntimeExports.jsx(Restore, { account: account.name }, account.name),
     account ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-stack", children: [
-      mode === "dashboard" && /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Metrics,
-        {
-          futures: all || account.name.startsWith("Tradovate/"),
-          days: activeDays.filter((d2) => d2.date)
-        }
-      ),
+      mode === "dashboard" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        !all && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          ChallengeBalance,
+          {
+            account: account.name,
+            snapshots: v2.snapshots
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Metrics,
+          {
+            futures: all || account.name.startsWith("Tradovate/"),
+            days: activeDays.filter((d2) => d2.date)
+          }
+        )
+      ] }),
       mode === "dashboard" && /* @__PURE__ */ jsxRuntimeExports.jsx(Calendar, { days: activeDays.filter((d2) => d2.date) }),
       mode === "analytics" && /* @__PURE__ */ jsxRuntimeExports.jsx(Performance, { days: activeDays, detail: true }),
       journal && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-days", children: [

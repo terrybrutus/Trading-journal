@@ -212,8 +212,7 @@ export function sessions(snapshots: Snapshot[]) {
           stamp(new Date(d.brokerTime).toISOString()) >= last &&
           !result.open &&
           !result.skipped &&
-          result.trades.length === closed &&
-          stamp(new Date(d.reportedTime).toISOString()) < last
+          result.trades.length === closed
         ) {
           d.pnl = d.broker;
           d.source = "Broker";

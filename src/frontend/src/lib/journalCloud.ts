@@ -77,6 +77,19 @@ export async function fileRequest(
   }
 }
 export type Snapshot = {
+  challenges?: Record<
+    string,
+    {
+      balance?: number;
+      at?: number;
+      session?: string;
+      start?: number;
+      target?: number;
+      checked?: number;
+      floor?: number;
+      floorAt?: number;
+    }
+  >;
   fields: Record<
     string,
     { time: number; device: string; value: string | number }

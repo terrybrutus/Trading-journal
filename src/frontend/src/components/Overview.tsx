@@ -25,6 +25,95 @@ const dateLabel = (iso: string) =>
     : "Undated";
 // A reported zero alone cannot establish whether the user traded.
 const isSummaryZero = (d: Session) => d.pnl === 0 && d.rows.length === 0;
+export function ChallengeBalance({
+  account,
+  snapshots,
+}: { account: string; snapshots: import("../lib/journalCloud").Snapshot[] }) {
+  if (!/^Tradovate\/LTE\d{6,}$/.test(account)) return null;
+  const rows = snapshots.flatMap((s) =>
+    s.challenges?.[account] ? [s.challenges[account]] : [],
+  );
+  const valid = (v?: number): v is number =>
+    typeof v === "number" && Number.isFinite(v) && v > 0;
+  const time = (v?: number) => valid(v) && v <= Date.now() + 60000;
+  const b = rows
+    .filter((r) => valid(r.balance) && time(r.at))
+    .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0];
+  const f = rows
+    .filter((r) => valid(r.floor) && time(r.floorAt))
+    .sort(
+      (a, b) =>
+        (b.floor ?? 0) - (a.floor ?? 0) || (b.floorAt ?? 0) - (a.floorAt ?? 0),
+    )[0];
+  const rule = rows
+    .filter((r) => valid(r.start) && valid(r.target) && time(r.checked))
+    .sort((a, b) => (b.checked ?? 0) - (a.checked ?? 0))[0];
+  const balance = b?.balance;
+  const start = rule?.start;
+  const target = rule?.target;
+  const floor = f?.floor;
+  const gain = balance != null && start != null ? balance - start : undefined;
+  const pct = gain != null && target ? (gain / target) * 100 : undefined;
+  const price = (x?: number) => money(x).replace(/^\+/, "");
+  const date = (t?: number) =>
+    t
+      ? new Date(t).toLocaleString("en-US", {
+          timeZone: "America/New_York",
+          timeZoneName: "short",
+        })
+      : "Awaiting verification";
+  return (
+    <section aria-label="Challenge balance">
+      <h3>Challenge · {b?.session ?? "Awaiting snapshot"}</h3>
+      <div className="py-metrics">
+        <div>
+          <span>Challenge balance</span>
+          <strong>{price(balance)}</strong>
+          <small>Starting balance {price(start)}</small>
+        </div>
+        <div>
+          <span>Profit target</span>
+          <strong>{price(target)}</strong>
+          <small>
+            {gain != null && target ? price(Math.max(0, target - gain)) : "—"}{" "}
+            remaining
+          </small>
+        </div>
+        <div>
+          <span>Trailing floor</span>
+          <strong>{price(floor)}</strong>
+          <small>
+            Remaining drawdown{" "}
+            {balance != null && floor != null ? price(balance - floor) : "—"}
+          </small>
+        </div>
+        <div>
+          <span>Challenge progress</span>
+          <strong>{pct != null ? `${pct.toFixed(2)}%` : "—"}</strong>
+          {pct != null && (
+            <progress
+              aria-label="Challenge progress"
+              value={Math.max(0, Math.min(pct, 100))}
+              max="100"
+              style={{ width: "100%", accentColor: "#ffd446" }}
+            />
+          )}
+          <small>{money(gain)} from start</small>
+        </div>
+      </div>
+      <small>
+        Settled balance · Last verified {date(b?.at)} · Floor verified{" "}
+        {date(f?.floorAt)} · Excludes open P&amp;L
+      </small>
+      {!b && (
+        <p>
+          Waiting for a saved balance from PY 1.8.72 or newer. Journal totals
+          cannot verify your balance.
+        </p>
+      )}
+    </section>
+  );
+}
 function Metrics({ days, futures }: { days: Session[]; futures: boolean }) {
   const local = new Intl.DateTimeFormat("sv-SE", {
     timeZone: futures ? "America/New_York" : "UTC",
@@ -194,7 +283,8 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
                 {" "}
                 · Lucid {money(d.reported)} · Broker {money(d.broker)}. Counting{" "}
                 {d.source} only.{" "}
-                {d.source === "Broker" && "Lucid predates the last fill."}
+                {d.source === "Broker" &&
+                  "The newer broker report covers the last saved fill."}
               </em>
             )}
           </small>
@@ -588,10 +678,18 @@ export function SyncedJournal({
       {account ? (
         <div className="py-stack" key={all ? selected : account.name}>
           {mode === "dashboard" && (
-            <Metrics
-              futures={all || account.name.startsWith("Tradovate/")}
-              days={activeDays.filter((d) => d.date)}
-            />
+            <>
+              {!all && (
+                <ChallengeBalance
+                  account={account.name}
+                  snapshots={v.snapshots}
+                />
+              )}
+              <Metrics
+                futures={all || account.name.startsWith("Tradovate/")}
+                days={activeDays.filter((d) => d.date)}
+              />
+            </>
           )}
           {mode === "dashboard" && (
             <Calendar days={activeDays.filter((d) => d.date)} />
