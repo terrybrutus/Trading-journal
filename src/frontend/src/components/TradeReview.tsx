@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { pairCharts } from "../lib/noteCharts";
 import type { Trade } from "../lib/performance";
 import "./review.css";
 export type Review = {
@@ -191,8 +192,18 @@ function Viewer({
 export function TradeReview({
   trades,
   images,
+  note = "",
+  chartGroups,
+  session = "",
   store,
-}: { trades: Trade[]; images: string[]; store: Store }) {
+}: {
+  trades: Trade[];
+  images: string[];
+  note?: string;
+  chartGroups?: Map<string, string[]>;
+  session?: string;
+  store: Store;
+}) {
   const [active, choose] = useState("");
   const [split, layout] = useState(false);
   const [pick, show] = useState(false);
@@ -273,7 +284,11 @@ export function TradeReview({
       ...rows.flatMap((t) => Object.keys(value(t.key!).links)),
     ]),
   ];
-  function thumb(name: string, index: number) {
+  const blocks = pairCharts(note, session, images, chartGroups);
+  const linked = new Set(blocks.flatMap((b) => b.charts));
+  const other = images.filter((n) => !linked.has(n));
+  const [group, setGroup] = useState<string[]>([]);
+  function thumb(name: string, index: number, scope?: string[]) {
     return (
       <button
         type="button"
@@ -281,6 +296,7 @@ export function TradeReview({
         key={name}
         aria-label={`Enlarge chart ${index + 1}`}
         onClick={() => {
+          setGroup(scope || []);
           target(active || rows[0]?.key || "");
           open(name);
         }}
@@ -537,7 +553,47 @@ export function TradeReview({
   );
   return (
     <div className="yr">
-      {!!images.length && <div className="yr-strip">{images.map(thumb)}</div>}
+      {blocks.length > 0 && <h3>Day notes</h3>}
+      {blocks.map(({ text, charts }) => (
+        <section className="yr-note" key={JSON.stringify([text, charts])}>
+          <div>
+            {text.split("\n")[0].length < 145 ? (
+              <>
+                <strong>{text.split("\n")[0]}</strong>
+                <p>{text.split("\n").slice(1).join("\n").trim()}</p>
+              </>
+            ) : (
+              <p>{text}</p>
+            )}
+          </div>
+          {charts.length > 0 && (
+            <div className="yr-attached">
+              {charts.map((n, i) =>
+                images.includes(n) ? (
+                  thumb(
+                    n,
+                    Number(n.match(/^noon-\d{8}-(\d+)-/)?.[1] ?? i + 1) - 1,
+                    charts.filter((c) => images.includes(c)),
+                  )
+                ) : (
+                  <small key={n}>Chart pending sync</small>
+                ),
+              )}
+            </div>
+          )}
+        </section>
+      ))}
+      {!!other.length && (
+        <>
+          <h3>
+            {blocks.length ? "Other session charts" : "Session charts"} ·{" "}
+            {other.length}
+          </h3>
+          <div className="yr-strip">
+            {other.map((n) => thumb(n, names.indexOf(n)))}
+          </div>
+        </>
+      )}
       {!!rows.length && (
         <>
           <header>
@@ -579,7 +635,7 @@ export function TradeReview({
       )}
       {!store.locked && view && (
         <Viewer
-          names={names}
+          names={group.includes(view) ? group : names}
           first={view}
           store={store}
           close={() => open("")}

@@ -98,6 +98,9 @@ export function JournalReviews({ day }: { day: Session }) {
             day.date,
             day.pairs?.[0]?.key && JSON.parse(day.pairs[0].key)[0],
           ])}
+          note={day.note}
+          chartGroups={day.chartGroups}
+          session={day.date}
           trades={day.pairs || []}
           images={visible ? day.images : []}
           store={{
