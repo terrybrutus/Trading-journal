@@ -1,5 +1,6 @@
 import { type Snapshot, renderEntries } from "./journalCloud";
 import type { Row } from "./journalCloud";
+import { chartHistory } from "./noteCharts";
 import { performanceFor } from "./performance";
 export type Item = { id: string; row: Row; stamp: string };
 export type Session = {
@@ -17,6 +18,7 @@ export type Session = {
   pnl?: number;
   source?: string;
   note: string;
+  chartGroups?: Map<string, string[]>;
   tags: string[];
   images: string[];
 };
@@ -105,7 +107,25 @@ export function sessions(snapshots: Snapshot[]) {
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean);
-      else d.note = String(r.value);
+      else {
+        d.note = String(r.value);
+        d.chartGroups = chartHistory(
+          snapshots.flatMap((s) => {
+            const field = s.fields[key];
+            if (!field || typeof field.value !== "string") return [];
+            return [
+              {
+                time: field.time,
+                value: field.value,
+                ids: Object.keys(s.images).filter(
+                  (id) => s.images[id].entry === path && !s.images[id].deleted,
+                ),
+              },
+            ];
+          }),
+          d.note,
+        );
+      }
     } else if (typeof r.value === "number") {
       const name = path.slice(path.indexOf("/") + 1);
       if (path.startsWith("py-lucid-daily/")) {

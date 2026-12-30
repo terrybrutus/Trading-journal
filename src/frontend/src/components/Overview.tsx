@@ -3,7 +3,7 @@ import { performanceFor } from "../lib/performance";
 import { restoreNotes } from "../lib/restoreNotes";
 import { type Session, combined, sessions } from "../lib/sessions";
 import { JournalReviews } from "./JournalReviews";
-import { Screenshot, useJournal } from "./JournalSync";
+import { useJournal } from "./JournalSync";
 import { Performance } from "./Performance";
 const money = (x?: number) =>
   x == null
@@ -288,57 +288,6 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
               </em>
             )}
           </small>
-        )}
-        {d.note && (
-          <section>
-            <h3>Day notes</h3>
-            {d.note
-              .split(
-                /(?=^[A-Za-z]+ \d+ \| \d{1,2}:\d{2} [ap]\.m\. ET \| [^\n]+ \| (?:PASS|Observation only))/m,
-              )
-              .map((part) => {
-                const match = part.match(
-                  /^[A-Za-z]+ \d+ \| (\d{1,2}):(\d{2}) ([ap])\.m\. ET/,
-                );
-                const time = match
-                  ? String(
-                      (Number(match[1]) % 12) + (match[3] === "p" ? 12 : 0),
-                    ).padStart(2, "0") + match[2]
-                  : "";
-                const charts = time
-                  ? d.images.filter((uid) =>
-                      ["pass", "observation"].some((kind) =>
-                        uid.startsWith(
-                          [kind, d.date.replaceAll("-", ""), time, ""].join(
-                            "-",
-                          ),
-                        ),
-                      ),
-                    )
-                  : [];
-                const key = String(part.length) + part.slice(0, 95);
-                return (
-                  <section key={key}>
-                    {time && <h4>Observation · No execution</h4>}
-                    <p style={{ whiteSpace: "pre-wrap" }}>{part.trim()}</p>
-                    {charts.map((uid) => {
-                      const file = journal.listing.find(
-                        ([n]) => n === `${uid}.image`,
-                      );
-                      return file && journal.files ? (
-                        <Screenshot
-                          key={uid}
-                          file={file}
-                          files={journal.files}
-                        />
-                      ) : (
-                        <small key={uid}>Chart pending sync</small>
-                      );
-                    })}
-                  </section>
-                );
-              })}
-          </section>
         )}
         {d.tags.length > 0 && (
           <div>
