@@ -23,3 +23,10 @@ test('Old observation heading still works',()=>{
  const id='pass-20260102-1300-1-test';
  assert.deepEqual(pairCharts('Jan 2 | 1:00 p.m. ET | MNQ | PASS',date,[id])[0].charts,[id]);
 });
+test("Consolidated snapshot links charts without device history",()=>{
+const ids=["mobile-2026-01-02-1130-x","mobile-2026-01-02-1326-x","mnq-20260102-1900-2-a","mnq-20260102-1900-1-b"];
+const note="Chart set · Mobile · 11:16–12:00\n11:16 ET · Entry\n\nChart set · Mobile · 13:26–13:34\n13:26 ET · Second\n\nChart set · MNQ · 19:00\nEvening";
+const blocks=pairCharts(note,date,ids);
+assert.deepEqual(blocks.map(b=>b.charts),[[ids[0]],[ids[1]],[ids[3],ids[2]]]);
+assert.equal(blocks[2].text,"Evening");
+});

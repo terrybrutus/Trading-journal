@@ -50,7 +50,40 @@ export function pairCharts(
   const linked = new Set<string>();
   let batch: string[] = [];
   const lines = note.split(/\r?\n/);
+  // The site may receive a single consolidated snapshot without Drive history.
+  // Keep the label separate from the original text so mobile packets still match.
+  let pinned = false;
   for (const raw of lines) {
+    const ref = raw.match(
+      /^Chart set · ([a-z]+(?:-[a-z]+)*) · (\d{2}:\d{2}(?:–\d{2}:\d{2})?|video)$/i,
+    );
+    if (ref) {
+      const kind = ref[1].toLowerCase();
+      const [start, end] = ref[2].replaceAll(":", "").split("–");
+      const prefix =
+        kind === "mobile" ? `mobile-${session}-` : `${kind}-${date}-`;
+      const charts = images
+        .filter((id) => {
+          if (linked.has(id) || !id.startsWith(prefix)) return false;
+          const code = id.slice(prefix.length).split("-")[0];
+          if (start === "video") return /^chart\d+$/.test(code);
+          return (
+            /^\d{4}$/.test(code) && code >= start && code <= (end || start)
+          );
+        })
+        .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+      for (const id of charts) linked.add(id);
+      blocks.push({ text: "", charts });
+      pinned = true;
+      batch = [];
+      continue;
+    }
+    if (pinned) {
+      if (!raw.trim()) continue;
+      pinned = false;
+      blocks[blocks.length - 1].text += `${raw}\n`;
+      continue;
+    }
     const line = raw.trim();
     const group = history?.get(line);
     const clock = line.match(/^([01]\d|2[0-3]):([0-5]\d) ET · /);
@@ -104,7 +137,13 @@ export function pairCharts(
       )
         ids = matches;
     }
-    if (!blocks.length || group || time || range) {
+    if (
+      !blocks.length ||
+      group ||
+      time ||
+      range ||
+      /^VWAP \| .+reconciliation|^[A-Za-z]+ \d+ · [A-Z0-9]+ · VWAP/.test(line)
+    ) {
       const charts = ids.filter((id) => images.includes(id) && !linked.has(id));
       for (const id of charts) linked.add(id);
       blocks.push({ text: "", charts });

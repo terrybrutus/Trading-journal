@@ -27,6 +27,7 @@ const cloud = use("lib/journalCloud.ts", {
   "@icp-sdk/core/agent": {},
 });
 const sessions = use("lib/sessions.ts", {
+  "./noteCharts": use("lib/noteCharts.ts"),
   "./journalCloud": cloud,
   "./performance": use("lib/performance.ts"),
 });
@@ -75,7 +76,10 @@ const { SyncedJournal, ChallengeBalance } = use("components/Overview.tsx", {
   "./JournalReviews": use("components/JournalReviews.tsx", {
     "./JournalSync": { useJournal: () => state },
     "../lib/journalCloud": cloud,
-    "./TradeReview": use("components/TradeReview.tsx", { "./review.css": {} }),
+    "./TradeReview": use("components/TradeReview.tsx", {
+      "./review.css": {},
+      "../lib/noteCharts": use("lib/noteCharts.ts"),
+    }),
   }),
   "../lib/sessions": sessions,
   "../lib/performance": use("lib/performance.ts"),
