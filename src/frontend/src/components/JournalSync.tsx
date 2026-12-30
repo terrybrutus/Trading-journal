@@ -44,6 +44,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
     let loading = false;
     let queued = false;
     let heartbeat = Date.now();
+    let transferring = false;
     let cloud: ReturnType<typeof journalFiles> | undefined;
     const connect = () => {
       cloud ??= journalFiles(identity);
@@ -112,6 +113,7 @@ export function JournalSync({ children }: { children: ReactNode }) {
       if (!m || (m.owner && m.owner !== owner)) return;
       if (m.type === "status") {
         heartbeat = Date.now();
+        transferring = false;
         update({
           status:
             typeof m.state === "string" &&
@@ -124,6 +126,11 @@ export function JournalSync({ children }: { children: ReactNode }) {
         });
         if (m.state === "Synced") void refresh();
       } else if (m.type === "call" && m.owner === owner) {
+        // Large uploads can take minutes before the final status message.
+        heartbeat = Date.now();
+        transferring = true;
+        if (["chunk", "commit"].includes(m.op))
+          update({ status: "Syncing journal files…" });
         try {
           const value = await fileRequest(await connect(), m.op, m.args);
           send({ type: "reply", id: m.id, value });
@@ -134,9 +141,11 @@ export function JournalSync({ children }: { children: ReactNode }) {
     }
     window.addEventListener("message", receive);
     function poll() {
-      if (Date.now() - heartbeat > 30000)
+      if (Date.now() - heartbeat > (transferring ? 65000 : 30000))
         update({
-          status: "Extension offline",
+          status: transferring
+            ? "Transfer stalled · Retrying"
+            : "No response from PY · Showing saved data",
           lastSync: undefined,
         });
       send({ type: "sync", owner });
@@ -157,10 +166,10 @@ export function JournalSync({ children }: { children: ReactNode }) {
     const notice = setTimeout(() => {
       if (active)
         setView((v) =>
-          v.status === "Checking extension connection"
+          v.status === "Checking extension connection" && !transferring
             ? {
                 ...v,
-                status: "Extension offline",
+                status: "No response from PY · Showing saved data",
               }
             : v,
         );
