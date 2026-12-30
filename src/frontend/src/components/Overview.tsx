@@ -105,14 +105,62 @@ function SyncTime({ at }: { at: number }) {
     </span>
   );
 }
-function Day({
-  d,
-  expanded,
-  account,
-}: { d: Session; expanded: boolean; account?: string }) {
+function Restore({ account }: { account: string }) {
   const journal = useJournal();
   const [message, report] = useState("");
   const [busy, setBusy] = useState(false);
+  const [date, setDate] = useState("");
+  return (
+    <>
+      {" "}
+      {account && journal.files && (
+        <details>
+          <summary>Restore day notes and charts</summary>
+          <p>
+            Choose a .pyjournal backup for this account and date. Selecting a
+            file uploads its notes and screenshots to your private journal.
+            Fills and P&amp;L stay unchanged.
+          </p>
+          <label>
+            Session date{" "}
+            <input
+              type="date"
+              value={date}
+              disabled={busy}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </label>{" "}
+          <input
+            disabled={busy || !date}
+            type="file"
+            accept=".pyjournal"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file || !journal.files) return;
+              setBusy(true);
+              try {
+                await restoreNotes(journal.files, account, date, file, report);
+                report("Notes and charts verified");
+                window.dispatchEvent(new Event("py-review-refresh"));
+              } catch {
+                report(
+                  "Restore paused. Check account, date and conflicting notes or charts. Existing files are preserved.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+          <output>{message}</output>
+        </details>
+      )}
+    </>
+  );
+}
+function Day({ d, expanded }: { d: Session; expanded: boolean }) {
+  const journal = useJournal();
+
   const vOwner = journal.owner;
   const fills = d.rows.filter((x) => x.row.kind === "order").length;
   const conflict =
@@ -150,45 +198,6 @@ function Day({
               </em>
             )}
           </small>
-        )}
-        {account && journal.files && d.date && (
-          <details>
-            <summary>Restore day notes and charts</summary>
-            <p>
-              Choose a .pyjournal backup for this account and date. Selecting a
-              file uploads its notes and screenshots to your private journal.
-              Fills and P&amp;L stay unchanged.
-            </p>
-            <input
-              disabled={busy}
-              type="file"
-              accept=".pyjournal"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (!file || !journal.files) return;
-                setBusy(true);
-                try {
-                  await restoreNotes(
-                    journal.files,
-                    account,
-                    d.date,
-                    file,
-                    report,
-                  );
-                  report("Notes and charts verified");
-                  window.dispatchEvent(new Event("py-review-refresh"));
-                } catch {
-                  report(
-                    "Restore paused. Check account, date and conflicting notes or charts. Existing files are preserved.",
-                  );
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            />
-            <output>{message}</output>
-          </details>
         )}
         {d.note && (
           <section>
@@ -573,6 +582,9 @@ export function SyncedJournal({
           )}
         </output>
       </div>
+      {journal && account && !all && v.files && (
+        <Restore key={account.name} account={account.name} />
+      )}
       {account ? (
         <div className="py-stack" key={all ? selected : account.name}>
           {mode === "dashboard" && (
@@ -625,7 +637,6 @@ export function SyncedJournal({
               {list.map((d) => (
                 <Day
                   key={d.date}
-                  account={all ? undefined : account.name}
                   d={d}
                   expanded={d === firstDetail && journal}
                 />
