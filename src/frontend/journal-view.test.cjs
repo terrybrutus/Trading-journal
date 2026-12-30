@@ -26,7 +26,10 @@ const cloud = use("lib/journalCloud.ts", {
   "@caffeineai/core-infrastructure": {},
   "@icp-sdk/core/agent": {},
 });
-const sessions = use("lib/sessions.ts", { "./journalCloud": cloud });
+const sessions = use("lib/sessions.ts", {
+  "./journalCloud": cloud,
+  "./performance": use("lib/performance.ts"),
+});
 const perf = use("components/Performance.tsx", {
   "../lib/performance": use("lib/performance.ts"),
 });
@@ -68,8 +71,14 @@ const state = {
   exportOnly: true,
 };
 const { SyncedJournal } = use("components/Overview.tsx", {
+  "../lib/restoreNotes": {},
+  "./JournalReviews": use("components/JournalReviews.tsx", {
+    "./JournalSync": { useJournal: () => state },
+    "../lib/journalCloud": cloud,
+    "./TradeReview": use("components/TradeReview.tsx", { "./review.css": {} }),
+  }),
   "../lib/sessions": sessions,
-  "../lib/performance":use("lib/performance.ts"),
+  "../lib/performance": use("lib/performance.ts"),
   "./Performance": perf,
   "./JournalSync": { useJournal: () => state },
 });
@@ -84,7 +93,10 @@ assert.match(journal, /\$0.00/);
 assert.match(dash, /Session calendar/);
 assert.match(dash, /class="gain"><span>16<\/span>/);
 assert.match(dash, /class="loss"><span>17<\/span>/);
-assert.doesNotMatch(dash, /Extension history|Read-only|Session results|Manual entries stay/);
+assert.doesNotMatch(
+  dash,
+  /Extension history|Read-only|Session results|Manual entries stay/,
+);
 assert.match(dash, /disabled=""[^>]*title="Dec 18/);
 assert.match(dash, /50%/);
 assert.doesNotMatch(dash, /py-bars|Profit factor|Search journal/);
@@ -138,26 +150,132 @@ const today = sessions.sessions([sample])[0].days[0];
 assert.equal(today.closed, 1);
 assert.equal(today.openedTrades, 2);
 
-const other = { ...data,fields:{},trades:[["py-tradovate-records/SECOND",[
-  {id:"a",kind:"order",time:"2026-12-16 12:00:00",side:"Sell",qty:3,symbol:"MNQZ6",price:120,orderType:"Market",initialStop:130,initialTarget:100},
-  {id:"b",kind:"order",time:"2026-12-16 12:01:00",side:"Buy",qty:3,symbol:"MNQZ6",price:110}
-]]]};
-const first=JSON.parse(JSON.stringify(data));
+const other = {
+  ...data,
+  fields: {},
+  trades: [
+    [
+      "py-tradovate-records/SECOND",
+      [
+        {
+          id: "a",
+          kind: "order",
+          time: "2026-12-16 12:00:00",
+          side: "Sell",
+          qty: 3,
+          symbol: "MNQZ6",
+          price: 120,
+          orderType: "Market",
+          initialStop: 130,
+          initialTarget: 100,
+        },
+        {
+          id: "b",
+          kind: "order",
+          time: "2026-12-16 12:01:00",
+          side: "Buy",
+          qty: 3,
+          symbol: "MNQZ6",
+          price: 110,
+        },
+      ],
+    ],
+  ],
+};
+const first = JSON.parse(JSON.stringify(data));
 first.trades[0][1].pop();
-state.snapshots=[first,other];
-assert.match(render("dashboard"),/Tradovate · SECOND/);
-assert.match(render("journal"),/Sell 120 → Buy 110/);
-assert.match(render("journal"),/\+\$60.00/);
-assert.match(render("journal"),/Market · SL 130 · TP 100/);
-global.sessionStorage.getItem=()=> "Tradovate/TEST";
-assert.doesNotMatch(render("journal"),/Sell 120/);
-global.sessionStorage.getItem=()=> "all";
-assert.match(render("journal"),/Sell 120/);
-assert.match(render("journal"),/Buy 100/);
-const isolated=sessions.combined(sessions.sessions([first,other]));
-const info=use("lib/performance.ts").performanceFor(isolated.days);
-assert.deepEqual(info.trades.map(t=>t.pnl),[2,60]);
-assert.equal(info.trades[1].qty,3);
-assert.equal(info.trades[1].entry,120);
-assert.equal(info.trades[1].exit,110);
-console.log("Passed same-day auto, pinned, combined account isolation, pairing and prices");
+state.snapshots = [first, other];
+assert.match(render("dashboard"), /Tradovate · SECOND/);
+assert.match(render("journal"), /Sell 120 → Buy 110/);
+assert.match(render("journal"), /\+\$60.00/);
+assert.match(render("journal"), /Market · SL 130 · TP 100/);
+global.sessionStorage.getItem = () => "Tradovate/TEST";
+assert.doesNotMatch(render("journal"), /Sell 120/);
+global.sessionStorage.getItem = () => "all";
+assert.match(render("journal"), /Sell 120/);
+assert.match(render("journal"), /Buy 100/);
+const isolated = sessions.combined(sessions.sessions([first, other]));
+const info = use("lib/performance.ts").performanceFor(isolated.days);
+assert.deepEqual(
+  info.trades.map((t) => t.pnl),
+  [2, 60],
+);
+assert.equal(info.trades[1].qty, 3);
+assert.equal(info.trades[1].entry, 120);
+assert.equal(info.trades[1].exit, 110);
+console.log(
+  "Passed same-day auto, pinned, combined account isolation, pairing and prices",
+);
+const { restoreNotes } = use("lib/restoreNotes.ts", {
+  "./journalCloud": cloud,
+});
+const contents = new Map();
+const files = new Map();
+const service = {
+  pyList: async () => [...files.values()],
+  pyChunk: async (_n, v, i, b) => contents.set(v + String(i), b),
+  pyRead: async (_n, v, i) => contents.get(v + String(i)),
+  pyCommit: async (n, v, p, count) => {
+    assert.equal(p, "");
+    assert(!files.has(n));
+    files.set(n, [n, v, count]);
+  },
+};
+async function verify(account, date, blob, n) {
+  await assert.rejects(restoreNotes(service, "wrong", date, blob, () => {}));
+  assert.equal(files.size, 0);
+  for (let i = 0; i < 2; i++)
+    await restoreNotes(service, account, date, blob, () => {});
+  assert.equal(files.size, n + 1);
+  console.log(
+    "Verified private restore, account isolation and duplicate prevention",
+    files.size,
+  );
+}
+const demo = "Tradovate/LTE123456";
+const date = "2025-02-03";
+const entry = `py-day-note/${JSON.stringify([demo, date])}`;
+const note = {
+  fields: {
+    [JSON.stringify([entry, ""])]: { device: "demo", time: 1, value: "Test" },
+  },
+};
+verify(
+  demo,
+  date,
+  new Blob([
+    JSON.stringify({ note, charts: { example: { entry, bytes: "/9j/" } } }),
+  ]),
+  1,
+);
+const fixture = {
+  trades: [
+    [
+      "py-tradovate-records/LTE123456",
+      ["Buy", "Sell"].map((side, i) => ({
+        kind: "order",
+        symbol: "MGCG7",
+        price: 100 - i,
+        qty: 2,
+        id: String(i),
+        side,
+        time: `${date} 11:0${i}:00`,
+      })),
+    ],
+  ],
+  fields: {},
+  images: {},
+};
+const report = { value: 30, time: Date.parse(`${date}T14:00Z`), device: "a" };
+fixture.fields[JSON.stringify(["py-lucid-daily/LTE123456", date])] = report;
+fixture.fields[
+  JSON.stringify([`py-journal-closed/${JSON.stringify(demo.split("/"))}`, date])
+] = { value: -22, time: Date.parse(`${date}T17:00Z`), device: "b" };
+const dayOf = () => sessions.sessions([fixture])[0].days[0];
+assert.equal(dayOf().pnl, -22);
+assert.equal(
+  use("lib/performance.ts").performanceFor([dayOf()]).trades[0].pnl,
+  -20,
+);
+report.time = Date.parse(`${date}T18:00Z`);
+assert.equal(dayOf().pnl, 30);

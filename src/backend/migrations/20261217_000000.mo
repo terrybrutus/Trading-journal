@@ -96,6 +96,7 @@ module {
   public type Vault = Map.Map<Text, File>;
   public type NewActor = OldActor and { journalFiles : Map.Map<Principal, Vault> };
   public func migration(old : OldActor) : NewActor {
-    { old with journalFiles = Map.empty<Principal, Vault>() }
+    let journalFiles : Map.Map<Principal, Vault> = Map.empty();
+    { old with journalFiles = journalFiles }
   };
 }

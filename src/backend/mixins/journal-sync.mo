@@ -12,7 +12,7 @@ mixin (journalFiles : Map.Map<Principal, Files.Vault>) {
     switch (journalFiles.get(owner)) {
       case (?files) files;
       case null {
-        let files = Map.empty<Text, Files.File>();
+        let files : Files.Vault = Map.empty();
         journalFiles.add(owner, files);
         files
       };

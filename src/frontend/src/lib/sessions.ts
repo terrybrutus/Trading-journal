@@ -1,5 +1,6 @@
 import { type Snapshot, renderEntries } from "./journalCloud";
 import type { Row } from "./journalCloud";
+import { performanceFor } from "./performance";
 export type Item = { id: string; row: Row; stamp: string };
 export type Session = {
   parts?: { name: string; session: Session }[];
@@ -10,6 +11,8 @@ export type Session = {
   openedTrades?: number;
   sessionFlat?: boolean;
   reported?: number;
+  reportedTime?: number;
+  brokerTime?: number;
   broker?: number;
   pnl?: number;
   source?: string;
@@ -105,10 +108,15 @@ export function sessions(snapshots: Snapshot[]) {
       else d.note = String(r.value);
     } else if (typeof r.value === "number") {
       const name = path.slice(path.indexOf("/") + 1);
-      if (path.startsWith("py-lucid-daily/"))
-        get(lucid(name), date).reported = r.value;
-      else if (path.startsWith("py-journal-closed/"))
-        get(split(name).join("/"), date).broker = r.value;
+      if (path.startsWith("py-lucid-daily/")) {
+        const d = get(lucid(name), date);
+        d.reported = r.value;
+        d.reportedTime = r.time;
+      } else if (path.startsWith("py-journal-closed/")) {
+        const d = get(split(name).join("/"), date);
+        d.broker = r.value;
+        d.brokerTime = r.time;
+      }
     }
   }
   for (const [uid, r] of images) if (!r.deleted) note(r.entry).images.push(uid);
@@ -186,6 +194,31 @@ export function sessions(snapshots: Snapshot[]) {
       }
       d.closed = closed;
       d.openedTrades = opened;
+      // An older evaluation snapshot can predate intraday fills. Retain both reports.
+      if (
+        d.sessionFlat &&
+        closed &&
+        closed === opened &&
+        d.broker != null &&
+        d.reported != null &&
+        d.brokerTime &&
+        d.reportedTime &&
+        d.brokerTime > d.reportedTime
+      ) {
+        const last = orders.at(-1)?.stamp;
+        const result = performanceFor([d]);
+        if (
+          last &&
+          stamp(new Date(d.brokerTime).toISOString()) >= last &&
+          !result.open &&
+          !result.skipped &&
+          result.trades.length === closed &&
+          stamp(new Date(d.reportedTime).toISOString()) < last
+        ) {
+          d.pnl = d.broker;
+          d.source = "Broker";
+        }
+      }
     }
   }
   return [...accounts]

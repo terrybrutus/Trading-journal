@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { performanceFor } from "../lib/performance";
+import { restoreNotes } from "../lib/restoreNotes";
 import { type Session, combined, sessions } from "../lib/sessions";
+import { JournalReviews } from "./JournalReviews";
 import { Screenshot, useJournal } from "./JournalSync";
 import { Performance } from "./Performance";
 const money = (x?: number) =>
@@ -103,68 +105,15 @@ function SyncTime({ at }: { at: number }) {
     </span>
   );
 }
-const price = (n?: number) =>
-  n?.toLocaleString("en-US", { maximumFractionDigits: 5 }) ?? "—";
-function Trades({ d }: { d: Session }) {
-  const pairs = d.pairs ?? [];
-  const recent = [...pairs].reverse();
-  if (!pairs.length)
-    return d.rows.length ? (
-      <small>No complete trades matched. Check the fills below.</small>
-    ) : null;
-  return (
-    <section className="trade-pairs">
-      <h3>
-        Closed trades{" "}
-        <small>
-          {pairs.filter((t) => t.pnl > 0).length} wins ·{" "}
-          {pairs.filter((t) => t.pnl < 0).length} losses ·{" "}
-          {pairs.filter((t) => !t.pnl).length} flat
-        </small>
-      </h3>
-      {pairs.some((t) => t.estimated) && (
-        <small>
-          Estimated from saved fills before fees. Missing fills can change the
-          result.
-        </small>
-      )}
-      {recent.map((t) => (
-        <article key={JSON.stringify([t.account, t.key])}>
-          <div>
-            <b>
-              {t.symbol} · {t.side} × {t.qty ?? "—"}
-            </b>
-            <strong className={tone(t.pnl)}>{money(t.pnl)}</strong>
-          </div>
-          {t.account && <small>{t.account.replace("/", " · ")}</small>}
-          <div>
-            <span>
-              {t.side === "Short" ? "Sell" : "Buy"} {price(t.entry)} →{" "}
-              {t.side === "Short" ? "Buy" : "Sell"} {price(t.exit)}
-            </span>
-            <small>
-              {t.begin?.slice(11, 19)} {t.begin ? "→" : ""}{" "}
-              {t.end?.slice(11, 19)}
-            </small>
-          </div>
-          {(t.orderType || t.sl || t.tp) && (
-            <small>
-              {[
-                t.orderType,
-                t.sl && `SL ${price(t.sl)}`,
-                t.tp && `TP ${price(t.tp)}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-          )}
-        </article>
-      ))}
-    </section>
-  );
-}
-function Day({ d, expanded }: { d: Session; expanded: boolean }) {
-  const v = useJournal();
+function Day({
+  d,
+  expanded,
+  account,
+}: { d: Session; expanded: boolean; account?: string }) {
+  const journal = useJournal();
+  const [message, report] = useState("");
+  const [busy, setBusy] = useState(false);
+  const vOwner = journal.owner;
   const fills = d.rows.filter((x) => x.row.kind === "order").length;
   const conflict =
     d.reported != null &&
@@ -195,12 +144,103 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
             {conflict && (
               <em>
                 {" "}
-                · Broker reported {money(d.broker)}. Only Lucid is counted.
+                · Lucid {money(d.reported)} · Broker {money(d.broker)}. Counting{" "}
+                {d.source} only.{" "}
+                {d.source === "Broker" && "Lucid predates the last fill."}
               </em>
             )}
           </small>
         )}
-        {d.note && <p>{d.note}</p>}
+        {account && journal.files && d.date && (
+          <details>
+            <summary>Restore day notes and charts</summary>
+            <p>
+              Choose a .pyjournal backup for this account and date. Selecting a
+              file uploads its notes and screenshots to your private journal.
+              Fills and P&amp;L stay unchanged.
+            </p>
+            <input
+              disabled={busy}
+              type="file"
+              accept=".pyjournal"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file || !journal.files) return;
+                setBusy(true);
+                try {
+                  await restoreNotes(
+                    journal.files,
+                    account,
+                    d.date,
+                    file,
+                    report,
+                  );
+                  report("Notes and charts verified");
+                  window.dispatchEvent(new Event("py-review-refresh"));
+                } catch {
+                  report(
+                    "Restore paused. Check account, date and conflicting notes or charts. Existing files are preserved.",
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+            <output>{message}</output>
+          </details>
+        )}
+        {d.note && (
+          <section>
+            <h3>Day notes</h3>
+            {d.note
+              .split(
+                /(?=^[A-Za-z]+ \d+ \| \d{1,2}:\d{2} [ap]\.m\. ET \| [^\n]+ \| (?:PASS|Observation only))/m,
+              )
+              .map((part) => {
+                const match = part.match(
+                  /^[A-Za-z]+ \d+ \| (\d{1,2}):(\d{2}) ([ap])\.m\. ET/,
+                );
+                const time = match
+                  ? String(
+                      (Number(match[1]) % 12) + (match[3] === "p" ? 12 : 0),
+                    ).padStart(2, "0") + match[2]
+                  : "";
+                const charts = time
+                  ? d.images.filter((uid) =>
+                      ["pass", "observation"].some((kind) =>
+                        uid.startsWith(
+                          [kind, d.date.replaceAll("-", ""), time, ""].join(
+                            "-",
+                          ),
+                        ),
+                      ),
+                    )
+                  : [];
+                const key = String(part.length) + part.slice(0, 95);
+                return (
+                  <section key={key}>
+                    {time && <h4>Observation · No execution</h4>}
+                    <p style={{ whiteSpace: "pre-wrap" }}>{part.trim()}</p>
+                    {charts.map((uid) => {
+                      const file = journal.listing.find(
+                        ([n]) => n === `${uid}.image`,
+                      );
+                      return file && journal.files ? (
+                        <Screenshot
+                          key={uid}
+                          file={file}
+                          files={journal.files}
+                        />
+                      ) : (
+                        <small key={uid}>Chart pending sync</small>
+                      );
+                    })}
+                  </section>
+                );
+              })}
+          </section>
+        )}
         {d.tags.length > 0 && (
           <div>
             {[...new Set(d.tags)].map((t) => (
@@ -210,15 +250,22 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
             ))}
           </div>
         )}
-        {d.images.map((uid) => {
-          const file = v.listing.find(([n]) => n === `${uid}.image`);
-          return file && v.files ? (
-            <Screenshot key={uid} file={file} files={v.files} />
-          ) : (
-            <small key={uid}>Screenshot unavailable</small>
-          );
-        })}
-        <Trades d={d} />
+        {d.parts ? (
+          d.parts.map(({ name, session }) => (
+            <section key={name}>
+              <h3>{name}</h3>
+              <JournalReviews
+                key={vOwner + name + d.date}
+                day={{
+                  ...session,
+                  pairs: d.pairs?.filter((t) => t.account === name),
+                }}
+              />
+            </section>
+          ))
+        ) : (
+          <JournalReviews key={vOwner + d.date} day={d} />
+        )}
         {d.rows.length > 0 && (
           <details>
             <summary>Execution details · {d.rows.length}</summary>
@@ -578,6 +625,7 @@ export function SyncedJournal({
               {list.map((d) => (
                 <Day
                   key={d.date}
+                  account={all ? undefined : account.name}
                   d={d}
                   expanded={d === firstDetail && journal}
                 />
