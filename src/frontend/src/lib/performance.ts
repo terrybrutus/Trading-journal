@@ -21,6 +21,7 @@ export type Trade = {
   target?: number;
   mae?: number;
   mfe?: number;
+  sampled?: boolean;
 };
 const points: Record<string, number> = {
   MGC: 10,
@@ -113,6 +114,8 @@ function matchTrades(days: Session[]) {
       cash: number;
       entryCash: number;
       first: Partial<Trade>;
+      samples?: import("./journalCloud").Sample[];
+      scaled?: boolean;
       start: number;
       side: string;
     }
@@ -218,11 +221,48 @@ function matchTrades(days: Session[]) {
             orderType: "Scaled",
           };
         }
+        if (pos.qty + part) pos.scaled = true;
         pos.qty += part;
         pos.cash -= part * r.price!;
         q -= part;
         if (!pos.qty) {
+          const obs = pos.scaled
+            ? []
+            : (pos.samples ?? []).filter(
+                (o) =>
+                  o &&
+                  Number.isSafeInteger(o.count) &&
+                  o.count > 0 &&
+                  Number.isFinite(o.best) &&
+                  o.best >= 0 &&
+                  Number.isFinite(o.worst) &&
+                  o.worst <= 0 &&
+                  typeof o.first === "string" &&
+                  typeof o.last === "string" &&
+                  o.first > pos.first.begin! &&
+                  o.first <= o.last &&
+                  o.last < stamp,
+              );
+          const unit = points[root] * pos.volume;
+          const sampled = obs.length
+            ? {
+                sampled: true,
+                mfe:
+                  Math.max(
+                    0,
+                    pos.cash * points[root],
+                    ...obs.map((o) => o.best),
+                  ) / unit,
+                mae:
+                  -Math.min(
+                    0,
+                    pos.cash * points[root],
+                    ...obs.map((o) => o.worst),
+                  ) / unit,
+              }
+            : {};
           trades.push({
+            ...sampled,
             symbol,
             date: d.date,
             ...pos.first,
@@ -251,6 +291,7 @@ function matchTrades(days: Session[]) {
         positions.set(symbol, {
           qty: q,
           volume: Math.abs(q),
+          samples: r.samples,
           cash: -q * r.price!,
           entryCash: Math.abs(q) * r.price!,
           first: {

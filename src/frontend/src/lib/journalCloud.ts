@@ -76,7 +76,15 @@ export async function fileRequest(
       throw Error("Unknown journal operation");
   }
 }
+export type Sample = {
+  first: string;
+  last: string;
+  best: number;
+  worst: number;
+  count: number;
+};
 export type Snapshot = {
+  excursions?: Record<string, Sample[]>;
   challenges?: Record<
     string,
     {
@@ -98,6 +106,7 @@ export type Snapshot = {
   trades: [string, Record<string, Row> | Row[]][];
 };
 export type Row = {
+  samples?: Sample[];
   kind?: string;
   timeSource?: string;
   key?: string;
@@ -136,7 +145,14 @@ export function renderEntries(snapshots: Snapshot[]) {
           const old = records.get(id)?.row;
           records.set(id, {
             account: account.slice(account.indexOf("/") + 1),
-            row: { ...old, ...r },
+            row: {
+              ...old,
+              ...r,
+              samples: [
+                ...(old?.samples ?? []),
+                ...(Array.isArray(s.excursions?.[id]) ? s.excursions[id] : []),
+              ],
+            },
           });
         }
       }

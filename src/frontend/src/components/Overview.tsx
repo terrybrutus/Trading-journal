@@ -379,6 +379,7 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
                       "Qty",
                       "Price / levels",
                       "Order type",
+                      "Saved order ID",
                     ].map((label) => (
                       <th key={label}>{label}</th>
                     ))}
@@ -423,6 +424,11 @@ function Day({ d, expanded }: { d: Session; expanded: boolean }) {
                               .join(" → ") || "—"}
                       </td>
                       <td>{r.orderType ?? "—"}</td>
+                      <td>
+                        {r.kind === "order"
+                          ? (r.key?.match(/^\["order","(\d+)"\]$/)?.[1] ?? "—")
+                          : "—"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

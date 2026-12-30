@@ -35672,7 +35672,7 @@ async function fileRequest(files, op, args) {
   }
 }
 function renderEntries(snapshots) {
-  var _a2, _b2;
+  var _a2, _b2, _c2;
   const records = /* @__PURE__ */ new Map();
   const fields = /* @__PURE__ */ new Map();
   const images = /* @__PURE__ */ new Map();
@@ -35685,7 +35685,14 @@ function renderEntries(snapshots) {
           const old = (_a2 = records.get(id)) == null ? void 0 : _a2.row;
           records.set(id, {
             account: account.slice(account.indexOf("/") + 1),
-            row: { ...old, ...r2 }
+            row: {
+              ...old,
+              ...r2,
+              samples: [
+                ...(old == null ? void 0 : old.samples) ?? [],
+                ...Array.isArray((_b2 = s.excursions) == null ? void 0 : _b2[id]) ? s.excursions[id] : []
+              ]
+            }
           });
         }
       }
@@ -35696,7 +35703,7 @@ function renderEntries(snapshots) {
         fields.set(key, row);
     }
     for (const [uid, row] of Object.entries(s.images))
-      if (!((_b2 = images.get(uid)) == null ? void 0 : _b2.deleted)) images.set(uid, row);
+      if (!((_c2 = images.get(uid)) == null ? void 0 : _c2.deleted)) images.set(uid, row);
   }
   return { records, fields, images };
 }
@@ -45110,11 +45117,30 @@ function matchTrades(days) {
             orderType: "Scaled"
           };
         }
+        if (pos.qty + part) pos.scaled = true;
         pos.qty += part;
         pos.cash -= part * r2.price;
         q2 -= part;
         if (!pos.qty) {
+          const obs = pos.scaled ? [] : (pos.samples ?? []).filter(
+            (o) => o && Number.isSafeInteger(o.count) && o.count > 0 && Number.isFinite(o.best) && o.best >= 0 && Number.isFinite(o.worst) && o.worst <= 0 && typeof o.first === "string" && typeof o.last === "string" && o.first > pos.first.begin && o.first <= o.last && o.last < stamp2
+          );
+          const unit = points[root2] * pos.volume;
+          const sampled = obs.length ? {
+            sampled: true,
+            mfe: Math.max(
+              0,
+              pos.cash * points[root2],
+              ...obs.map((o) => o.best)
+            ) / unit,
+            mae: -Math.min(
+              0,
+              pos.cash * points[root2],
+              ...obs.map((o) => o.worst)
+            ) / unit
+          } : {};
           trades.push({
+            ...sampled,
             symbol,
             date: d2.date,
             ...pos.first,
@@ -45137,6 +45163,7 @@ function matchTrades(days) {
         positions.set(symbol, {
           qty: q2,
           volume: Math.abs(q2),
+          samples: r2.samples,
           cash: -q2 * r2.price,
           entryCash: Math.abs(q2) * r2.price,
           first: {
@@ -45928,7 +45955,7 @@ function TradeReview({
     );
   }
   const card = (t, j2) => {
-    var _a3, _b2;
+    var _a3, _b2, _c2, _d2;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { "data-active": active === t.key, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "button",
@@ -45968,6 +45995,13 @@ function TradeReview({
               drafts[t.key] ? "Unsaved" : latest(t.key) ? "Review" : "Add note",
               " ",
               "›"
+            ] }),
+            t.sampled && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              "Observed MFE ",
+              (_c2 = t.mfe) == null ? void 0 : _c2.toFixed(2),
+              " pts · MAE ",
+              (_d2 = t.mae) == null ? void 0 : _d2.toFixed(2),
+              " pts · sampled"
             ] }),
             (t.orderType || t.sl || t.tp) && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [t.orderType, t.sl && `SL ${t.sl}`, t.tp && `TP ${t.tp}`].filter(Boolean).join(" · ") })
           ]
@@ -46320,6 +46354,7 @@ function Performance({
           "Execution ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Average distances in points" })
         ] }),
+        trades.some((t) => t.sampled) && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Includes sampled excursions. Prices between observations may be missed." }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "py-distance", children: fields.map(([key, label]) => {
           var _a3;
           const a2 = trades.flatMap(
@@ -46338,7 +46373,7 @@ function Performance({
         }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { className: "cursor-pointer text-primary", children: "How these distances are measured" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Stops and targets use the original bracket. MAE and MFE use the worst and best prices while the trade was open. A dash means the data was unavailable." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Stops and targets use the original bracket. For matched orders, observed excursions use saved open P&L samples and the exit, converted to points per contract. Moves between samples may be missed. A dash means no usable data." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
           "Longest losing streak ",
@@ -46725,10 +46760,11 @@ function Day({ d: d2, expanded }) {
             "Side",
             "Qty",
             "Price / levels",
-            "Order type"
+            "Order type",
+            "Saved order ID"
           ].map((label) => /* @__PURE__ */ jsxRuntimeExports.jsx("th", { children: label }, label)) }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: d2.rows.map(({ id, row: r2, stamp: stamp2 }) => {
-            var _a2;
+            var _a2, _b2, _c2;
             return /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { title: stamp2, children: [
                 stamp2.slice(11) || "—",
@@ -46748,7 +46784,8 @@ function Day({ d: d2, expanded }) {
               /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.kind === "pair" ? "Matched" : typeof r2.side === "number" ? r2.side > 0 ? "Long" : "Short" : r2.side || "—" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.qty ?? "—" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.kind === "pair" ? `Buy ${r2.buyPrice} / Sell ${r2.sellPrice}` : [r2.entry ?? r2.price, r2.exit].filter((n) => n != null).join(" → ") || "—" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.orderType ?? "—" })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.orderType ?? "—" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.kind === "order" ? ((_c2 = (_b2 = r2.key) == null ? void 0 : _b2.match(/^\["order","(\d+)"\]$/)) == null ? void 0 : _c2[1]) ?? "—" : "—" })
             ] }, id);
           }) })
         ] }) })
