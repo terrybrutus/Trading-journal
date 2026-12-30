@@ -47,7 +47,11 @@ export async function fileRequest(
   const [name, version, index, data] = args.map(String);
   if (op === "list")
     return (await files.pyList()).map(([n, v, c]) => [n, v, Number(c)]);
-  if (!/^(device-[a-zA-Z0-9-]+\.json|[a-zA-Z0-9-]+\.image)$/.test(name))
+  if (
+    !/^(review-[a-f0-9-]{36}\.json|device-[a-zA-Z0-9-]+\.json|[a-zA-Z0-9-]+\.image)$/.test(
+      name,
+    )
+  )
     throw Error("Invalid journal file");
   switch (op) {
     case "read": {
@@ -73,6 +77,19 @@ export async function fileRequest(
   }
 }
 export type Snapshot = {
+  challenges?: Record<
+    string,
+    {
+      balance?: number;
+      at?: number;
+      session?: string;
+      start?: number;
+      target?: number;
+      checked?: number;
+      floor?: number;
+      floorAt?: number;
+    }
+  >;
   fields: Record<
     string,
     { time: number; device: string; value: string | number }

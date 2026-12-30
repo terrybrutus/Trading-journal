@@ -788,7 +788,7 @@ function fromBig(n, le2 = false) {
     return { h: Number(n & U32_MASK64), l: Number(n >> _32n & U32_MASK64) };
   return { h: Number(n >> _32n & U32_MASK64) | 0, l: Number(n & U32_MASK64) | 0 };
 }
-function split(lst, le2 = false) {
+function split$1(lst, le2 = false) {
   const len = lst.length;
   let Ah = new Uint32Array(len);
   let Al = new Uint32Array(len);
@@ -964,7 +964,7 @@ class SHA224 extends SHA256 {
     this.H = SHA224_IV[7] | 0;
   }
 }
-const K512 = /* @__PURE__ */ (() => split([
+const K512 = /* @__PURE__ */ (() => split$1([
   "0x428a2f98d728ae22",
   "0x7137449123ef65cd",
   "0xb5c0fbcfec4d3b2f",
@@ -5355,9 +5355,9 @@ function negateCt(condition, item) {
   const neg = item.negate();
   return condition ? neg : item;
 }
-function normalizeZ(c2, points) {
-  const invertedZs = FpInvertBatch(c2.Fp, points.map((p2) => p2.Z));
-  return points.map((p2, i) => c2.fromAffine(p2.toAffine(invertedZs[i])));
+function normalizeZ(c2, points2) {
+  const invertedZs = FpInvertBatch(c2.Fp, points2.map((p2) => p2.Z));
+  return points2.map((p2, i) => c2.fromAffine(p2.toAffine(invertedZs[i])));
 }
 function validateW(W2, bits) {
   if (!Number.isSafeInteger(W2) || W2 <= 0 || W2 > bits)
@@ -5388,10 +5388,10 @@ function calcOffsets(n, window2, wOpts) {
   const offsetF = offsetStart;
   return { nextN, offset: offset2, isZero, isNeg, isNegF, offsetF };
 }
-function validateMSMPoints(points, c2) {
-  if (!Array.isArray(points))
+function validateMSMPoints(points2, c2) {
+  if (!Array.isArray(points2))
     throw new Error("array expected");
-  points.forEach((p2, i) => {
+  points2.forEach((p2, i) => {
     if (!(p2 instanceof c2))
       throw new Error("invalid point at index " + i);
   });
@@ -5446,19 +5446,19 @@ class wNAF {
    */
   precomputeWindow(point, W2) {
     const { windows, windowSize } = calcWOpts(W2, this.bits);
-    const points = [];
+    const points2 = [];
     let p2 = point;
     let base = p2;
     for (let window2 = 0; window2 < windows; window2++) {
       base = p2;
-      points.push(base);
+      points2.push(base);
       for (let i = 1; i < windowSize; i++) {
         base = base.add(p2);
-        points.push(base);
+        points2.push(base);
       }
       p2 = base.double();
     }
-    return points;
+    return points2;
   }
   /**
    * Implements ec multiplication using precomputed tables and w-ary non-adjacent form.
@@ -5555,10 +5555,10 @@ function mulEndoUnsafe(Point, point, k1, k2) {
   }
   return { p1, p2 };
 }
-function pippenger(c2, fieldN, points, scalars) {
-  validateMSMPoints(points, c2);
+function pippenger(c2, fieldN, points2, scalars) {
+  validateMSMPoints(points2, c2);
   validateMSMScalars(scalars, fieldN);
-  const plength = points.length;
+  const plength = points2.length;
   const slength = scalars.length;
   if (plength !== slength)
     throw new Error("arrays of points and scalars must have equal length");
@@ -5580,7 +5580,7 @@ function pippenger(c2, fieldN, points, scalars) {
     for (let j2 = 0; j2 < slength; j2++) {
       const scalar = scalars[j2];
       const wbits2 = Number(scalar >> BigInt(i) & MASK);
-      buckets[wbits2] = buckets[wbits2].add(points[j2]);
+      buckets[wbits2] = buckets[wbits2].add(points2[j2]);
     }
     let resI = zero;
     for (let j2 = buckets.length - 1, sumI = zero; j2 > 0; j2--) {
@@ -6249,11 +6249,11 @@ function weierstrassN(params, extraOpts = {}) {
     _setWindowSize(windowSize) {
       this.precompute(windowSize);
     }
-    static normalizeZ(points) {
-      return normalizeZ(Point, points);
+    static normalizeZ(points2) {
+      return normalizeZ(Point, points2);
     }
-    static msm(points, scalars) {
-      return pippenger(Point, Fn, points, scalars);
+    static msm(points2, scalars) {
+      return pippenger(Point, Fn, points2, scalars);
     }
     static fromPrivateKey(privateKey) {
       return Point.BASE.multiply(_normFnElement(Fn, privateKey));
@@ -6931,8 +6931,8 @@ class _Field2 {
   }
   inv({ c0: a2, c1: b2 }) {
     const { Fp: Fp3 } = this;
-    const factor = Fp3.inv(Fp3.create(a2 * a2 + b2 * b2));
-    return { c0: Fp3.mul(factor, Fp3.create(a2)), c1: Fp3.mul(factor, Fp3.create(-b2)) };
+    const factor2 = Fp3.inv(Fp3.create(a2 * a2 + b2 * b2));
+    return { c0: Fp3.mul(factor2, Fp3.create(a2)), c1: Fp3.mul(factor2, Fp3.create(-b2)) };
   }
   sqrt(num) {
     const { Fp: Fp3 } = this;
@@ -9081,11 +9081,11 @@ function edwards(params, extraOpts = {}) {
     get et() {
       return this.T;
     }
-    static normalizeZ(points) {
-      return normalizeZ(Point, points);
+    static normalizeZ(points2) {
+      return normalizeZ(Point, points2);
     }
-    static msm(points, scalars) {
-      return pippenger(Point, Fn, points, scalars);
+    static msm(points2, scalars) {
+      return pippenger(Point, Fn, points2, scalars);
     }
     _setWindowSize(windowSize) {
       this.precompute(windowSize);
@@ -15624,14 +15624,14 @@ class YHash {
   static async fromNodes(left, right) {
     const leftBytes = left instanceof YHash ? left.bytes : new TextEncoder().encode("UNBALANCED");
     const rightBytes = right instanceof YHash ? right.bytes : new TextEncoder().encode("UNBALANCED");
-    const combined = new Uint8Array(DOMAIN_SEPARATOR_FOR_NODES.length + leftBytes.length + rightBytes.length);
+    const combined2 = new Uint8Array(DOMAIN_SEPARATOR_FOR_NODES.length + leftBytes.length + rightBytes.length);
     const arrays = [DOMAIN_SEPARATOR_FOR_NODES, leftBytes, rightBytes];
     let offset2 = 0;
     for (const data of arrays) {
-      combined.set(data, offset2);
+      combined2.set(data, offset2);
       offset2 += data.length;
     }
-    const hashBuffer = await crypto.subtle.digest(HASH_ALGORITHM, combined);
+    const hashBuffer = await crypto.subtle.digest(HASH_ALGORITHM, combined2);
     return new YHash(new Uint8Array(hashBuffer));
   }
   static async fromChunk(data) {
@@ -15648,10 +15648,10 @@ class YHash {
     return hash;
   }
   static async fromBytes(domainSeparator, data) {
-    const combined = new Uint8Array(domainSeparator.length + data.length);
-    combined.set(domainSeparator);
-    combined.set(data, domainSeparator.length);
-    const hashBuffer = await crypto.subtle.digest(HASH_ALGORITHM, combined);
+    const combined2 = new Uint8Array(domainSeparator.length + data.length);
+    combined2.set(domainSeparator);
+    combined2.set(data, domainSeparator.length);
+    const hashBuffer = await crypto.subtle.digest(HASH_ALGORITHM, combined2);
     return new YHash(new Uint8Array(hashBuffer));
   }
   static fromHex(hexString) {
@@ -22022,7 +22022,7 @@ function checkDCE$1() {
   reactDom.exports = reactDom_production;
 }
 var reactDomExports = reactDom.exports;
-const vt = /* @__PURE__ */ getDefaultExportFromCjs(reactDomExports);
+const ReactDOM$2 = /* @__PURE__ */ getDefaultExportFromCjs(reactDomExports);
 /**
  * @license React
  * react-dom-client.production.js
@@ -26827,8 +26827,8 @@ function updateSuspenseComponent(current, workInProgress2, renderLanes2) {
       ), workInProgress2.memoizedState = SUSPENDED_MARKER, workInProgress2 = showFallback);
     else if (pushPrimaryTreeSuspenseHandler(workInProgress2), isSuspenseInstanceFallback(nextInstance)) {
       JSCompiler_temp = nextInstance.nextSibling && nextInstance.nextSibling.dataset;
-      if (JSCompiler_temp) var digest = JSCompiler_temp.dgst;
-      JSCompiler_temp = digest;
+      if (JSCompiler_temp) var digest2 = JSCompiler_temp.dgst;
+      JSCompiler_temp = digest2;
       nextProps = Error(formatProdErrorMessage(419));
       nextProps.stack = "";
       nextProps.digest = JSCompiler_temp;
@@ -26858,15 +26858,15 @@ function updateSuspenseComponent(current, workInProgress2, renderLanes2) {
     return workInProgress2;
   }
   if (showFallback)
-    return reuseSuspenseHandlerOnStack(), showFallback = nextProps.fallback, nextInstance = workInProgress2.mode, JSCompiler_temp$jscomp$0 = current.child, digest = JSCompiler_temp$jscomp$0.sibling, nextProps = createWorkInProgress(JSCompiler_temp$jscomp$0, {
+    return reuseSuspenseHandlerOnStack(), showFallback = nextProps.fallback, nextInstance = workInProgress2.mode, JSCompiler_temp$jscomp$0 = current.child, digest2 = JSCompiler_temp$jscomp$0.sibling, nextProps = createWorkInProgress(JSCompiler_temp$jscomp$0, {
       mode: "hidden",
       children: nextProps.children
-    }), nextProps.subtreeFlags = JSCompiler_temp$jscomp$0.subtreeFlags & 65011712, null !== digest ? showFallback = createWorkInProgress(digest, showFallback) : (showFallback = createFiberFromFragment(
+    }), nextProps.subtreeFlags = JSCompiler_temp$jscomp$0.subtreeFlags & 65011712, null !== digest2 ? showFallback = createWorkInProgress(digest2, showFallback) : (showFallback = createFiberFromFragment(
       showFallback,
       nextInstance,
       renderLanes2,
       null
-    ), showFallback.flags |= 2), showFallback.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = showFallback, workInProgress2.child = nextProps, nextProps = showFallback, showFallback = workInProgress2.child, nextInstance = current.child.memoizedState, null === nextInstance ? nextInstance = mountSuspenseOffscreenState(renderLanes2) : (JSCompiler_temp$jscomp$0 = nextInstance.cachePool, null !== JSCompiler_temp$jscomp$0 ? (digest = CacheContext._currentValue, JSCompiler_temp$jscomp$0 = JSCompiler_temp$jscomp$0.parent !== digest ? { parent: digest, pool: digest } : JSCompiler_temp$jscomp$0) : JSCompiler_temp$jscomp$0 = getSuspendedCache(), nextInstance = {
+    ), showFallback.flags |= 2), showFallback.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = showFallback, workInProgress2.child = nextProps, nextProps = showFallback, showFallback = workInProgress2.child, nextInstance = current.child.memoizedState, null === nextInstance ? nextInstance = mountSuspenseOffscreenState(renderLanes2) : (JSCompiler_temp$jscomp$0 = nextInstance.cachePool, null !== JSCompiler_temp$jscomp$0 ? (digest2 = CacheContext._currentValue, JSCompiler_temp$jscomp$0 = JSCompiler_temp$jscomp$0.parent !== digest2 ? { parent: digest2, pool: digest2 } : JSCompiler_temp$jscomp$0) : JSCompiler_temp$jscomp$0 = getSuspendedCache(), nextInstance = {
       baseLanes: nextInstance.baseLanes | renderLanes2,
       cachePool: JSCompiler_temp$jscomp$0
     }), showFallback.memoizedState = nextInstance, showFallback.childLanes = getRemainingWorkInPrimaryTree(
@@ -33177,7 +33177,7 @@ const UserRole = Variant({
   "user": Null,
   "guest": Null
 });
-const Direction$1 = Variant({ "long": Null, "short": Null });
+const Direction$2 = Variant({ "long": Null, "short": Null });
 const TradeOrigin$1 = Variant({
   "sociallyInfluenced": Null,
   "selfGenerated": Null
@@ -33214,7 +33214,7 @@ const Result = Record({
   "rows": Vec(Vec(Cell))
 });
 const DailyTradeSummary = Record({
-  "direction": Direction$1,
+  "direction": Direction$2,
   "enteredAtNs": Int,
   "confidenceRating": Nat,
   "bearCasePresent": Bool,
@@ -33267,7 +33267,7 @@ const Trade = Record({
   "id": Nat,
   "exitAtNs": Opt(Int),
   "entryAtNs": Int,
-  "direction": Direction$1,
+  "direction": Direction$2,
   "updatedAtNs": Int,
   "tradeOrigin": TradeOrigin$1,
   "owner": Principal2,
@@ -33306,7 +33306,7 @@ const TradeListFilter = Record({
   "originTag": Opt(TradeOrigin$1)
 });
 const ExtensionCapture = Record({
-  "direction": Opt(Direction$1),
+  "direction": Opt(Direction$2),
   "token": Text,
   "timeframe": Opt(Text),
   "outcomeNotes": Opt(Text),
@@ -33400,7 +33400,7 @@ Service({
       Record({
         "exitAtNs": Opt(Int),
         "entryAtNs": Int,
-        "direction": Direction$1,
+        "direction": Direction$2,
         "tradeOrigin": TradeOrigin$1,
         "duringTradeEmotion": Opt(EmotionalSnapshot),
         "confidenceRating": Nat,
@@ -33930,11 +33930,11 @@ function candid_none() {
 function record_opt_to_undefined(arg) {
   return arg == null ? void 0 : arg;
 }
-var Direction = /* @__PURE__ */ ((Direction2) => {
+var Direction$1 = /* @__PURE__ */ ((Direction2) => {
   Direction2["long_"] = "long";
   Direction2["short_"] = "short";
   return Direction2;
-})(Direction || {});
+})(Direction$1 || {});
 var EmotionalState = /* @__PURE__ */ ((EmotionalState2) => {
   EmotionalState2["greedy"] = "greedy";
   EmotionalState2["fearful"] = "fearful";
@@ -34812,7 +34812,7 @@ function from_candid_variant_n50(_uploadFile, _downloadFile, value) {
   return "admin" in value ? "admin" : "user" in value ? "user" : "guest" in value ? "guest" : value;
 }
 function from_candid_variant_n55(_uploadFile, _downloadFile, value) {
-  return "long" in value ? Direction.long : "short" in value ? Direction.short : value;
+  return "long" in value ? Direction$1.long : "short" in value ? Direction$1.short : value;
 }
 function from_candid_variant_n68(_uploadFile, _downloadFile, value) {
   return "confirmationBias" in value ? "confirmationBias" : "herdMentality" in value ? "herdMentality" : "statusQuoBias" in value ? "statusQuoBias" : "dispositionEffect" in value ? "dispositionEffect" : "fomoRegret" in value ? "fomoRegret" : "overconfidence" in value ? "overconfidence" : "lossAversion" in value ? "lossAversion" : "hotHandFallacy" in value ? "hotHandFallacy" : value;
@@ -35089,6 +35089,799 @@ function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
   });
   return new Backend(actor, _uploadFile, _downloadFile, options.processError);
 }
+var jt = (n) => {
+  switch (n) {
+    case "success":
+      return ee;
+    case "info":
+      return ae;
+    case "warning":
+      return oe;
+    case "error":
+      return se;
+    default:
+      return null;
+  }
+}, te = Array(12).fill(0), Yt = ({ visible: n, className: e }) => React$4.createElement("div", { className: ["sonner-loading-wrapper", e].filter(Boolean).join(" "), "data-visible": n }, React$4.createElement("div", { className: "sonner-spinner" }, te.map((t, a2) => React$4.createElement("div", { className: "sonner-loading-bar", key: `spinner-bar-${a2}` })))), ee = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z", clipRule: "evenodd" })), oe = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z", clipRule: "evenodd" })), ae = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z", clipRule: "evenodd" })), se = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z", clipRule: "evenodd" })), Ot = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }, React$4.createElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }), React$4.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }));
+var Ft = () => {
+  let [n, e] = React$4.useState(document.hidden);
+  return React$4.useEffect(() => {
+    let t = () => {
+      e(document.hidden);
+    };
+    return document.addEventListener("visibilitychange", t), () => window.removeEventListener("visibilitychange", t);
+  }, []), n;
+};
+var bt = 1, yt = class {
+  constructor() {
+    this.subscribe = (e) => (this.subscribers.push(e), () => {
+      let t = this.subscribers.indexOf(e);
+      this.subscribers.splice(t, 1);
+    });
+    this.publish = (e) => {
+      this.subscribers.forEach((t) => t(e));
+    };
+    this.addToast = (e) => {
+      this.publish(e), this.toasts = [...this.toasts, e];
+    };
+    this.create = (e) => {
+      var S2;
+      let { message: t, ...a2 } = e, u2 = typeof (e == null ? void 0 : e.id) == "number" || ((S2 = e.id) == null ? void 0 : S2.length) > 0 ? e.id : bt++, f2 = this.toasts.find((g2) => g2.id === u2), w2 = e.dismissible === void 0 ? true : e.dismissible;
+      return this.dismissedToasts.has(u2) && this.dismissedToasts.delete(u2), f2 ? this.toasts = this.toasts.map((g2) => g2.id === u2 ? (this.publish({ ...g2, ...e, id: u2, title: t }), { ...g2, ...e, id: u2, dismissible: w2, title: t }) : g2) : this.addToast({ title: t, ...a2, dismissible: w2, id: u2 }), u2;
+    };
+    this.dismiss = (e) => (this.dismissedToasts.add(e), e || this.toasts.forEach((t) => {
+      this.subscribers.forEach((a2) => a2({ id: t.id, dismiss: true }));
+    }), this.subscribers.forEach((t) => t({ id: e, dismiss: true })), e);
+    this.message = (e, t) => this.create({ ...t, message: e });
+    this.error = (e, t) => this.create({ ...t, message: e, type: "error" });
+    this.success = (e, t) => this.create({ ...t, type: "success", message: e });
+    this.info = (e, t) => this.create({ ...t, type: "info", message: e });
+    this.warning = (e, t) => this.create({ ...t, type: "warning", message: e });
+    this.loading = (e, t) => this.create({ ...t, type: "loading", message: e });
+    this.promise = (e, t) => {
+      if (!t) return;
+      let a2;
+      t.loading !== void 0 && (a2 = this.create({ ...t, promise: e, type: "loading", message: t.loading, description: typeof t.description != "function" ? t.description : void 0 }));
+      let u2 = e instanceof Promise ? e : e(), f2 = a2 !== void 0, w2, S2 = u2.then(async (i) => {
+        if (w2 = ["resolve", i], React$4.isValidElement(i)) f2 = false, this.create({ id: a2, type: "default", message: i });
+        else if (ie(i) && !i.ok) {
+          f2 = false;
+          let T2 = typeof t.error == "function" ? await t.error(`HTTP error! status: ${i.status}`) : t.error, F2 = typeof t.description == "function" ? await t.description(`HTTP error! status: ${i.status}`) : t.description;
+          this.create({ id: a2, type: "error", message: T2, description: F2 });
+        } else if (t.success !== void 0) {
+          f2 = false;
+          let T2 = typeof t.success == "function" ? await t.success(i) : t.success, F2 = typeof t.description == "function" ? await t.description(i) : t.description;
+          this.create({ id: a2, type: "success", message: T2, description: F2 });
+        }
+      }).catch(async (i) => {
+        if (w2 = ["reject", i], t.error !== void 0) {
+          f2 = false;
+          let D = typeof t.error == "function" ? await t.error(i) : t.error, T2 = typeof t.description == "function" ? await t.description(i) : t.description;
+          this.create({ id: a2, type: "error", message: D, description: T2 });
+        }
+      }).finally(() => {
+        var i;
+        f2 && (this.dismiss(a2), a2 = void 0), (i = t.finally) == null || i.call(t);
+      }), g2 = () => new Promise((i, D) => S2.then(() => w2[0] === "reject" ? D(w2[1]) : i(w2[1])).catch(D));
+      return typeof a2 != "string" && typeof a2 != "number" ? { unwrap: g2 } : Object.assign(a2, { unwrap: g2 });
+    };
+    this.custom = (e, t) => {
+      let a2 = (t == null ? void 0 : t.id) || bt++;
+      return this.create({ jsx: e(a2), id: a2, ...t }), a2;
+    };
+    this.getActiveToasts = () => this.toasts.filter((e) => !this.dismissedToasts.has(e.id));
+    this.subscribers = [], this.toasts = [], this.dismissedToasts = /* @__PURE__ */ new Set();
+  }
+}, v = new yt(), ne = (n, e) => {
+  let t = (e == null ? void 0 : e.id) || bt++;
+  return v.addToast({ title: n, ...e, id: t }), t;
+}, ie = (n) => n && typeof n == "object" && "ok" in n && typeof n.ok == "boolean" && "status" in n && typeof n.status == "number", le = ne, ce = () => v.toasts, de = () => v.getActiveToasts(), ue = Object.assign(le, { success: v.success, info: v.info, warning: v.warning, error: v.error, custom: v.custom, message: v.message, promise: v.promise, dismiss: v.dismiss, loading: v.loading }, { getHistory: ce, getToasts: de });
+function wt(n, { insertAt: e } = {}) {
+  if (typeof document == "undefined") return;
+  let t = document.head || document.getElementsByTagName("head")[0], a2 = document.createElement("style");
+  a2.type = "text/css", e === "top" && t.firstChild ? t.insertBefore(a2, t.firstChild) : t.appendChild(a2), a2.styleSheet ? a2.styleSheet.cssText = n : a2.appendChild(document.createTextNode(n));
+}
+wt(`:where(html[dir="ltr"]),:where([data-sonner-toaster][dir="ltr"]){--toast-icon-margin-start: -3px;--toast-icon-margin-end: 4px;--toast-svg-margin-start: -1px;--toast-svg-margin-end: 0px;--toast-button-margin-start: auto;--toast-button-margin-end: 0;--toast-close-button-start: 0;--toast-close-button-end: unset;--toast-close-button-transform: translate(-35%, -35%)}:where(html[dir="rtl"]),:where([data-sonner-toaster][dir="rtl"]){--toast-icon-margin-start: 4px;--toast-icon-margin-end: -3px;--toast-svg-margin-start: 0px;--toast-svg-margin-end: -1px;--toast-button-margin-start: 0;--toast-button-margin-end: auto;--toast-close-button-start: unset;--toast-close-button-end: 0;--toast-close-button-transform: translate(35%, -35%)}:where([data-sonner-toaster]){position:fixed;width:var(--width);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;--gray1: hsl(0, 0%, 99%);--gray2: hsl(0, 0%, 97.3%);--gray3: hsl(0, 0%, 95.1%);--gray4: hsl(0, 0%, 93%);--gray5: hsl(0, 0%, 90.9%);--gray6: hsl(0, 0%, 88.7%);--gray7: hsl(0, 0%, 85.8%);--gray8: hsl(0, 0%, 78%);--gray9: hsl(0, 0%, 56.1%);--gray10: hsl(0, 0%, 52.3%);--gray11: hsl(0, 0%, 43.5%);--gray12: hsl(0, 0%, 9%);--border-radius: 8px;box-sizing:border-box;padding:0;margin:0;list-style:none;outline:none;z-index:999999999;transition:transform .4s ease}:where([data-sonner-toaster][data-lifted="true"]){transform:translateY(-10px)}@media (hover: none) and (pointer: coarse){:where([data-sonner-toaster][data-lifted="true"]){transform:none}}:where([data-sonner-toaster][data-x-position="right"]){right:var(--offset-right)}:where([data-sonner-toaster][data-x-position="left"]){left:var(--offset-left)}:where([data-sonner-toaster][data-x-position="center"]){left:50%;transform:translate(-50%)}:where([data-sonner-toaster][data-y-position="top"]){top:var(--offset-top)}:where([data-sonner-toaster][data-y-position="bottom"]){bottom:var(--offset-bottom)}:where([data-sonner-toast]){--y: translateY(100%);--lift-amount: calc(var(--lift) * var(--gap));z-index:var(--z-index);position:absolute;opacity:0;transform:var(--y);filter:blur(0);touch-action:none;transition:transform .4s,opacity .4s,height .4s,box-shadow .2s;box-sizing:border-box;outline:none;overflow-wrap:anywhere}:where([data-sonner-toast][data-styled="true"]){padding:16px;background:var(--normal-bg);border:1px solid var(--normal-border);color:var(--normal-text);border-radius:var(--border-radius);box-shadow:0 4px 12px #0000001a;width:var(--width);font-size:13px;display:flex;align-items:center;gap:6px}:where([data-sonner-toast]:focus-visible){box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast][data-y-position="top"]){top:0;--y: translateY(-100%);--lift: 1;--lift-amount: calc(1 * var(--gap))}:where([data-sonner-toast][data-y-position="bottom"]){bottom:0;--y: translateY(100%);--lift: -1;--lift-amount: calc(var(--lift) * var(--gap))}:where([data-sonner-toast]) :where([data-description]){font-weight:400;line-height:1.4;color:inherit}:where([data-sonner-toast]) :where([data-title]){font-weight:500;line-height:1.5;color:inherit}:where([data-sonner-toast]) :where([data-icon]){display:flex;height:16px;width:16px;position:relative;justify-content:flex-start;align-items:center;flex-shrink:0;margin-left:var(--toast-icon-margin-start);margin-right:var(--toast-icon-margin-end)}:where([data-sonner-toast][data-promise="true"]) :where([data-icon])>svg{opacity:0;transform:scale(.8);transform-origin:center;animation:sonner-fade-in .3s ease forwards}:where([data-sonner-toast]) :where([data-icon])>*{flex-shrink:0}:where([data-sonner-toast]) :where([data-icon]) svg{margin-left:var(--toast-svg-margin-start);margin-right:var(--toast-svg-margin-end)}:where([data-sonner-toast]) :where([data-content]){display:flex;flex-direction:column;gap:2px}[data-sonner-toast][data-styled=true] [data-button]{border-radius:4px;padding-left:8px;padding-right:8px;height:24px;font-size:12px;color:var(--normal-bg);background:var(--normal-text);margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end);border:none;cursor:pointer;outline:none;display:flex;align-items:center;flex-shrink:0;transition:opacity .4s,box-shadow .2s}:where([data-sonner-toast]) :where([data-button]):focus-visible{box-shadow:0 0 0 2px #0006}:where([data-sonner-toast]) :where([data-button]):first-of-type{margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end)}:where([data-sonner-toast]) :where([data-cancel]){color:var(--normal-text);background:rgba(0,0,0,.08)}:where([data-sonner-toast][data-theme="dark"]) :where([data-cancel]){background:rgba(255,255,255,.3)}:where([data-sonner-toast]) :where([data-close-button]){position:absolute;left:var(--toast-close-button-start);right:var(--toast-close-button-end);top:0;height:20px;width:20px;display:flex;justify-content:center;align-items:center;padding:0;color:var(--gray12);border:1px solid var(--gray4);transform:var(--toast-close-button-transform);border-radius:50%;cursor:pointer;z-index:1;transition:opacity .1s,background .2s,border-color .2s}[data-sonner-toast] [data-close-button]{background:var(--gray1)}:where([data-sonner-toast]) :where([data-close-button]):focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast]) :where([data-disabled="true"]){cursor:not-allowed}:where([data-sonner-toast]):hover :where([data-close-button]):hover{background:var(--gray2);border-color:var(--gray5)}:where([data-sonner-toast][data-swiping="true"]):before{content:"";position:absolute;left:-50%;right:-50%;height:100%;z-index:-1}:where([data-sonner-toast][data-y-position="top"][data-swiping="true"]):before{bottom:50%;transform:scaleY(3) translateY(50%)}:where([data-sonner-toast][data-y-position="bottom"][data-swiping="true"]):before{top:50%;transform:scaleY(3) translateY(-50%)}:where([data-sonner-toast][data-swiping="false"][data-removed="true"]):before{content:"";position:absolute;inset:0;transform:scaleY(2)}:where([data-sonner-toast]):after{content:"";position:absolute;left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}:where([data-sonner-toast][data-mounted="true"]){--y: translateY(0);opacity:1}:where([data-sonner-toast][data-expanded="false"][data-front="false"]){--scale: var(--toasts-before) * .05 + 1;--y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}:where([data-sonner-toast])>*{transition:opacity .4s}:where([data-sonner-toast][data-expanded="false"][data-front="false"][data-styled="true"])>*{opacity:0}:where([data-sonner-toast][data-visible="false"]){opacity:0;pointer-events:none}:where([data-sonner-toast][data-mounted="true"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}:where([data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"]){--y: translateY(calc(var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"]){--y: translateY(40%);opacity:0;transition:transform .5s,opacity .2s}:where([data-sonner-toast][data-removed="true"][data-front="false"]):before{height:calc(var(--initial-height) + 20%)}[data-sonner-toast][data-swiping=true]{transform:var(--y) translateY(var(--swipe-amount-y, 0px)) translate(var(--swipe-amount-x, 0px));transition:none}[data-sonner-toast][data-swiped=true]{user-select:none}[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],[data-sonner-toast][data-swipe-out=true][data-y-position=top]{animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:forwards}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{animation-name:swipe-out-left}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{animation-name:swipe-out-right}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{animation-name:swipe-out-up}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{animation-name:swipe-out-down}@keyframes swipe-out-left{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) - 100%));opacity:0}}@keyframes swipe-out-right{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) + 100%));opacity:0}}@keyframes swipe-out-up{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}@keyframes swipe-out-down{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}@media (max-width: 600px){[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);left:var(--mobile-offset-left);width:100%}[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}[data-sonner-toaster] [data-sonner-toast]{left:0;right:0;width:calc(100% - var(--mobile-offset-left) * 2)}[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);right:var(--mobile-offset-right);transform:none}}[data-sonner-toaster][data-theme=light]{--normal-bg: #fff;--normal-border: var(--gray4);--normal-text: var(--gray12);--success-bg: hsl(143, 85%, 96%);--success-border: hsl(145, 92%, 91%);--success-text: hsl(140, 100%, 27%);--info-bg: hsl(208, 100%, 97%);--info-border: hsl(221, 91%, 91%);--info-text: hsl(210, 92%, 45%);--warning-bg: hsl(49, 100%, 97%);--warning-border: hsl(49, 91%, 91%);--warning-text: hsl(31, 92%, 45%);--error-bg: hsl(359, 100%, 97%);--error-border: hsl(359, 100%, 94%);--error-text: hsl(360, 100%, 45%)}[data-sonner-toaster][data-theme=light] [data-sonner-toast][data-invert=true]{--normal-bg: #000;--normal-border: hsl(0, 0%, 20%);--normal-text: var(--gray1)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast][data-invert=true]{--normal-bg: #fff;--normal-border: var(--gray3);--normal-text: var(--gray12)}[data-sonner-toaster][data-theme=dark]{--normal-bg: #000;--normal-bg-hover: hsl(0, 0%, 12%);--normal-border: hsl(0, 0%, 20%);--normal-border-hover: hsl(0, 0%, 25%);--normal-text: var(--gray1);--success-bg: hsl(150, 100%, 6%);--success-border: hsl(147, 100%, 12%);--success-text: hsl(150, 86%, 65%);--info-bg: hsl(215, 100%, 6%);--info-border: hsl(223, 100%, 12%);--info-text: hsl(216, 87%, 65%);--warning-bg: hsl(64, 100%, 6%);--warning-border: hsl(60, 100%, 12%);--warning-text: hsl(46, 87%, 65%);--error-bg: hsl(358, 76%, 10%);--error-border: hsl(357, 89%, 16%);--error-text: hsl(358, 100%, 81%)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]{background:var(--normal-bg);border-color:var(--normal-border);color:var(--normal-text)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]:hover{background:var(--normal-bg-hover);border-color:var(--normal-border-hover)}[data-rich-colors=true][data-sonner-toast][data-type=success],[data-rich-colors=true][data-sonner-toast][data-type=success] [data-close-button]{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}[data-rich-colors=true][data-sonner-toast][data-type=info],[data-rich-colors=true][data-sonner-toast][data-type=info] [data-close-button]{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}[data-rich-colors=true][data-sonner-toast][data-type=warning],[data-rich-colors=true][data-sonner-toast][data-type=warning] [data-close-button]{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}[data-rich-colors=true][data-sonner-toast][data-type=error],[data-rich-colors=true][data-sonner-toast][data-type=error] [data-close-button]{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text)}.sonner-loading-wrapper{--size: 16px;height:var(--size);width:var(--size);position:absolute;inset:0;z-index:10}.sonner-loading-wrapper[data-visible=false]{transform-origin:center;animation:sonner-fade-out .2s ease forwards}.sonner-spinner{position:relative;top:50%;left:50%;height:var(--size);width:var(--size)}.sonner-loading-bar{animation:sonner-spin 1.2s linear infinite;background:var(--gray11);border-radius:6px;height:8%;left:-10%;position:absolute;top:-3.9%;width:24%}.sonner-loading-bar:nth-child(1){animation-delay:-1.2s;transform:rotate(.0001deg) translate(146%)}.sonner-loading-bar:nth-child(2){animation-delay:-1.1s;transform:rotate(30deg) translate(146%)}.sonner-loading-bar:nth-child(3){animation-delay:-1s;transform:rotate(60deg) translate(146%)}.sonner-loading-bar:nth-child(4){animation-delay:-.9s;transform:rotate(90deg) translate(146%)}.sonner-loading-bar:nth-child(5){animation-delay:-.8s;transform:rotate(120deg) translate(146%)}.sonner-loading-bar:nth-child(6){animation-delay:-.7s;transform:rotate(150deg) translate(146%)}.sonner-loading-bar:nth-child(7){animation-delay:-.6s;transform:rotate(180deg) translate(146%)}.sonner-loading-bar:nth-child(8){animation-delay:-.5s;transform:rotate(210deg) translate(146%)}.sonner-loading-bar:nth-child(9){animation-delay:-.4s;transform:rotate(240deg) translate(146%)}.sonner-loading-bar:nth-child(10){animation-delay:-.3s;transform:rotate(270deg) translate(146%)}.sonner-loading-bar:nth-child(11){animation-delay:-.2s;transform:rotate(300deg) translate(146%)}.sonner-loading-bar:nth-child(12){animation-delay:-.1s;transform:rotate(330deg) translate(146%)}@keyframes sonner-fade-in{0%{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes sonner-fade-out{0%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}@keyframes sonner-spin{0%{opacity:1}to{opacity:.15}}@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*,.sonner-loading-bar{transition:none!important;animation:none!important}}.sonner-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center;transition:opacity .2s,transform .2s}.sonner-loader[data-visible=false]{opacity:0;transform:scale(.8) translate(-50%,-50%)}
+`);
+function tt(n) {
+  return n.label !== void 0;
+}
+var pe = 3, me = "32px", ge = "16px", Wt = 4e3, he = 356, be = 14, ye = 20, we = 200;
+function M(...n) {
+  return n.filter(Boolean).join(" ");
+}
+function xe(n) {
+  let [e, t] = n.split("-"), a2 = [];
+  return e && a2.push(e), t && a2.push(t), a2;
+}
+var ve = (n) => {
+  var Dt, Pt, Nt, Bt, Ct, kt, It, Mt, Ht, At, Lt;
+  let { invert: e, toast: t, unstyled: a2, interacting: u2, setHeights: f2, visibleToasts: w2, heights: S2, index: g2, toasts: i, expanded: D, removeToast: T2, defaultRichColors: F2, closeButton: et2, style: ut2, cancelButtonStyle: ft2, actionButtonStyle: l2, className: ot2 = "", descriptionClassName: at = "", duration: X2, position: st2, gap: pt, loadingIcon: rt2, expandByDefault: B2, classNames: s, icons: P2, closeButtonAriaLabel: nt2 = "Close toast", pauseWhenPageIsHidden: it2 } = n, [Y2, C2] = React$4.useState(null), [lt, J2] = React$4.useState(null), [W2, H2] = React$4.useState(false), [A, mt] = React$4.useState(false), [L2, z2] = React$4.useState(false), [ct2, d2] = React$4.useState(false), [h2, y2] = React$4.useState(false), [R2, j2] = React$4.useState(0), [p2, _2] = React$4.useState(0), O2 = React$4.useRef(t.duration || X2 || Wt), G2 = React$4.useRef(null), k2 = React$4.useRef(null), Vt = g2 === 0, Ut = g2 + 1 <= w2, N2 = t.type, V2 = t.dismissible !== false, Kt = t.className || "", Xt = t.descriptionClassName || "", dt = React$4.useMemo(() => S2.findIndex((r2) => r2.toastId === t.id) || 0, [S2, t.id]), Jt = React$4.useMemo(() => {
+    var r2;
+    return (r2 = t.closeButton) != null ? r2 : et2;
+  }, [t.closeButton, et2]), Tt = React$4.useMemo(() => t.duration || X2 || Wt, [t.duration, X2]), gt2 = React$4.useRef(0), U2 = React$4.useRef(0), St = React$4.useRef(0), K2 = React$4.useRef(null), [Gt, Qt] = st2.split("-"), Rt = React$4.useMemo(() => S2.reduce((r2, m2, c2) => c2 >= dt ? r2 : r2 + m2.height, 0), [S2, dt]), Et = Ft(), qt = t.invert || e, ht = N2 === "loading";
+  U2.current = React$4.useMemo(() => dt * pt + Rt, [dt, Rt]), React$4.useEffect(() => {
+    O2.current = Tt;
+  }, [Tt]), React$4.useEffect(() => {
+    H2(true);
+  }, []), React$4.useEffect(() => {
+    let r2 = k2.current;
+    if (r2) {
+      let m2 = r2.getBoundingClientRect().height;
+      return _2(m2), f2((c2) => [{ toastId: t.id, height: m2, position: t.position }, ...c2]), () => f2((c2) => c2.filter((b2) => b2.toastId !== t.id));
+    }
+  }, [f2, t.id]), React$4.useLayoutEffect(() => {
+    if (!W2) return;
+    let r2 = k2.current, m2 = r2.style.height;
+    r2.style.height = "auto";
+    let c2 = r2.getBoundingClientRect().height;
+    r2.style.height = m2, _2(c2), f2((b2) => b2.find((x2) => x2.toastId === t.id) ? b2.map((x2) => x2.toastId === t.id ? { ...x2, height: c2 } : x2) : [{ toastId: t.id, height: c2, position: t.position }, ...b2]);
+  }, [W2, t.title, t.description, f2, t.id]);
+  let $2 = React$4.useCallback(() => {
+    mt(true), j2(U2.current), f2((r2) => r2.filter((m2) => m2.toastId !== t.id)), setTimeout(() => {
+      T2(t);
+    }, we);
+  }, [t, T2, f2, U2]);
+  React$4.useEffect(() => {
+    if (t.promise && N2 === "loading" || t.duration === 1 / 0 || t.type === "loading") return;
+    let r2;
+    return D || u2 || it2 && Et ? (() => {
+      if (St.current < gt2.current) {
+        let b2 = (/* @__PURE__ */ new Date()).getTime() - gt2.current;
+        O2.current = O2.current - b2;
+      }
+      St.current = (/* @__PURE__ */ new Date()).getTime();
+    })() : (() => {
+      O2.current !== 1 / 0 && (gt2.current = (/* @__PURE__ */ new Date()).getTime(), r2 = setTimeout(() => {
+        var b2;
+        (b2 = t.onAutoClose) == null || b2.call(t, t), $2();
+      }, O2.current));
+    })(), () => clearTimeout(r2);
+  }, [D, u2, t, N2, it2, Et, $2]), React$4.useEffect(() => {
+    t.delete && $2();
+  }, [$2, t.delete]);
+  function Zt() {
+    var r2, m2, c2;
+    return P2 != null && P2.loading ? React$4.createElement("div", { className: M(s == null ? void 0 : s.loader, (r2 = t == null ? void 0 : t.classNames) == null ? void 0 : r2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, P2.loading) : rt2 ? React$4.createElement("div", { className: M(s == null ? void 0 : s.loader, (m2 = t == null ? void 0 : t.classNames) == null ? void 0 : m2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, rt2) : React$4.createElement(Yt, { className: M(s == null ? void 0 : s.loader, (c2 = t == null ? void 0 : t.classNames) == null ? void 0 : c2.loader), visible: N2 === "loading" });
+  }
+  return React$4.createElement("li", { tabIndex: 0, ref: k2, className: M(ot2, Kt, s == null ? void 0 : s.toast, (Dt = t == null ? void 0 : t.classNames) == null ? void 0 : Dt.toast, s == null ? void 0 : s.default, s == null ? void 0 : s[N2], (Pt = t == null ? void 0 : t.classNames) == null ? void 0 : Pt[N2]), "data-sonner-toast": "", "data-rich-colors": (Nt = t.richColors) != null ? Nt : F2, "data-styled": !(t.jsx || t.unstyled || a2), "data-mounted": W2, "data-promise": !!t.promise, "data-swiped": h2, "data-removed": A, "data-visible": Ut, "data-y-position": Gt, "data-x-position": Qt, "data-index": g2, "data-front": Vt, "data-swiping": L2, "data-dismissible": V2, "data-type": N2, "data-invert": qt, "data-swipe-out": ct2, "data-swipe-direction": lt, "data-expanded": !!(D || B2 && W2), style: { "--index": g2, "--toasts-before": g2, "--z-index": i.length - g2, "--offset": `${A ? R2 : U2.current}px`, "--initial-height": B2 ? "auto" : `${p2}px`, ...ut2, ...t.style }, onDragEnd: () => {
+    z2(false), C2(null), K2.current = null;
+  }, onPointerDown: (r2) => {
+    ht || !V2 || (G2.current = /* @__PURE__ */ new Date(), j2(U2.current), r2.target.setPointerCapture(r2.pointerId), r2.target.tagName !== "BUTTON" && (z2(true), K2.current = { x: r2.clientX, y: r2.clientY }));
+  }, onPointerUp: () => {
+    var x2, Q2, q2, Z2;
+    if (ct2 || !V2) return;
+    K2.current = null;
+    let r2 = Number(((x2 = k2.current) == null ? void 0 : x2.style.getPropertyValue("--swipe-amount-x").replace("px", "")) || 0), m2 = Number(((Q2 = k2.current) == null ? void 0 : Q2.style.getPropertyValue("--swipe-amount-y").replace("px", "")) || 0), c2 = (/* @__PURE__ */ new Date()).getTime() - ((q2 = G2.current) == null ? void 0 : q2.getTime()), b2 = Y2 === "x" ? r2 : m2, I = Math.abs(b2) / c2;
+    if (Math.abs(b2) >= ye || I > 0.11) {
+      j2(U2.current), (Z2 = t.onDismiss) == null || Z2.call(t, t), J2(Y2 === "x" ? r2 > 0 ? "right" : "left" : m2 > 0 ? "down" : "up"), $2(), d2(true), y2(false);
+      return;
+    }
+    z2(false), C2(null);
+  }, onPointerMove: (r2) => {
+    var Q2, q2, Z2, zt;
+    if (!K2.current || !V2 || ((Q2 = window.getSelection()) == null ? void 0 : Q2.toString().length) > 0) return;
+    let c2 = r2.clientY - K2.current.y, b2 = r2.clientX - K2.current.x, I = (q2 = n.swipeDirections) != null ? q2 : xe(st2);
+    !Y2 && (Math.abs(b2) > 1 || Math.abs(c2) > 1) && C2(Math.abs(b2) > Math.abs(c2) ? "x" : "y");
+    let x2 = { x: 0, y: 0 };
+    Y2 === "y" ? (I.includes("top") || I.includes("bottom")) && (I.includes("top") && c2 < 0 || I.includes("bottom") && c2 > 0) && (x2.y = c2) : Y2 === "x" && (I.includes("left") || I.includes("right")) && (I.includes("left") && b2 < 0 || I.includes("right") && b2 > 0) && (x2.x = b2), (Math.abs(x2.x) > 0 || Math.abs(x2.y) > 0) && y2(true), (Z2 = k2.current) == null || Z2.style.setProperty("--swipe-amount-x", `${x2.x}px`), (zt = k2.current) == null || zt.style.setProperty("--swipe-amount-y", `${x2.y}px`);
+  } }, Jt && !t.jsx ? React$4.createElement("button", { "aria-label": nt2, "data-disabled": ht, "data-close-button": true, onClick: ht || !V2 ? () => {
+  } : () => {
+    var r2;
+    $2(), (r2 = t.onDismiss) == null || r2.call(t, t);
+  }, className: M(s == null ? void 0 : s.closeButton, (Bt = t == null ? void 0 : t.classNames) == null ? void 0 : Bt.closeButton) }, (Ct = P2 == null ? void 0 : P2.close) != null ? Ct : Ot) : null, t.jsx || reactExports.isValidElement(t.title) ? t.jsx ? t.jsx : typeof t.title == "function" ? t.title() : t.title : React$4.createElement(React$4.Fragment, null, N2 || t.icon || t.promise ? React$4.createElement("div", { "data-icon": "", className: M(s == null ? void 0 : s.icon, (kt = t == null ? void 0 : t.classNames) == null ? void 0 : kt.icon) }, t.promise || t.type === "loading" && !t.icon ? t.icon || Zt() : null, t.type !== "loading" ? t.icon || (P2 == null ? void 0 : P2[N2]) || jt(N2) : null) : null, React$4.createElement("div", { "data-content": "", className: M(s == null ? void 0 : s.content, (It = t == null ? void 0 : t.classNames) == null ? void 0 : It.content) }, React$4.createElement("div", { "data-title": "", className: M(s == null ? void 0 : s.title, (Mt = t == null ? void 0 : t.classNames) == null ? void 0 : Mt.title) }, typeof t.title == "function" ? t.title() : t.title), t.description ? React$4.createElement("div", { "data-description": "", className: M(at, Xt, s == null ? void 0 : s.description, (Ht = t == null ? void 0 : t.classNames) == null ? void 0 : Ht.description) }, typeof t.description == "function" ? t.description() : t.description) : null), reactExports.isValidElement(t.cancel) ? t.cancel : t.cancel && tt(t.cancel) ? React$4.createElement("button", { "data-button": true, "data-cancel": true, style: t.cancelButtonStyle || ft2, onClick: (r2) => {
+    var m2, c2;
+    tt(t.cancel) && V2 && ((c2 = (m2 = t.cancel).onClick) == null || c2.call(m2, r2), $2());
+  }, className: M(s == null ? void 0 : s.cancelButton, (At = t == null ? void 0 : t.classNames) == null ? void 0 : At.cancelButton) }, t.cancel.label) : null, reactExports.isValidElement(t.action) ? t.action : t.action && tt(t.action) ? React$4.createElement("button", { "data-button": true, "data-action": true, style: t.actionButtonStyle || l2, onClick: (r2) => {
+    var m2, c2;
+    tt(t.action) && ((c2 = (m2 = t.action).onClick) == null || c2.call(m2, r2), !r2.defaultPrevented && $2());
+  }, className: M(s == null ? void 0 : s.actionButton, (Lt = t == null ? void 0 : t.classNames) == null ? void 0 : Lt.actionButton) }, t.action.label) : null));
+};
+function _t() {
+  if (typeof window == "undefined" || typeof document == "undefined") return "ltr";
+  let n = document.documentElement.getAttribute("dir");
+  return n === "auto" || !n ? window.getComputedStyle(document.documentElement).direction : n;
+}
+function Te(n, e) {
+  let t = {};
+  return [n, e].forEach((a2, u2) => {
+    let f2 = u2 === 1, w2 = f2 ? "--mobile-offset" : "--offset", S2 = f2 ? ge : me;
+    function g2(i) {
+      ["top", "right", "bottom", "left"].forEach((D) => {
+        t[`${w2}-${D}`] = typeof i == "number" ? `${i}px` : i;
+      });
+    }
+    typeof a2 == "number" || typeof a2 == "string" ? g2(a2) : typeof a2 == "object" ? ["top", "right", "bottom", "left"].forEach((i) => {
+      a2[i] === void 0 ? t[`${w2}-${i}`] = S2 : t[`${w2}-${i}`] = typeof a2[i] == "number" ? `${a2[i]}px` : a2[i];
+    }) : g2(S2);
+  }), t;
+}
+reactExports.forwardRef(function(e, t) {
+  let { invert: a2, position: u2 = "bottom-right", hotkey: f2 = ["altKey", "KeyT"], expand: w2, closeButton: S2, className: g2, offset: i, mobileOffset: D, theme: T2 = "light", richColors: F2, duration: et2, style: ut2, visibleToasts: ft2 = pe, toastOptions: l2, dir: ot2 = _t(), gap: at = be, loadingIcon: X2, icons: st2, containerAriaLabel: pt = "Notifications", pauseWhenPageIsHidden: rt2 } = e, [B2, s] = React$4.useState([]), P2 = React$4.useMemo(() => Array.from(new Set([u2].concat(B2.filter((d2) => d2.position).map((d2) => d2.position)))), [B2, u2]), [nt2, it2] = React$4.useState([]), [Y2, C2] = React$4.useState(false), [lt, J2] = React$4.useState(false), [W2, H2] = React$4.useState(T2 !== "system" ? T2 : typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), A = React$4.useRef(null), mt = f2.join("+").replace(/Key/g, "").replace(/Digit/g, ""), L2 = React$4.useRef(null), z2 = React$4.useRef(false), ct2 = React$4.useCallback((d2) => {
+    s((h2) => {
+      var y2;
+      return (y2 = h2.find((R2) => R2.id === d2.id)) != null && y2.delete || v.dismiss(d2.id), h2.filter(({ id: R2 }) => R2 !== d2.id);
+    });
+  }, []);
+  return React$4.useEffect(() => v.subscribe((d2) => {
+    if (d2.dismiss) {
+      s((h2) => h2.map((y2) => y2.id === d2.id ? { ...y2, delete: true } : y2));
+      return;
+    }
+    setTimeout(() => {
+      ReactDOM$2.flushSync(() => {
+        s((h2) => {
+          let y2 = h2.findIndex((R2) => R2.id === d2.id);
+          return y2 !== -1 ? [...h2.slice(0, y2), { ...h2[y2], ...d2 }, ...h2.slice(y2 + 1)] : [d2, ...h2];
+        });
+      });
+    });
+  }), []), React$4.useEffect(() => {
+    if (T2 !== "system") {
+      H2(T2);
+      return;
+    }
+    if (T2 === "system" && (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? H2("dark") : H2("light")), typeof window == "undefined") return;
+    let d2 = window.matchMedia("(prefers-color-scheme: dark)");
+    try {
+      d2.addEventListener("change", ({ matches: h2 }) => {
+        H2(h2 ? "dark" : "light");
+      });
+    } catch (h2) {
+      d2.addListener(({ matches: y2 }) => {
+        try {
+          H2(y2 ? "dark" : "light");
+        } catch (R2) {
+          console.error(R2);
+        }
+      });
+    }
+  }, [T2]), React$4.useEffect(() => {
+    B2.length <= 1 && C2(false);
+  }, [B2]), React$4.useEffect(() => {
+    let d2 = (h2) => {
+      var R2, j2;
+      f2.every((p2) => h2[p2] || h2.code === p2) && (C2(true), (R2 = A.current) == null || R2.focus()), h2.code === "Escape" && (document.activeElement === A.current || (j2 = A.current) != null && j2.contains(document.activeElement)) && C2(false);
+    };
+    return document.addEventListener("keydown", d2), () => document.removeEventListener("keydown", d2);
+  }, [f2]), React$4.useEffect(() => {
+    if (A.current) return () => {
+      L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null, z2.current = false);
+    };
+  }, [A.current]), React$4.createElement("section", { ref: t, "aria-label": `${pt} ${mt}`, tabIndex: -1, "aria-live": "polite", "aria-relevant": "additions text", "aria-atomic": "false", suppressHydrationWarning: true }, P2.map((d2, h2) => {
+    var j2;
+    let [y2, R2] = d2.split("-");
+    return B2.length ? React$4.createElement("ol", { key: d2, dir: ot2 === "auto" ? _t() : ot2, tabIndex: -1, ref: A, className: g2, "data-sonner-toaster": true, "data-theme": W2, "data-y-position": y2, "data-lifted": Y2 && B2.length > 1 && !w2, "data-x-position": R2, style: { "--front-toast-height": `${((j2 = nt2[0]) == null ? void 0 : j2.height) || 0}px`, "--width": `${he}px`, "--gap": `${at}px`, ...ut2, ...Te(i, D) }, onBlur: (p2) => {
+      z2.current && !p2.currentTarget.contains(p2.relatedTarget) && (z2.current = false, L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null));
+    }, onFocus: (p2) => {
+      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || z2.current || (z2.current = true, L2.current = p2.relatedTarget);
+    }, onMouseEnter: () => C2(true), onMouseMove: () => C2(true), onMouseLeave: () => {
+      lt || C2(false);
+    }, onDragEnd: () => C2(false), onPointerDown: (p2) => {
+      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || J2(true);
+    }, onPointerUp: () => J2(false) }, B2.filter((p2) => !p2.position && h2 === 0 || p2.position === d2).map((p2, _2) => {
+      var O2, G2;
+      return React$4.createElement(ve, { key: p2.id, icons: st2, index: _2, toast: p2, defaultRichColors: F2, duration: (O2 = l2 == null ? void 0 : l2.duration) != null ? O2 : et2, className: l2 == null ? void 0 : l2.className, descriptionClassName: l2 == null ? void 0 : l2.descriptionClassName, invert: a2, visibleToasts: ft2, closeButton: (G2 = l2 == null ? void 0 : l2.closeButton) != null ? G2 : S2, interacting: lt, position: d2, style: l2 == null ? void 0 : l2.style, unstyled: l2 == null ? void 0 : l2.unstyled, classNames: l2 == null ? void 0 : l2.classNames, cancelButtonStyle: l2 == null ? void 0 : l2.cancelButtonStyle, actionButtonStyle: l2 == null ? void 0 : l2.actionButtonStyle, removeToast: ct2, toasts: B2.filter((k2) => k2.position == p2.position), heights: nt2.filter((k2) => k2.position == p2.position), setHeights: it2, expandByDefault: w2, gap: at, loadingIcon: X2, expanded: Y2, pauseWhenPageIsHidden: rt2, swipeDirections: e.swipeDirections });
+    })) : null;
+  }));
+});
+function cleanText(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : void 0;
+}
+function cleanNumber$1(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : void 0;
+}
+function cleanFiniteMs(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : void 0;
+}
+function rawOption(value) {
+  return value === void 0 ? [] : [value];
+}
+function rawDirectionFor(value) {
+  if (value === "long") return [{ long: null }];
+  if (value === "short") return [{ short: null }];
+  return [];
+}
+function extensionFromContentType(contentType) {
+  if (contentType === "image/jpeg") return "jpg";
+  if (contentType === "image/gif") return "gif";
+  if (contentType === "audio/webm") return "webm";
+  if (contentType === "audio/mp4") return "m4a";
+  if (contentType.startsWith("audio/")) return "webm";
+  return "png";
+}
+function ExtensionCaptureBridge() {
+  const { actor } = useActor(createActor);
+  const { identity } = useInternetIdentity();
+  const queryClient2 = useQueryClient();
+  const [pendingCapture, setPendingCapture] = reactExports.useState(null);
+  const pendingSinceRef = reactExports.useRef(0);
+  const legacyCapture = reactExports.useRef(false);
+  const inFlightCaptureIdsRef = reactExports.useRef(/* @__PURE__ */ new Set());
+  const processedCaptureIdsRef = reactExports.useRef(/* @__PURE__ */ new Set());
+  const reportResult = reactExports.useCallback((result) => {
+    window.postMessage(
+      {
+        source: legacyCapture.current ? "quantum-caffeine-app" : "profit-yellow-caffeine-app",
+        type: legacyCapture.current ? "QUANTUM_EXTENSION_CAPTURE_RESULT" : "PROFIT_YELLOW_EXTENSION_CAPTURE_RESULT",
+        result
+      },
+      window.location.origin
+    );
+  }, []);
+  const uploadDataUrl = reactExports.useCallback(
+    async (dataUrl, fallbackContentType, filenamePrefix) => {
+      if (!dataUrl) return "";
+      if (!dataUrl.startsWith("data:")) return dataUrl;
+      const blob = await fetch(dataUrl).then((response) => response.blob());
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const contentType = blob.type || fallbackContentType;
+      const config = await loadConfig();
+      const agent = identity ? HttpAgent.createSync({ identity }) : HttpAgent.createSync({});
+      const client2 = new StorageClient(
+        config.bucket_name,
+        config.storage_gateway_url,
+        config.backend_canister_id,
+        config.project_id,
+        agent
+      );
+      const key = await client2.putFile(
+        bytes,
+        void 0,
+        contentType,
+        `${filenamePrefix}-${Date.now()}.${extensionFromContentType(contentType)}`
+      );
+      return key.hash;
+    },
+    [identity]
+  );
+  const rawActor = actor ? actor.actor ?? null : null;
+  const importCapture = reactExports.useCallback(
+    async (capture) => {
+      if (!actor || !rawActor) return false;
+      const captureId = cleanText(capture.captureId);
+      const deliveryId = cleanText(capture.deliveryId);
+      const expiresAtMs = cleanFiniteMs(capture.expiresAtMs);
+      if (expiresAtMs && Date.now() > expiresAtMs) {
+        reportResult({
+          ok: false,
+          captureId,
+          deliveryId,
+          error: "This extension capture expired before Caffeine imported it. Send it again."
+        });
+        return true;
+      }
+      if (captureId && processedCaptureIdsRef.current.has(captureId)) {
+        reportResult({
+          ok: true,
+          duplicate: true,
+          captureId,
+          deliveryId
+        });
+        return true;
+      }
+      if (captureId && inFlightCaptureIdsRef.current.has(captureId)) {
+        return false;
+      }
+      if (!capture.token) {
+        ue.error("Extension capture missing API token");
+        reportResult({
+          ok: false,
+          error: "Extension capture missing API token."
+        });
+        return true;
+      }
+      try {
+        if (captureId) inFlightCaptureIdsRef.current.add(captureId);
+        const notes = [
+          cleanText(capture.outcomeNotes) ?? cleanText(capture.reflectionNotes),
+          cleanText(capture.transcript) ? `Transcript:
+${cleanText(capture.transcript)}` : void 0,
+          cleanText(capture.bucket) ? `Bucket: ${cleanText(capture.bucket)}` : void 0,
+          captureId ? `Extension capture: ${captureId}` : void 0,
+          [
+            cleanText(capture.direction) ? `Direction: ${cleanText(capture.direction)}` : void 0,
+            cleanNumber$1(capture.entryPrice) !== void 0 ? `Entry: ${cleanNumber$1(capture.entryPrice)}` : void 0,
+            cleanNumber$1(capture.exitPrice) !== void 0 ? `Exit: ${cleanNumber$1(capture.exitPrice)}` : void 0,
+            cleanNumber$1(capture.size) !== void 0 || cleanNumber$1(capture.positionSize) !== void 0 ? `Size: ${cleanNumber$1(capture.size) ?? cleanNumber$1(capture.positionSize)}` : void 0,
+            cleanNumber$1(capture.realizedPnl) !== void 0 ? `P/L: ${cleanNumber$1(capture.realizedPnl)}` : void 0
+          ].filter(Boolean).join(" | ") || void 0
+        ].filter(Boolean);
+        const mediaStorageKey = await uploadDataUrl(
+          capture.mediaStorageKey || capture.screenshotDataUrl,
+          "image/png",
+          `extension-screenshot-${captureId || "capture"}`
+        );
+        const result = await rawActor.receiveExtensionCapture({
+          token: capture.token,
+          symbol: rawOption(cleanText(capture.symbol)),
+          timeframe: rawOption(cleanText(capture.timeframe)),
+          price: rawOption(cleanNumber$1(capture.price)),
+          mediaStorageKey,
+          mediaType: { screenshot: null },
+          caption: rawOption(
+            cleanText(capture.caption) || cleanText(capture.bucket)
+          ),
+          direction: rawDirectionFor(capture.direction),
+          entryPrice: rawOption(cleanNumber$1(capture.entryPrice)),
+          exitPrice: rawOption(cleanNumber$1(capture.exitPrice)),
+          size: rawOption(
+            cleanNumber$1(capture.size) ?? cleanNumber$1(capture.positionSize)
+          ),
+          realizedPnl: rawOption(cleanNumber$1(capture.realizedPnl)),
+          outcomeNotes: rawOption(
+            notes.length > 0 ? notes.join("\n\n") : void 0
+          ),
+          targetTradeId: []
+        });
+        if (capture.audioDataUrl) {
+          const audioStorageKey = await uploadDataUrl(
+            capture.audioDataUrl,
+            cleanText(capture.audioMimeType) || "audio/webm",
+            `extension-audio-${captureId || "capture"}`
+          );
+          if (audioStorageKey) {
+            await rawActor.addAudioRecapToTrade(result.tradeId, {
+              audioStorageKey,
+              transcript: cleanText(capture.transcript) || "",
+              durationSecs: BigInt(
+                Math.max(
+                  0,
+                  Math.round(cleanNumber$1(capture.audioDurationSecs) || 0)
+                )
+              )
+            });
+          }
+        }
+        await queryClient2.invalidateQueries({ queryKey: ["trades"] });
+        if (result.tradeId) {
+          await queryClient2.invalidateQueries({
+            queryKey: ["media", result.tradeId.toString()]
+          });
+          await queryClient2.invalidateQueries({
+            queryKey: ["audioRecaps", result.tradeId.toString()]
+          });
+        }
+        if (captureId) processedCaptureIdsRef.current.add(captureId);
+        ue.success(`Extension draft created: trade ${result.tradeId}`);
+        reportResult({
+          ok: true,
+          captureId,
+          deliveryId,
+          tradeId: result.tradeId.toString(),
+          mediaId: result.mediaId.toString(),
+          wasDraftCreated: result.wasDraftCreated
+        });
+      } catch (error) {
+        const message2 = error instanceof Error ? error.message : "Unknown import error";
+        ue.error(`Extension import failed: ${message2}`);
+        reportResult({
+          ok: false,
+          captureId,
+          deliveryId,
+          error: message2
+        });
+      } finally {
+        if (captureId) inFlightCaptureIdsRef.current.delete(captureId);
+      }
+      return true;
+    },
+    [actor, queryClient2, rawActor, reportResult, uploadDataUrl]
+  );
+  reactExports.useEffect(() => {
+    async function handleMessage(event) {
+      var _a2, _b2, _c2, _d2;
+      if (event.source !== window || event.origin !== window.location.origin)
+        return;
+      const legacy = ((_a2 = event.data) == null ? void 0 : _a2.source) === "quantum-extension" && ((_b2 = event.data) == null ? void 0 : _b2.type) === "QUANTUM_EXTENSION_CAPTURE";
+      if (!legacy && (((_c2 = event.data) == null ? void 0 : _c2.source) !== "profit-yellow-extension" || ((_d2 = event.data) == null ? void 0 : _d2.type) !== "PROFIT_YELLOW_EXTENSION_CAPTURE"))
+        return;
+      legacyCapture.current = legacy;
+      const capture = event.data.capture || {};
+      pendingSinceRef.current = Date.now();
+      setPendingCapture(capture);
+      ue("Extension capture received. Waiting for Caffeine backend...");
+    }
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+  reactExports.useEffect(() => {
+    if (!pendingCapture) return;
+    let cancelled = false;
+    const captureToImport = pendingCapture;
+    async function tryImport() {
+      const imported = await importCapture(captureToImport);
+      if (cancelled) return;
+      if (imported) {
+        setPendingCapture(null);
+        return;
+      }
+      if (Date.now() - pendingSinceRef.current > 45e3) {
+        reportResult({
+          ok: false,
+          error: "Caffeine backend was not ready after 45 seconds. Confirm you are signed in, then click Send to Caffeine again."
+        });
+        setPendingCapture(null);
+      }
+    }
+    tryImport();
+    const interval = window.setInterval(tryImport, 1500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [importCapture, pendingCapture, reportResult]);
+  return null;
+}
+async function journalFiles(identity) {
+  const config = await loadConfig();
+  const agent = HttpAgent.createSync({ identity, host: config.backend_host });
+  return Actor.createActor(
+    ({ IDL: IDL2 }) => {
+      const t = IDL2.Text;
+      const n = IDL2.Nat;
+      const b2 = IDL2.Vec(IDL2.Nat8);
+      return IDL2.Service({
+        pyList: IDL2.Func([], [IDL2.Vec(IDL2.Tuple(t, t, n))], ["query"]),
+        pyRead: IDL2.Func([t, t, n], [b2], ["query"]),
+        pyChunk: IDL2.Func([t, t, n, b2], [], []),
+        pyCommit: IDL2.Func([t, t, t, n], [], []),
+        pyRemoveImage: IDL2.Func([t, t], [], [])
+      });
+    },
+    { agent, canisterId: config.backend_canister_id }
+  );
+}
+async function loadFile(files, [name, version, count2]) {
+  const parts = [];
+  for (let i = 0; i < Number(count2); i++)
+    parts.push(
+      Uint8Array.from(await files.pyRead(name, version, BigInt(i))).buffer
+    );
+  return new Blob(parts);
+}
+async function fileRequest(files, op, args) {
+  const [name, version, index2, data] = args.map(String);
+  if (op === "list")
+    return (await files.pyList()).map(([n, v2, c2]) => [n, v2, Number(c2)]);
+  if (!/^(review-[a-f0-9-]{36}\.json|device-[a-zA-Z0-9-]+\.json|[a-zA-Z0-9-]+\.image)$/.test(
+    name
+  ))
+    throw Error("Invalid journal file");
+  switch (op) {
+    case "read": {
+      const bytes = await files.pyRead(name, version, BigInt(index2));
+      let raw = "";
+      for (let i = 0; i < bytes.length; i += 8192)
+        raw += String.fromCharCode(...bytes.slice(i, i + 8192));
+      return btoa(raw);
+    }
+    case "chunk":
+      return files.pyChunk(
+        name,
+        version,
+        BigInt(index2),
+        Uint8Array.from(atob(data), (c2) => c2.charCodeAt(0))
+      );
+    case "commit":
+      return files.pyCommit(name, version, index2, BigInt(data));
+    case "remove":
+      return files.pyRemoveImage(name, version);
+    default:
+      throw Error("Unknown journal operation");
+  }
+}
+function renderEntries(snapshots) {
+  var _a2, _b2;
+  const records = /* @__PURE__ */ new Map();
+  const fields = /* @__PURE__ */ new Map();
+  const images = /* @__PURE__ */ new Map();
+  for (const s of snapshots) {
+    for (const [account, rows] of s.trades) {
+      if (account.startsWith("py-connections/")) continue;
+      for (const r2 of Object.values(rows)) {
+        if (r2 && (r2.key || r2.id)) {
+          const id = JSON.stringify([account, r2.key ?? r2.id]);
+          const old = (_a2 = records.get(id)) == null ? void 0 : _a2.row;
+          records.set(id, {
+            account: account.slice(account.indexOf("/") + 1),
+            row: { ...old, ...r2 }
+          });
+        }
+      }
+    }
+    for (const [key, row] of Object.entries(s.fields)) {
+      const old = fields.get(key);
+      if (!old || row.time > old.time || row.time === old.time && row.device > old.device)
+        fields.set(key, row);
+    }
+    for (const [uid, row] of Object.entries(s.images))
+      if (!((_b2 = images.get(uid)) == null ? void 0 : _b2.deleted)) images.set(uid, row);
+  }
+  return { records, fields, images };
+}
+const initial = {
+  owner: "",
+  status: "Sign in to sync",
+  snapshots: [],
+  listing: [],
+  link: () => {
+  }
+};
+const JournalContext = reactExports.createContext(initial);
+function JournalSync({ children }) {
+  const { identity } = useInternetIdentity();
+  const owner = (identity == null ? void 0 : identity.getPrincipal().toText()) ?? "";
+  const [view, setView] = reactExports.useState(initial);
+  reactExports.useEffect(() => {
+    if (!identity || owner === "2vxsx-fae") return;
+    let active = true;
+    let loading = false;
+    let queued = false;
+    let heartbeat = Date.now();
+    let cloud;
+    const connect = () => {
+      cloud ?? (cloud = journalFiles(identity));
+      return cloud;
+    };
+    const cache = /* @__PURE__ */ new Map();
+    function send(message2) {
+      if (active)
+        window.postMessage({ source: "py-website", message: message2 }, location.origin);
+    }
+    function update(changes) {
+      if (active) setView((v2) => ({ ...v2, ...changes }));
+    }
+    setView({
+      ...initial,
+      owner,
+      status: "Checking extension connection",
+      link: () => send({ type: "sync", link: true, owner })
+    });
+    async function refresh() {
+      var _a2;
+      if (loading) {
+        queued = true;
+        return;
+      }
+      loading = true;
+      try {
+        const files = await connect();
+        const listing = await files.pyList();
+        const snapshots = [];
+        for (const file of listing.filter(
+          ([name]) => /^device-[a-z0-9-]+\.json$/i.test(name)
+        )) {
+          const [name, version] = file;
+          if (((_a2 = cache.get(name)) == null ? void 0 : _a2.version) !== version)
+            cache.set(name, {
+              version,
+              snapshot: JSON.parse(await (await loadFile(files, file)).text())
+            });
+          snapshots.push(cache.get(name).snapshot);
+        }
+        update({ files, listing, snapshots, issue: void 0 });
+      } catch (e) {
+        cloud = void 0;
+        update({
+          issue: /no query method|IC0536|method not found/i.test(String(e)) ? "This site needs the journal service update." : "Journal refresh failed. Retrying automatically."
+        });
+      } finally {
+        loading = false;
+        if (active && queued) {
+          queued = false;
+          void refresh();
+        }
+      }
+    }
+    async function receive(event) {
+      var _a2;
+      if (!active || event.origin !== location.origin || event.source !== window || ((_a2 = event.data) == null ? void 0 : _a2.source) !== "py-extension")
+        return;
+      const m2 = event.data.message;
+      if (!m2 || m2.owner && m2.owner !== owner) return;
+      if (m2.type === "status") {
+        heartbeat = Date.now();
+        update({
+          status: typeof m2.state === "string" && m2.state.length <= 84 && !/reject|error|request id|canister|principal/i.test(m2.state) ? m2.state : "Extension sync paused",
+          exportOnly: m2.direction === "export",
+          lastSync: m2.state === "Synced" ? heartbeat : void 0
+        });
+        if (m2.state === "Synced") void refresh();
+      } else if (m2.type === "call" && m2.owner === owner) {
+        try {
+          const value = await fileRequest(await connect(), m2.op, m2.args);
+          send({ type: "reply", id: m2.id, value });
+        } catch (e) {
+          send({ type: "reply", id: m2.id, error: String(e) });
+        }
+      }
+    }
+    window.addEventListener("message", receive);
+    function poll() {
+      if (Date.now() - heartbeat > 3e4)
+        update({
+          status: "Extension offline",
+          lastSync: void 0
+        });
+      send({ type: "sync", owner });
+    }
+    function resume() {
+      if (document.visibilityState === "visible") {
+        poll();
+        void refresh();
+      }
+    }
+    window.addEventListener("py-review-refresh", refresh);
+    window.addEventListener("focus", resume);
+    document.addEventListener("visibilitychange", resume);
+    poll();
+    void refresh();
+    const timer = setInterval(poll, 5e3);
+    const reload = setInterval(refresh, 2e4);
+    const notice = setTimeout(() => {
+      if (active)
+        setView(
+          (v2) => v2.status === "Checking extension connection" ? {
+            ...v2,
+            status: "Extension offline"
+          } : v2
+        );
+    }, 15e3);
+    return () => {
+      active = false;
+      clearTimeout(notice);
+      clearInterval(timer);
+      clearInterval(reload);
+      window.removeEventListener("message", receive);
+      window.removeEventListener("py-review-refresh", refresh);
+      window.removeEventListener("focus", resume);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [identity, owner]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(JournalContext.Provider, { value: view.owner === owner ? view : initial, children });
+}
+function Screenshot({
+  file,
+  files
+}) {
+  const [url, setUrl] = reactExports.useState("");
+  const [error, setError] = reactExports.useState("");
+  reactExports.useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url]
+  );
+  return url ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "img",
+    {
+      src: url,
+      alt: "Trading journal screenshot",
+      className: "max-h-80 rounded"
+    }
+  ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "button",
+    {
+      type: "button",
+      onClick: async () => {
+        try {
+          setUrl(URL.createObjectURL(await loadFile(files, file)));
+        } catch {
+          setError("Could not load screenshot");
+        }
+      },
+      children: error || "View screenshot"
+    }
+  );
+}
+function useJournal() {
+  return reactExports.useContext(JournalContext);
+}
+const Direction = {
+  long_: "long",
+  short_: "short"
+};
 const DEFAULT_JOURNAL_SEARCH = {
   sort: "dateDesc",
   page: 1,
@@ -37921,7 +38714,7 @@ var defaultAttributes = {
  */
 const Icon$1 = reactExports.forwardRef(
   ({
-    color = "currentColor",
+    color: color2 = "currentColor",
     size: size2 = 24,
     strokeWidth = 2,
     absoluteStrokeWidth,
@@ -37936,7 +38729,7 @@ const Icon$1 = reactExports.forwardRef(
       ...defaultAttributes,
       width: size2,
       height: size2,
-      stroke: color,
+      stroke: color2,
       strokeWidth: absoluteStrokeWidth ? Number(strokeWidth) * 24 / Number(size2) : strokeWidth,
       className: mergeClasses("lucide", className),
       ...!children && !hasA11yProp(rest) && { "aria-hidden": "true" },
@@ -43613,7 +44406,7 @@ const NAV_ITEMS = [
     ocid: "nav.journal"
   },
   {
-    label: "New Trade",
+    label: "Manual entry",
     to: "/trades/new",
     icon: CirclePlus,
     protected: true,
@@ -43654,12 +44447,17 @@ function Layout() {
             "aria-label": "Close navigation"
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute left-0 top-0 h-full w-64 bg-sidebar border-r border-sidebar-border shadow-elevated animate-fade-in", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Sidebar, { onNavigate: () => setMobileOpen(false) }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute left-0 top-0 h-full w-64 bg-sidebar border-r border-sidebar-border shadow-elevated animate-fade-in", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          SidebarContent,
+          {
+            currentPath: location2.pathname,
+            onNavigate: () => setMobileOpen(false)
+          }
+        ) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-w-0 flex-1 flex-col", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Header, { onOpenMobile: () => setMobileOpen(true) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "bg-background flex-1 overflow-x-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Footer, {})
+        /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "bg-background flex-1 overflow-x-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) }) })
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(UniversalMic, {})
@@ -43688,9 +44486,30 @@ function SidebarContent({
 }
 function Brand() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: "/profit-yellow.png", alt: "", className: "size-7 rounded-md" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-display text-lg font-semibold tracking-tight", children: "Profit Yellow" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground ml-auto font-mono text-[10px] uppercase tracking-widest", children: "Journal" })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "svg",
+      {
+        "aria-hidden": "true",
+        className: "size-7 shrink-0",
+        xmlns: "http://www.w3.org/2000/svg",
+        viewBox: "0 0 32 32",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { width: "32", height: "32", rx: "8", fill: "#ffca46" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "path",
+            {
+              d: "M7 23l7-8 4 4 7-10m-8 0h8v8",
+              stroke: "#10151d",
+              strokeWidth: "3",
+              strokeLinejoin: "round",
+              strokeLinecap: "round",
+              fill: "none"
+            }
+          )
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-display text-lg font-semibold tracking-tight", children: "Profit Yellow" })
   ] });
 }
 function NavLink({
@@ -43758,9 +44577,9 @@ function HeaderTitle() {
 function routeTitle(pathname) {
   if (pathname === "/") return "Dashboard";
   if (pathname === "/journal") return "Trade Journal";
-  if (pathname === "/trades/new") return "New Trade";
+  if (pathname === "/trades/new") return "Manual entry · Website only";
   if (pathname.startsWith("/trades/")) return "Trade Detail";
-  if (pathname === "/analytics") return "Bias Analytics";
+  if (pathname === "/analytics") return "Analytics";
   if (pathname === "/settings") return "Settings";
   return "Profit Yellow";
 }
@@ -43789,31 +44608,6 @@ function AuthBadge() {
       children: isLoggingIn ? "Connecting…" : "Sign in"
     }
   );
-}
-function Footer() {
-  const year = (/* @__PURE__ */ new Date()).getFullYear();
-  const href = `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(
-    typeof window !== "undefined" ? window.location.hostname : "profit-yellow"
-  )}`;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("footer", { className: "bg-card border-t border-border px-4 py-4 md:px-8", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-muted-foreground flex items-center justify-between text-xs", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-mono", children: [
-      "© ",
-      year,
-      ". Built with love using",
-      " ",
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "a",
-        {
-          href,
-          target: "_blank",
-          rel: "noreferrer",
-          className: "text-primary hover:underline",
-          children: "caffeine.ai"
-        }
-      )
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hidden sm:inline", children: "Profit Yellow" })
-  ] }) });
 }
 function RequireAuth({ children }) {
   const { isInitializing, isAuthenticated } = useAuth();
@@ -44149,7 +44943,7 @@ const BIAS_TONES = {
 };
 function BiasSignatureCard({ signature }) {
   const label = BIAS_LABELS$1[signature.type] ?? signature.type;
-  const tone = BIAS_TONES[signature.type] ?? "bg-muted text-muted-foreground border-border";
+  const tone2 = BIAS_TONES[signature.type] ?? "bg-muted text-muted-foreground border-border";
   const tradeCount = signature.tradeIds.length;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-3", children: [
@@ -44158,7 +44952,7 @@ function BiasSignatureCard({ signature }) {
         Badge,
         {
           variant: "outline",
-          className: `font-mono text-[10px] uppercase ${tone}`,
+          className: `font-mono text-[10px] uppercase ${tone2}`,
           children: signature.type
         }
       )
@@ -44169,6 +44963,2066 @@ function BiasSignatureCard({ signature }) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] uppercase tracking-wider text-muted-foreground", children: "Trades flagged" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-sm font-semibold text-foreground", children: tradeCount })
       ] })
+    ] })
+  ] });
+}
+const points = {
+  MGC: 10,
+  MNQ: 2,
+  NQ: 20,
+  MES: 5,
+  ES: 50,
+  MYM: 0.5,
+  YM: 5,
+  M2K: 5,
+  RTY: 50
+};
+function average(v2) {
+  return v2.length ? v2.reduce((a2, b2) => a2 + b2, 0) / v2.length : void 0;
+}
+function stats(v2) {
+  const w2 = v2.filter((x2) => x2 > 0);
+  const l2 = v2.filter((x2) => x2 < 0);
+  const sum = (x2) => x2.reduce((a2, b2) => a2 + b2, 0);
+  let equity = 0;
+  let peak = 0;
+  let dd = 0;
+  let streak = 0;
+  let maxLosses = 0;
+  for (const n of v2) {
+    equity += n;
+    peak = Math.max(peak, equity);
+    dd = Math.max(dd, peak - equity);
+    streak = n < 0 ? streak + 1 : 0;
+    maxLosses = Math.max(streak, maxLosses);
+  }
+  return {
+    n: v2.length,
+    net: equity,
+    giveback: peak > 0 ? peak - equity : void 0,
+    dd,
+    maxLosses,
+    w: w2.length,
+    l: l2.length,
+    win: average(w2),
+    loss: average(l2),
+    expectancy: average(v2),
+    pf: l2.length ? sum(w2) / -sum(l2) : w2.length ? Number.POSITIVE_INFINITY : void 0
+  };
+}
+function performanceFor(days) {
+  if (!days.some((d2) => d2.parts)) return matchTrades(days);
+  const groups = /* @__PURE__ */ new Map();
+  for (const day2 of days)
+    for (const { name, session } of day2.parts ?? []) {
+      const list = groups.get(name) ?? [];
+      list.push(session);
+      groups.set(name, list);
+    }
+  const results = Array.from(groups, ([account, list]) => ({
+    account,
+    ...matchTrades(list)
+  }));
+  return {
+    trades: results.flatMap((g2) => g2.trades.map((t) => ({ ...t, account: g2.account }))).sort(
+      (a2, b2) => a2.date.localeCompare(b2.date) || (a2.end ?? "").localeCompare(b2.end ?? "")
+    ),
+    skipped: results.reduce((s, g2) => s + g2.skipped, 0),
+    open: results.reduce((s, g2) => s + g2.open, 0),
+    undated: results.reduce((s, g2) => s + g2.undated, 0),
+    estimated: results.some((g2) => g2.estimated),
+    dated: days.filter((d2) => d2.date && Number.isFinite(d2.pnl)).sort((a2, b2) => a2.date.localeCompare(b2.date))
+  };
+}
+function matchTrades(days) {
+  var _a2, _b2;
+  const sorted = days.filter((d2) => d2.date).sort((a2, b2) => a2.date.localeCompare(b2.date));
+  const trades = [];
+  const positions = /* @__PURE__ */ new Map();
+  const orders = new Set(
+    sorted.flatMap(
+      (d2) => d2.rows.filter((x2) => x2.row.kind === "order").map((x2) => x2.row.symbol)
+    )
+  );
+  let skipped = 0;
+  for (const d2 of sorted) {
+    if (d2.sessionFlat) {
+      skipped += positions.size;
+      positions.clear();
+    }
+    for (const { id, row: r2, stamp: stamp2 } of d2.rows) {
+      const symbol = r2.symbol || r2.chart || "Unknown";
+      if (r2.kind !== "order") {
+        if (r2.kind === "pair" && orders.has(symbol) || !Number.isFinite(r2.pnl)) {
+          skipped++;
+          continue;
+        }
+        const side = r2.kind === "pair" && r2.bought && r2.sold && r2.bought !== r2.sold ? Date.parse(r2.bought) < Date.parse(r2.sold) ? "Long" : "Short" : r2.side === 1 ? "Long" : r2.side === -1 ? "Short" : "Matched";
+        const delta = (level) => Number.isFinite(level) && Number.isFinite(r2.entry) ? Math.abs(level - r2.entry) : void 0;
+        trades.push({
+          symbol,
+          date: d2.date,
+          side,
+          key: id,
+          qty: r2.qty,
+          entry: r2.entry ?? (side === "Long" ? r2.buyPrice : r2.sellPrice),
+          exit: r2.exit ?? (side === "Long" ? r2.sellPrice : r2.buyPrice),
+          begin: r2.opened ? new Date(r2.opened).toISOString() : side === "Long" ? r2.bought : r2.sold,
+          end: stamp2,
+          sl: r2.initialStop,
+          tp: r2.initialTarget,
+          orderType: r2.orderType,
+          pnl: r2.pnl,
+          move: delta(r2.exit),
+          minutes: r2.opened && r2.closed && r2.closed >= r2.opened ? (r2.closed - r2.opened) / 6e4 : void 0,
+          stop: delta(r2.initialStop),
+          target: delta(r2.initialTarget),
+          mae: r2.maePoints,
+          mfe: r2.mfePoints
+        });
+        continue;
+      }
+      const root2 = (_b2 = (_a2 = symbol.toUpperCase().split(":").pop()) == null ? void 0 : _a2.match(
+        /^(MGC|MNQ|NQ|MES|ES|MYM|YM|M2K|RTY)(?:[FGHJKMNQUVXZ]\d{1,4}|1!)?$/
+      )) == null ? void 0 : _b2[1];
+      const time = Date.parse(`${stamp2.replace("T", " ")} GMT`);
+      if (!root2 || !Number.isFinite(time) || !Number.isFinite(r2.price) || !Number.isSafeInteger(r2.qty) || !(r2.qty > 0) || !["Buy", "Sell"].includes(String(r2.side))) {
+        skipped++;
+        continue;
+      }
+      let q2 = r2.side === "Buy" ? r2.qty : -r2.qty;
+      const pos = positions.get(symbol);
+      if (pos) {
+        const part = q2 * pos.qty < 0 ? Math.sign(q2) * Math.min(Math.abs(q2), Math.abs(pos.qty)) : q2;
+        if (pos.qty * part > 0) {
+          pos.volume += Math.abs(part);
+          pos.entryCash += Math.abs(part) * r2.price;
+          pos.first = {
+            ...pos.first,
+            sl: void 0,
+            tp: void 0,
+            orderType: "Scaled"
+          };
+        }
+        pos.qty += part;
+        pos.cash -= part * r2.price;
+        q2 -= part;
+        if (!pos.qty) {
+          trades.push({
+            symbol,
+            date: d2.date,
+            ...pos.first,
+            side: pos.side,
+            estimated: true,
+            qty: pos.volume,
+            entry: pos.entryCash / pos.volume,
+            exit: (pos.entryCash + (pos.side === "Long" ? pos.cash : -pos.cash)) / pos.volume,
+            end: stamp2,
+            stop: pos.first.sl ? Math.abs(pos.first.sl - pos.entryCash / pos.volume) : void 0,
+            target: pos.first.tp ? Math.abs(pos.first.tp - pos.entryCash / pos.volume) : void 0,
+            move: Math.abs(pos.cash) / pos.volume,
+            pnl: Math.round(pos.cash * points[root2] * 100) / 100,
+            minutes: (time - pos.start) / 6e4
+          });
+          positions.delete(symbol);
+        }
+      }
+      if (q2)
+        positions.set(symbol, {
+          qty: q2,
+          volume: Math.abs(q2),
+          cash: -q2 * r2.price,
+          entryCash: Math.abs(q2) * r2.price,
+          first: {
+            begin: stamp2,
+            key: id,
+            orderType: r2.orderType,
+            sl: r2.initialStop,
+            tp: r2.initialTarget
+          },
+          start: time,
+          side: q2 > 0 ? "Long" : "Short"
+        });
+    }
+  }
+  return {
+    trades,
+    undated: days.reduce((n, d2) => n + (d2.date ? 0 : d2.rows.length), 0),
+    skipped,
+    open: positions.size,
+    estimated: orders.size > 0,
+    dated: sorted.filter((d2) => Number.isFinite(d2.pnl))
+  };
+}
+const digest = async (b2) => Array.from(
+  new Uint8Array(
+    await crypto.subtle.digest("SHA-256", await b2.arrayBuffer())
+  ),
+  (v2) => v2.toString(16).padStart(2, "0")
+).join("");
+async function restoreNotes(files, account, day2, backup, progress) {
+  if (backup.size > 32e6) throw Error("Backup too large");
+  const { note, charts } = JSON.parse(await backup.text());
+  const entry = `py-day-note/${JSON.stringify([account, day2])}`;
+  const key = JSON.stringify([entry, ""]);
+  const tags = JSON.stringify([`${entry}/tags`, ""]);
+  if (!note.fields[key] || !Object.entries(note.fields).every(
+    ([k2, r2]) => (k2 === key || k2 === tags) && Number.isSafeInteger(r2.time) && typeof r2.device === "string" && typeof r2.value === "string"
+  ))
+    throw Error("Wrong day or account");
+  const list = await files.pyList();
+  const current = renderEntries(
+    await Promise.all(
+      list.filter(([n]) => /^device-[a-z0-9-]+\.json$/i.test(n)).map(async (f2) => JSON.parse(await (await loadFile(files, f2)).text()))
+    )
+  );
+  for (const [k2, r2] of Object.entries(note.fields)) {
+    const prior = current.fields.get(k2);
+    if (prior && prior.value !== r2.value && (prior.time >= r2.time || k2 === key && !String(r2.value).includes(String(prior.value).trim())))
+      throw Error("Review conflicting notes before restoring");
+  }
+  const body = {
+    version: 1,
+    trades: [],
+    fields: note.fields,
+    images: {}
+  };
+  const pending = /* @__PURE__ */ new Map();
+  for (const [id, item] of Object.entries(charts)) {
+    const old = current.images.get(id);
+    if (!/^[a-z0-9-]{1,112}$/i.test(id) || item.entry !== entry || old && (old.deleted || old.entry !== entry))
+      throw Error("Image conflict");
+    const bytes = Uint8Array.from(atob(item.bytes), (c2) => c2.charCodeAt(0));
+    const type = bytes[0] === 255 && bytes[1] === 216 ? "image/jpeg" : bytes[0] === 137 && bytes[1] === 80 ? "image/png" : "";
+    if (!type) throw Error("Unsupported chart");
+    body.images[id] = { entry, deleted: false, type };
+    pending.set(`${id}.image`, new Blob([bytes], { type }));
+  }
+  const manifest = new Blob([JSON.stringify(body)]);
+  pending.set(`device-restore-${await digest(manifest)}.json`, manifest);
+  let done = 0;
+  for (const [name, b2] of pending) {
+    progress(`Verifying journal files · ${++done}/${pending.size}`);
+    const known = list.find(([n]) => n === name);
+    const version = crypto.randomUUID();
+    const count2 = Math.ceil(b2.size / 262144);
+    if (!known) {
+      for (let i = 0; i < count2; i++)
+        await files.pyChunk(
+          name,
+          version,
+          BigInt(i),
+          new Uint8Array(
+            await b2.slice(i * 262144, (i + 1) * 262144).arrayBuffer()
+          )
+        );
+      await files.pyCommit(name, version, "", BigInt(count2));
+    }
+    if (await digest(
+      await loadFile(files, known ?? [name, version, BigInt(count2)])
+    ) !== await digest(b2))
+      throw Error("Verification failed");
+  }
+}
+const iso = /^\d{4}-\d\d-\d\d/;
+function stamp(value = "") {
+  if (/(?:Z|[+-]\d\d:\d\d)$/i.test(value) && Number.isFinite(Date.parse(value)))
+    return new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/New_York",
+      dateStyle: "short",
+      timeStyle: "medium",
+      hourCycle: "h23"
+    }).format(new Date(value));
+  return value.replace(
+    /^(\d{1,2})\/(\d{1,2})\/(\d{4})/,
+    (_2, m2, d2, y2) => [y2, m2.padStart(2, "0"), d2.padStart(2, "0")].join("-")
+  ).replace(", ", " ").replace("T", " ");
+}
+function day(time, futures) {
+  var _a2;
+  if (!iso.test(time)) return "";
+  const d2 = /* @__PURE__ */ new Date(`${time.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(+d2)) return "";
+  if (futures) {
+    const hour = Number(((_a2 = time.match(/ (\d{1,2}):/)) == null ? void 0 : _a2[1]) ?? 0);
+    if ((/PM/i.test(time) ? hour % 12 + 12 : hour) >= 18)
+      d2.setUTCDate(d2.getUTCDate() + 1);
+    while ([0, 6].includes(d2.getUTCDay())) d2.setUTCDate(d2.getUTCDate() + 1);
+  }
+  return d2.toISOString().slice(0, 10);
+}
+function split(s) {
+  try {
+    const v2 = JSON.parse(s);
+    if (Array.isArray(v2)) return v2.map(String);
+  } catch {
+  }
+  return [s];
+}
+function sessions(snapshots) {
+  var _a2;
+  const { records, fields, images } = renderEntries(snapshots);
+  const recent = /* @__PURE__ */ new Map();
+  const accounts = /* @__PURE__ */ new Map();
+  const links = /* @__PURE__ */ new Map();
+  for (const s of snapshots)
+    for (const [key, data] of s.trades) {
+      const name = key.slice(key.indexOf("/") + 1);
+      const ps = links.get(name) ?? /* @__PURE__ */ new Set();
+      if (key.startsWith("py-tradovate-records/")) ps.add("Tradovate");
+      if (key.startsWith("py-connections/")) {
+        for (const p2 of Object.values(data))
+          if (typeof p2 === "string") ps.add(p2);
+      }
+      links.set(name, ps);
+    }
+  function lucid(name) {
+    const set2 = links.get(name);
+    return `${(set2 == null ? void 0 : set2.size) === 1 ? [...set2][0] : "Lucid"}/${name}`;
+  }
+  function get2(account, date) {
+    const key = account.startsWith("Lucid/") ? lucid(account.slice(6)) : account;
+    const days = accounts.get(key) ?? /* @__PURE__ */ new Map();
+    accounts.set(key, days);
+    const d2 = days.get(date) ?? {
+      date,
+      rows: [],
+      note: "",
+      tags: [],
+      images: []
+    };
+    days.set(date, d2);
+    return d2;
+  }
+  function note(path) {
+    const [a2, date] = split(
+      path.slice("py-day-note/".length).replace(/\/tags$/, "")
+    );
+    return get2(a2.includes("/") ? a2 : `Paper Trading/${a2}`, date || "");
+  }
+  for (const [key, r2] of fields) {
+    const [path, date] = JSON.parse(key);
+    if (path.startsWith("py-day-note/")) {
+      const d2 = note(path);
+      if (path.endsWith("/tags"))
+        d2.tags = String(r2.value).split(",").map((t) => t.trim()).filter(Boolean);
+      else d2.note = String(r2.value);
+    } else if (typeof r2.value === "number") {
+      const name = path.slice(path.indexOf("/") + 1);
+      if (path.startsWith("py-lucid-daily/")) {
+        const d2 = get2(lucid(name), date);
+        d2.reported = r2.value;
+        d2.reportedTime = r2.time;
+      } else if (path.startsWith("py-journal-closed/")) {
+        const d2 = get2(split(name).join("/"), date);
+        d2.broker = r2.value;
+        d2.brokerTime = r2.time;
+      }
+    }
+  }
+  for (const [uid, r2] of images) if (!r2.deleted) note(r2.entry).images.push(uid);
+  for (const [id, { account, row }] of records) {
+    const path = JSON.parse(id)[0];
+    const paper = path.startsWith("profit-yellow-broker-v1/");
+    const name = paper ? `Paper Trading/${account}` : path.startsWith("py-tradovate-records/") ? `Tradovate/${account}` : split(account).join("/");
+    const time = paper && row.closed ? new Date(row.closed).toISOString().replace("T", " ").slice(0, 19) : [stamp(row.time), stamp(row.bought), stamp(row.sold)].sort().at(-1) || "";
+    const ms2 = paper && row.closed ? Date.parse(`${stamp(new Date(row.closed).toISOString())} GMT`) : iso.test(time) && time.includes(":") ? Date.parse(`${time.replace("T", " ")} GMT`) : void 0;
+    if (ms2 && Number.isFinite(ms2))
+      recent.set(name, Math.max(recent.get(name) ?? 0, ms2));
+    get2(name, day(time, name.startsWith("Tradovate/"))).rows.push({
+      id,
+      row,
+      stamp: time
+    });
+  }
+  for (const [account, days] of accounts) {
+    const pos = /* @__PURE__ */ new Map();
+    for (const d2 of [...days.values()].sort(
+      (a2, b2) => a2.date.localeCompare(b2.date)
+    )) {
+      if (/^Tradovate\/LTE\d{6,}$/i.test(account)) {
+        pos.clear();
+        d2.sessionFlat = true;
+      }
+      d2.rows.sort(
+        (a2, b2) => a2.stamp.localeCompare(b2.stamp) || a2.id.localeCompare(b2.id, "en", { numeric: true })
+      );
+      const outcomes = d2.rows.filter(
+        ({ row: r2 }) => r2.kind !== "order" && Number.isFinite(r2.pnl)
+      );
+      if (d2.reported != null) {
+        d2.pnl = d2.reported;
+        d2.source = "Lucid";
+      } else if (d2.broker != null) {
+        d2.pnl = d2.broker;
+        d2.source = "Broker";
+      } else if (outcomes.length) {
+        d2.pnl = outcomes.reduce((s, x2) => s + Number(x2.row.pnl), 0);
+        d2.source = "Saved trades";
+      }
+      if (!d2.date) continue;
+      const orders = d2.rows.filter((x2) => x2.row.kind === "order");
+      if (!orders.length) {
+        if (outcomes.length) d2.closed = outcomes.length;
+        continue;
+      }
+      let opened = 0;
+      let closed = 0;
+      for (const { row: r2 } of orders) {
+        if (!r2.symbol || !r2.qty || !["Buy", "Sell"].includes(String(r2.side)))
+          continue;
+        const before = pos.get(r2.symbol) ?? 0;
+        const after = before + (r2.side === "Buy" ? r2.qty : -r2.qty);
+        if (after && Math.sign(before) !== Math.sign(after)) opened++;
+        pos.set(r2.symbol, after);
+        if (before && Math.sign(before) !== Math.sign(after)) closed++;
+      }
+      d2.closed = closed;
+      d2.openedTrades = opened;
+      if (d2.sessionFlat && closed && closed === opened && d2.broker != null && d2.reported != null && d2.brokerTime && d2.reportedTime && d2.brokerTime > d2.reportedTime) {
+        const last2 = (_a2 = orders.at(-1)) == null ? void 0 : _a2.stamp;
+        const result = performanceFor([d2]);
+        if (last2 && stamp(new Date(d2.brokerTime).toISOString()) >= last2 && !result.open && !result.skipped && result.trades.length === closed) {
+          d2.pnl = d2.broker;
+          d2.source = "Broker";
+        }
+      }
+    }
+  }
+  return [...accounts].map(([name, map]) => ({
+    last: recent.get(name) ?? 0,
+    name,
+    days: [...map.values()].sort((a2, b2) => b2.date.localeCompare(a2.date))
+  })).sort(
+    (a2, b2) => b2.last - a2.last || b2.days[0].date.localeCompare(a2.days[0].date) || a2.name.localeCompare(b2.name)
+  );
+}
+function combined(groups) {
+  var _a2, _b2;
+  const dates = /* @__PURE__ */ new Map();
+  for (const g2 of groups)
+    for (const d2 of g2.days) {
+      const day2 = dates.get(d2.date) ?? {
+        date: d2.date,
+        rows: [],
+        note: "",
+        tags: [],
+        images: [],
+        parts: []
+      };
+      (_a2 = day2.parts) == null ? void 0 : _a2.push({ name: g2.name, session: d2 });
+      day2.rows.push(...d2.rows);
+      if (d2.pnl != null) day2.pnl = (day2.pnl ?? 0) + d2.pnl;
+      if (d2.closed != null) day2.closed = (day2.closed ?? 0) + d2.closed;
+      if (d2.openedTrades != null || d2.closed != null)
+        day2.openedTrades = (day2.openedTrades ?? 0) + (d2.openedTrades ?? d2.closed ?? 0);
+      if (d2.note)
+        day2.note += [day2.note ? "\n" : "", g2.name, " · ", d2.note].join("");
+      day2.tags.push(...d2.tags);
+      day2.images.push(...d2.images);
+      day2.source = ((_b2 = day2.parts) == null ? void 0 : _b2.some(
+        (x2) => x2.session.pnl == null && x2.session.rows.length
+      )) ? "Partial · reported accounts only" : "Reported accounts";
+      dates.set(d2.date, day2);
+    }
+  return {
+    name: "All accounts",
+    days: [...dates.values()].sort((a2, b2) => b2.date.localeCompare(a2.date))
+  };
+}
+const money$1 = (n) => n.toLocaleString("en-US", {
+  style: "currency",
+  currency: "USD",
+  signDisplay: "exceptZero"
+});
+function Photo({
+  name,
+  store,
+  large = false
+}) {
+  const [url, set2] = reactExports.useState("");
+  const [error, fail] = reactExports.useState(false);
+  reactExports.useEffect(() => {
+    let active = true;
+    let u2 = "";
+    set2("");
+    fail(false);
+    store.read(`${name}.image`).then((b2) => {
+      if (active) {
+        u2 = URL.createObjectURL(b2);
+        set2(u2);
+      }
+    }).catch(() => fail(true));
+    return () => {
+      active = false;
+      if (u2) URL.revokeObjectURL(u2);
+    };
+  }, [name, store.read]);
+  return error ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Image unavailable" }) : url ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "img",
+    {
+      alt: "Chart screenshot",
+      loading: large ? "eager" : "lazy",
+      src: url,
+      onLoad: (e) => e.currentTarget.style.setProperty(
+        "--native",
+        `${e.currentTarget.naturalWidth}px`
+      ),
+      onError: () => fail(true)
+    }
+  ) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Loading…" });
+}
+function Viewer({
+  names,
+  first,
+  store,
+  close,
+  select,
+  active,
+  trades
+}) {
+  const [name, pick] = reactExports.useState(first);
+  const [zoom, set2] = reactExports.useState(0);
+  const ref = reactExports.useRef(null);
+  const i = names.indexOf(name);
+  const step = (delta) => {
+    pick(names[(i + delta + names.length) % names.length]);
+    set2(0);
+  };
+  reactExports.useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "dialog",
+    {
+      className: "yr-modal",
+      ref,
+      onCancel: close,
+      onKeyDown: (e) => {
+        if (e.target instanceof HTMLSelectElement) return;
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+      },
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => step(-1),
+              "aria-label": "Previous screenshot",
+              children: "←"
+            }
+          ),
+          " ",
+          i + 1,
+          " / ",
+          names.length,
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => step(1),
+              "aria-label": "Next screenshot",
+              children: "→"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => set2(0), children: "Fit" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => set2(1), children: "100%" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => set2(Math.min(5, (zoom || 1) + 0.5)),
+              children: "Zoom +"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                var _a2, _b2;
+                return document.fullscreenElement ? document.exitFullscreen() : (_b2 = (_a2 = ref.current) == null ? void 0 : _a2.requestFullscreen) == null ? void 0 : _b2.call(_a2);
+              },
+              children: "Full screen"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: close, children: "Close ×" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            className: "yr-canvas",
+            style: { "--zoom": zoom },
+            "data-fit": !zoom,
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Photo, { name, store, large: true }, name)
+          }
+        ),
+        trades.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "select",
+            {
+              "aria-label": "Link screenshot to trade",
+              value: active,
+              onChange: (e) => select(e.target.value),
+              children: trades.map((t, j2) => {
+                var _a2;
+                return /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: t.key, children: [
+                  "#",
+                  j2 + 1,
+                  " · ",
+                  t.symbol,
+                  " ",
+                  t.side,
+                  " · ",
+                  (_a2 = t.begin) == null ? void 0 : _a2.slice(11, 19),
+                  " ·",
+                  " ",
+                  money$1(t.pnl)
+                ] }, t.key);
+              })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                select(`${active}
+${name}`);
+                close();
+              },
+              children: "Link to trade"
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
+function TradeReview({
+  trades,
+  images,
+  store
+}) {
+  var _a2;
+  const [active, choose] = reactExports.useState("");
+  const [split2, layout] = reactExports.useState(false);
+  const [pick, show] = reactExports.useState(false);
+  const [view, open] = reactExports.useState("");
+  const [to, target] = reactExports.useState("");
+  const buffer = `py-review-buffer/${JSON.stringify([store.namespace, (_a2 = trades[0]) == null ? void 0 : _a2.date])}`;
+  const [local, update] = reactExports.useState([]);
+  const [drafts, edit] = reactExports.useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(buffer) || "{}");
+    } catch {
+      return {};
+    }
+  });
+  reactExports.useEffect(() => {
+    try {
+      sessionStorage.setItem(buffer, JSON.stringify(drafts));
+    } catch {
+      tell("Draft storage unavailable. Save before leaving.");
+    }
+  }, [drafts, buffer]);
+  const [busy, working] = reactExports.useState(false);
+  const [notice, tell] = reactExports.useState("");
+  const [added, addImage] = reactExports.useState([]);
+  const rows = trades.filter((t) => t.key);
+  const [autoFailed, stopAuto] = reactExports.useState(false);
+  const versions = (key) => [
+    ...new Map(
+      [...store.history, ...local].filter((r2) => r2.key === key).map((r2) => [r2.id, r2])
+    ).values()
+  ].sort((a2, b2) => b2.at - a2.at || b2.id.localeCompare(a2.id));
+  const latest = (key) => versions(key)[0];
+  const pending = Object.values(drafts).find(
+    (d2) => {
+      var _a3;
+      return rows.some((t) => t.key === d2.key) && d2.id === (((_a3 = latest(d2.key)) == null ? void 0 : _a3.id) || "");
+    }
+  );
+  const persist = reactExports.useRef(save);
+  persist.current = save;
+  reactExports.useEffect(() => {
+    if (busy || autoFailed || store.locked || !pending) return;
+    const timer = setTimeout(() => void persist.current(pending.key), 1800);
+    return () => clearTimeout(timer);
+  }, [pending, busy, autoFailed, store.locked]);
+  const value = (key) => drafts[key] || latest(key) || {
+    key,
+    note: "",
+    tags: "",
+    feeling: "",
+    links: {},
+    at: 0,
+    id: "",
+    parent: ""
+  };
+  function change(key, patch) {
+    stopAuto(false);
+    edit((d2) => ({ ...d2, [key]: { ...d2[key] || value(key), ...patch } }));
+    tell("Unsaved changes");
+  }
+  function select(key) {
+    choose(key);
+    show(false);
+    tell("");
+  }
+  function link(key, name) {
+    const links = { ...value(key).links };
+    links[name] || (links[name] = "During");
+    change(key, { links });
+  }
+  const names = [
+    .../* @__PURE__ */ new Set([
+      ...images,
+      ...added,
+      ...rows.flatMap((t) => Object.keys(value(t.key).links))
+    ])
+  ];
+  function thumb(name, index2) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: "yr-photo",
+        "aria-label": `Enlarge chart ${index2 + 1}`,
+        onClick: () => {
+          var _a3;
+          target(active || ((_a3 = rows[0]) == null ? void 0 : _a3.key) || "");
+          open(name);
+        },
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Photo, { name, store }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+            index2 + 1,
+            " ↗"
+          ] })
+        ]
+      },
+      name
+    );
+  }
+  async function save(key) {
+    var _a3;
+    const d2 = value(key);
+    working(true);
+    try {
+      const r2 = {
+        ...d2,
+        at: Math.max(Date.now(), (((_a3 = latest(key)) == null ? void 0 : _a3.at) || 0) + 1),
+        parent: d2.id,
+        id: crypto.randomUUID()
+      };
+      await store.add(
+        `review-${r2.id}.json`,
+        new Blob([JSON.stringify(r2)], { type: "application/json" })
+      );
+      update((a2) => [...a2, r2]);
+      edit((a2) => {
+        if (a2[key] !== d2)
+          return a2[key] ? { ...a2, [key]: { ...a2[key], id: r2.id } } : a2;
+        const next = { ...a2 };
+        delete next[key];
+        return next;
+      });
+      tell(`Saved · ${(/* @__PURE__ */ new Date()).toLocaleTimeString()}`);
+      store.refresh();
+    } catch {
+      stopAuto(true);
+      tell("Save failed. Your draft is still here.");
+    } finally {
+      working(false);
+    }
+  }
+  async function upload(key, files) {
+    working(true);
+    let links = { ...value(key).links };
+    try {
+      for (const file of files) {
+        if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type) || file.size > 16e6)
+          throw Error();
+        const uid = `review-${crypto.randomUUID()}`;
+        await store.add(`${uid}.image`, file);
+        addImage((a2) => [...a2, uid]);
+        links[uid] = "During";
+        change(key, { links: { ...links } });
+      }
+    } catch {
+      tell("Upload failed. Use a PNG, JPEG, WebP or GIF under 16 MB.");
+    } finally {
+      working(false);
+    }
+  }
+  function editor(key) {
+    var _a3;
+    const r2 = value(key);
+    const history = versions(key);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "section",
+      {
+        className: "yr-edit",
+        onPaste: (e) => {
+          const files = Array.from(e.clipboardData.files);
+          if (files.length && !busy) {
+            e.preventDefault();
+            void upload(key, files);
+          }
+        },
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { children: [
+            "Trade note",
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "textarea",
+              {
+                rows: 4,
+                placeholder: "What did I see? Did I follow my plan?",
+                value: r2.note,
+                onChange: (e) => change(key, { note: e.target.value })
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "yr-two", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { children: [
+              "Tags",
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  value: r2.tags,
+                  placeholder: "Setup, execution",
+                  onChange: (e) => change(key, { tags: e.target.value })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { children: [
+              "How I felt",
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  value: r2.feeling,
+                  placeholder: "Focused, rushed…",
+                  onChange: (e) => change(key, { feeling: e.target.value })
+                }
+              )
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "yr-grid", children: Object.entries(r2.links).map(([n, phase]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            thumb(n, names.indexOf(n)),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "select",
+              {
+                "aria-label": "Trade phase",
+                value: phase,
+                onChange: (e) => change(key, { links: { ...r2.links, [n]: e.target.value } }),
+                children: ["Before", "During", "After"].map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { children: p2 }, p2))
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => {
+                  const links = { ...r2.links };
+                  delete links[n];
+                  change(key, { links });
+                },
+                children: "Unlink"
+              }
+            )
+          ] }, n)) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => show(!pick),
+                "aria-expanded": pick,
+                children: "Link screenshots"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "yr-file", children: [
+              "＋ Upload",
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  type: "file",
+                  accept: "image/png,image/jpeg,image/gif,image/webp",
+                  multiple: true,
+                  disabled: busy,
+                  onChange: (e) => {
+                    void upload(key, Array.from(e.target.files || []));
+                    e.target.value = "";
+                  }
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                className: "yr-save",
+                disabled: busy || !drafts[key],
+                onClick: () => save(key),
+                children: "Save note"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: busy ? "Saving…" : drafts[key] && drafts[key].id !== (((_a3 = latest(key)) == null ? void 0 : _a3.id) || "") ? "Another edit arrived. Review saved versions before saving." : notice || "Paste a chart with Ctrl+V or ⌘V" }),
+          pick && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Link a chart · Originals stay in day notes" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "yr-grid", children: names.map((n, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              thumb(n, i),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  disabled: !!r2.links[n],
+                  onClick: () => link(key, n),
+                  children: r2.links[n] ? "Linked ✓" : `Link #${i + 1}`
+                }
+              )
+            ] }, n)) })
+          ] }),
+          history.length > 1 || history.length && drafts[key] && drafts[key].id !== history[0].id ? /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
+              "Saved versions (",
+              history.length,
+              ")"
+            ] }),
+            history.map((h2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => change(key, {
+                    note: h2.note,
+                    links: h2.links,
+                    feeling: h2.feeling,
+                    tags: h2.tags
+                  }),
+                  children: [
+                    "Load ",
+                    new Date(h2.at).toLocaleString()
+                  ]
+                }
+              ),
+              " ",
+              h2.note.slice(0, 60)
+            ] }, h2.id))
+          ] }) : null
+        ]
+      }
+    );
+  }
+  const card = (t, j2) => {
+    var _a3, _b2;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { "data-active": active === t.key, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "yr-row",
+          disabled: store.locked,
+          onClick: () => select(!split2 && active === t.key ? "" : t.key),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+              "#",
+              j2 + 1,
+              "　",
+              t.symbol,
+              " · ",
+              t.side,
+              " × ",
+              t.qty
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { style: { color: t.pnl < 0 ? "#ff8590" : "#55dec1" }, children: money$1(t.pnl) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              (_a3 = t.begin) == null ? void 0 : _a3.slice(11, 19),
+              " → ",
+              (_b2 = t.end) == null ? void 0 : _b2.slice(11, 19),
+              " ·",
+              " ",
+              t.side === "Short" ? "Sell" : "Buy",
+              " ",
+              t.entry ?? "—",
+              " →",
+              " ",
+              t.side === "Short" ? "Buy" : "Sell",
+              " ",
+              t.exit ?? "—"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+              drafts[t.key] ? "Unsaved" : latest(t.key) ? "Review" : "Add note",
+              " ",
+              "›"
+            ] }),
+            (t.orderType || t.sl || t.tp) && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [t.orderType, t.sl && `SL ${t.sl}`, t.tp && `TP ${t.tp}`].filter(Boolean).join(" · ") })
+          ]
+        }
+      ),
+      !store.locked && !split2 && active === t.key && editor(t.key)
+    ] }, t.key);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "yr", children: [
+    !!images.length && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "yr-strip", children: images.map(thumb) }),
+    !!rows.length && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { children: [
+          "Closed trades · ",
+          rows.length
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": !split2,
+            onClick: () => layout(false),
+            children: "List"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": split2,
+            onClick: () => {
+              layout(true);
+              select(active || rows[0].key);
+            },
+            children: "Split"
+          }
+        )
+      ] }),
+      rows.some((t) => t.estimated) && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Matched fills · Estimated before fees" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: split2 ? "yr-split" : "", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: rows.map(card) }),
+        !store.locked && split2 && active && rows.some((t) => t.key === active) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { children: [
+            "Trade #",
+            rows.findIndex((t) => t.key === active) + 1
+          ] }),
+          editor(active)
+        ] })
+      ] })
+    ] }),
+    !store.locked && view && /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Viewer,
+      {
+        names,
+        first: view,
+        store,
+        close: () => open(""),
+        active: to,
+        trades: rows,
+        select: (v2) => {
+          const [k2, n] = v2.split("\n");
+          target(k2);
+          if (n) {
+            select(k2);
+            link(k2, n);
+          }
+        }
+      }
+    )
+  ] });
+}
+function JournalReviews({ day: day2 }) {
+  var _a2, _b2, _c2, _d2;
+  const journal = useJournal();
+  const files = journal.files;
+  const cache = reactExports.useRef(/* @__PURE__ */ new Map());
+  const listing = reactExports.useRef(journal.listing);
+  listing.current = journal.listing;
+  const [history, set2] = reactExports.useState([]);
+  const [error, fail] = reactExports.useState(false);
+  const read = reactExports.useCallback(
+    async (name) => {
+      const b2 = cache.current.get(name);
+      if (b2) return b2;
+      const file = listing.current.find(([n]) => n === name);
+      if (!file || !files) throw Error("File unavailable");
+      const blob = await loadFile(files, file);
+      if (name.endsWith(".json")) cache.current.set(name, blob);
+      return blob;
+    },
+    [files]
+  );
+  const [ready, loaded] = reactExports.useState(false);
+  const [visible, show] = reactExports.useState(false);
+  const ref = reactExports.useRef(null);
+  reactExports.useEffect(() => {
+    const el = ref.current.closest("details");
+    const sync = () => show(!!(el == null ? void 0 : el.open));
+    sync();
+    el == null ? void 0 : el.addEventListener("toggle", sync);
+    return () => el == null ? void 0 : el.removeEventListener("toggle", sync);
+  }, []);
+  reactExports.useEffect(() => {
+    var _a3;
+    if (!visible || !files) return;
+    let active = true;
+    const keys = new Set((_a3 = day2.pairs) == null ? void 0 : _a3.map((t) => t.key));
+    Promise.all(
+      journal.listing.filter(([n]) => /^review-[a-f0-9-]{36}\.json$/.test(n)).map(async ([n]) => JSON.parse(await (await read(n)).text()))
+    ).then((rows) => {
+      if (active) {
+        set2(rows.filter((r2) => keys.has(r2.key)));
+        loaded(true);
+        fail(false);
+      }
+    }).catch(() => {
+      if (active) fail(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [visible, files, journal.listing, day2.pairs, read]);
+  async function add2(name, blob) {
+    if (!files || !/^review-[a-f0-9-]{36}\.(image|json)$/.test(name) || listing.current.some(([n]) => n === name))
+      throw Error("Invalid new file");
+    const version = crypto.randomUUID();
+    const count2 = Math.ceil(blob.size / 262144);
+    for (let i = 0; i < count2; i++)
+      await files.pyChunk(
+        name,
+        version,
+        BigInt(i),
+        new Uint8Array(
+          await blob.slice(i * 262144, (i + 1) * 262144).arrayBuffer()
+        )
+      );
+    await files.pyCommit(name, version, "", BigInt(count2));
+    const check = await loadFile(files, [name, version, BigInt(count2)]);
+    const digest2 = async (b2) => String(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", await b2.arrayBuffer())
+      )
+    );
+    if (await digest2(check) !== await digest2(blob))
+      throw Error("Upload verification failed");
+    cache.current.set(name, blob);
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { ref, children: [
+    error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Could not load saved versions. Reopen the journal before editing." }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      TradeReview,
+      {
+        trades: day2.pairs || [],
+        images: visible ? day2.images : [],
+        store: {
+          locked: !ready || !files || error || !visible,
+          namespace: JSON.stringify([
+            journal.owner,
+            day2.date,
+            ((_b2 = (_a2 = day2.pairs) == null ? void 0 : _a2[0]) == null ? void 0 : _b2.key) && JSON.parse(day2.pairs[0].key)[0]
+          ]),
+          read,
+          add: add2,
+          history,
+          refresh: () => window.dispatchEvent(new Event("py-review-refresh"))
+        }
+      },
+      JSON.stringify([
+        journal.owner,
+        day2.date,
+        ((_d2 = (_c2 = day2.pairs) == null ? void 0 : _c2[0]) == null ? void 0 : _d2.key) && JSON.parse(day2.pairs[0].key)[0]
+      ])
+    )
+  ] });
+}
+const fmt = (v2) => v2 == null ? "—" : v2.toLocaleString("en-US", { style: "currency", currency: "USD" });
+const color = (v2) => v2 ? v2 > 0 ? "gain" : "loss" : "";
+const factor = (x2) => x2 === Number.POSITIVE_INFINITY ? "No losses" : (x2 == null ? void 0 : x2.toFixed(2)) ?? "—";
+const pct = (w2, n) => n ? `${(100 * w2 / n).toFixed(1)}%` : "—";
+function Performance({
+  days,
+  detail
+}) {
+  var _a2;
+  const [range, setRange] = reactExports.useState(0);
+  const data = reactExports.useMemo(() => performanceFor(days), [days]);
+  const dates = Array.from(
+    /* @__PURE__ */ new Set([
+      ...data.dated.map((d2) => d2.date),
+      ...data.trades.map((t) => t.date)
+    ])
+  ).sort().slice(-range);
+  const trades = data.trades.filter((t) => dates.includes(t.date));
+  const reported = data.dated.filter((d2) => dates.includes(d2.date));
+  const results = trades.map((t) => t.pnl);
+  const s = stats(results);
+  const daily = stats(reported.map((d2) => d2.pnl));
+  const fields = [
+    ["stop", "Initial stop"],
+    ["target", "Initial target"],
+    ["mae", "MAE · adverse move"],
+    ["mfe", "MFE · favorable move"]
+  ];
+  const split2 = (by) => Array.from(new Set(trades.map((t) => t[by]))).map(
+    (k2) => [
+      k2,
+      stats(trades.filter((t) => t[by] === k2).map((t) => t.pnl))
+    ]
+  );
+  const minutes = trades.flatMap((t) => t.minutes != null ? [t.minutes] : []);
+  let cum = 0;
+  const curve = [0];
+  for (const d2 of reported) {
+    cum += d2.pnl;
+    curve.push(cum);
+  }
+  const hi = Math.max(...curve);
+  const lo = Math.min(...curve);
+  const y2 = (n) => 130 - 120 * (n - lo) / (hi - lo || 1);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-tools", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { children: [
+        detail ? "Trade performance" : "Trading edge",
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          s.n,
+          " closed ·",
+          " ",
+          data.estimated ? "Estimated before fees" : "Saved results"
+        ] })
+      ] }),
+      detail && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "select",
+        {
+          "aria-label": "Performance range",
+          value: range,
+          onChange: (e) => setRange(Number(e.target.value)),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 0, children: "All sessions" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 5, children: "Last 5 sessions" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 20, children: "Last 20 sessions" })
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-metrics", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Profit factor" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: factor(s.pf) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Gross wins ÷ gross losses" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Expectancy / trade" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: color(s.expectancy), children: fmt(s.expectancy) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Average realized result" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Win rate" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: pct(s.w, s.n) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          s.w,
+          " wins · ",
+          s.l,
+          " losses · ",
+          s.n - s.w - s.l,
+          " flat"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Average win / loss" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { style: { fontSize: "1.2rem" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "gain", children: fmt(s.win) }),
+          " /",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "loss", children: fmt(s.loss) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: s.win && s.loss ? `${(s.win / -s.loss).toFixed(2)}× payoff` : "Payoff needs wins and losses" })
+      ] })
+    ] }),
+    (data.estimated || data.skipped > 0 || data.open > 0 || data.undated > 0) && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+      data.estimated ? "Estimates assume a flat start and match saved fills to flat or reversal. Missing fills or order update times can skew results. Daily totals stay separate. " : "",
+      data.open ? `Unmatched positions in saved history · ${data.open}. ` : "",
+      data.undated ? `Undated records excluded · ${data.undated}. ` : "",
+      data.skipped ? `${data.skipped} unsupported or overlapping records excluded across history.` : ""
+    ] }),
+    detail && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-days", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { children: [
+          "Running P&L",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+            reported.length,
+            " reported sessions · ",
+            dates[0],
+            " –",
+            " ",
+            dates.at(-1)
+          ] })
+        ] }),
+        reported.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: color(cum), children: fmt(cum) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "svg",
+            {
+              width: "100%",
+              height: "145",
+              viewBox: "0 0 600 145",
+              preserveAspectRatio: "none",
+              role: "img",
+              "aria-label": `Cumulative session results ${curve.map(fmt).join(", ")}`,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("title", { children: "Cumulative reported P&L" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "path",
+                  {
+                    d: `M0 ${y2(0)} H600`,
+                    stroke: "#778090",
+                    strokeDasharray: "4 4"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "polyline",
+                  {
+                    fill: "none",
+                    stroke: "#ffd05a",
+                    strokeWidth: "3",
+                    vectorEffect: "non-scaling-stroke",
+                    points: curve.map(
+                      (n, i) => [i * 600 / (curve.length - 1), y2(n)].join(",")
+                    ).join(" ")
+                  }
+                )
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+            "Peak to close drawdown ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: fmt(daily.dd) }),
+            " · Best day",
+            " ",
+            fmt(Math.max(...reported.map((d2) => d2.pnl))),
+            " · Worst day",
+            " ",
+            fmt(Math.min(...reported.map((d2) => d2.pnl)))
+          ] })
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "No daily totals reported." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-days", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { children: [
+          "Execution ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Average distances in points" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "py-distance", children: fields.map(([key, label]) => {
+          var _a3;
+          const a2 = trades.flatMap(
+            (t) => Number.isFinite(t[key]) ? [Math.abs(t[key])] : []
+          );
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: label }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: ((_a3 = average(a2)) == null ? void 0 : _a3.toFixed(2)) ?? "—" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              a2.length,
+              " of ",
+              s.n,
+              " captured"
+            ] })
+          ] }, key);
+        }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { className: "cursor-pointer text-primary", children: "How these distances are measured" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Stops and targets use the original bracket. MAE and MFE use the worst and best prices while the trade was open. A dash means the data was unavailable." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+          "Longest losing streak ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: s.n ? s.maxLosses : "—" }),
+          " · Average hold",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: minutes.length ? `${(_a2 = average(minutes)) == null ? void 0 : _a2.toFixed(1)} min` : "—" }),
+          " ",
+          "· Closed trade drawdown ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: s.n ? fmt(s.dd) : "—" })
+        ] })
+      ] }),
+      ["side", "symbol", "date"].map((by) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-days", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: {
+          side: "By direction",
+          symbol: "By instrument",
+          date: "By trading day"
+        }[by] }),
+        by === "date" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Giveback measures the drop from a positive realized session peak to the last close. Open P&L is excluded." }),
+        !s.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "No completed trades in this range." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "py-scroll", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("tr", { children: [
+            "Group",
+            "Closed",
+            "Win rate",
+            "Profit factor",
+            "Avg / trade",
+            "Trade P&L",
+            ...by === "date" ? ["Giveback"] : by === "symbol" ? ["Avg win pts", "Avg loss pts"] : []
+          ].map((h2) => /* @__PURE__ */ jsxRuntimeExports.jsx("th", { children: h2 }, h2)) }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: split2(by).map(([k2, x2]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: k2 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: x2.n }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: pct(x2.w, x2.n) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: factor(x2.pf) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: fmt(x2.expectancy) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: color(x2.net), children: fmt(x2.net) }),
+            by === "date" && /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: fmt(x2.giveback) }),
+            by === "symbol" && [1, -1].map((sign) => {
+              var _a3;
+              return /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: ((_a3 = average(
+                trades.flatMap(
+                  (t) => t.symbol === k2 && t.pnl * sign > 0 && t.move != null ? [t.move] : []
+                )
+              )) == null ? void 0 : _a3.toFixed(2)) ?? "—" }, sign);
+            })
+          ] }, k2)) })
+        ] }) })
+      ] }, by))
+    ] })
+  ] });
+}
+const money = (x2) => x2 == null ? "—" : x2.toLocaleString("en-US", {
+  style: "currency",
+  currency: "USD",
+  signDisplay: "exceptZero"
+});
+const tone = (x2) => x2 ? x2 > 0 ? "gain" : "loss" : "";
+const dateLabel = (iso2) => iso2 ? (/* @__PURE__ */ new Date(`${iso2}T12:00:00Z`)).toLocaleDateString("en-US", {
+  timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+  year: "numeric"
+}) : "Undated";
+const isSummaryZero = (d2) => d2.pnl === 0 && d2.rows.length === 0;
+function ChallengeBalance({
+  account,
+  snapshots
+}) {
+  if (!/^Tradovate\/LTE\d{6,}$/.test(account)) return null;
+  const rows = snapshots.flatMap(
+    (s) => {
+      var _a2;
+      return ((_a2 = s.challenges) == null ? void 0 : _a2[account]) ? [s.challenges[account]] : [];
+    }
+  );
+  const valid = (v2) => typeof v2 === "number" && Number.isFinite(v2) && v2 > 0;
+  const time = (v2) => valid(v2) && v2 <= Date.now() + 6e4;
+  const b2 = rows.filter((r2) => valid(r2.balance) && time(r2.at)).sort((a2, b22) => (b22.at ?? 0) - (a2.at ?? 0))[0];
+  const f2 = rows.filter((r2) => valid(r2.floor) && time(r2.floorAt)).sort(
+    (a2, b22) => (b22.floor ?? 0) - (a2.floor ?? 0) || (b22.floorAt ?? 0) - (a2.floorAt ?? 0)
+  )[0];
+  const rule = rows.filter((r2) => valid(r2.start) && valid(r2.target) && time(r2.checked)).sort((a2, b22) => (b22.checked ?? 0) - (a2.checked ?? 0))[0];
+  const balance = b2 == null ? void 0 : b2.balance;
+  const start = rule == null ? void 0 : rule.start;
+  const target = rule == null ? void 0 : rule.target;
+  const floor2 = f2 == null ? void 0 : f2.floor;
+  const gain = balance != null && start != null ? balance - start : void 0;
+  const pct2 = gain != null && target ? gain / target * 100 : void 0;
+  const price = (x2) => money(x2).replace(/^\+/, "");
+  const date = (t) => t ? new Date(t).toLocaleString("en-US", {
+    timeZone: "America/New_York",
+    timeZoneName: "short"
+  }) : "Awaiting verification";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { "aria-label": "Challenge balance", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { children: [
+      "Challenge · ",
+      (b2 == null ? void 0 : b2.session) ?? "Awaiting snapshot"
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-metrics", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Challenge balance" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: price(balance) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          "Starting balance ",
+          price(start)
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Profit target" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: price(target) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          gain != null && target ? price(Math.max(0, target - gain)) : "—",
+          " ",
+          "remaining"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Trailing floor" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: price(floor2) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          "Remaining drawdown",
+          " ",
+          balance != null && floor2 != null ? price(balance - floor2) : "—"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Challenge progress" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: pct2 != null ? `${pct2.toFixed(2)}%` : "—" }),
+        pct2 != null && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "progress",
+          {
+            "aria-label": "Challenge progress",
+            value: Math.max(0, Math.min(pct2, 100)),
+            max: "100",
+            style: { width: "100%", accentColor: "#ffd446" }
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          money(gain),
+          " from start"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+      "Settled balance · Last verified ",
+      date(b2 == null ? void 0 : b2.at),
+      " · Floor verified",
+      " ",
+      date(f2 == null ? void 0 : f2.floorAt),
+      " · Excludes open P&L"
+    ] }),
+    !b2 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Waiting for a saved balance from PY 1.8.72 or newer. Journal totals cannot verify your balance." })
+  ] });
+}
+function Metrics({ days, futures }) {
+  const local = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: futures ? "America/New_York" : "UTC",
+    dateStyle: "short",
+    timeStyle: "short",
+    hourCycle: "h23"
+  }).format(/* @__PURE__ */ new Date());
+  const session = /* @__PURE__ */ new Date(`${local.slice(0, 10)}T12:00:00Z`);
+  if (futures) {
+    if (Number(local.slice(11, 13)) >= 18)
+      session.setUTCDate(session.getUTCDate() + 1);
+    while ([0, 6].includes(session.getUTCDay()))
+      session.setUTCDate(session.getUTCDate() + 1);
+  }
+  const date = session.toISOString().slice(0, 10);
+  const today = days.find((d2) => d2.date === date);
+  const known = days.filter((d2) => d2.pnl != null);
+  const values = known.map((d2) => d2.pnl ?? 0);
+  const sum = values.reduce((a2, b2) => a2 + b2, 0);
+  const wins = values.filter((v2) => v2 > 0).length;
+  const latest = known[0];
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-metrics", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Latest P&L" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: tone(latest == null ? void 0 : latest.pnl), children: money(latest == null ? void 0 : latest.pnl) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: latest ? dateLabel(latest.date) : "Awaiting P&L" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Total P&L" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: tone(sum), children: money(values.length ? sum : void 0) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        values.length,
+        " of ",
+        days.length,
+        " days with P&L"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Profitable days" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: values.length ? `${Math.round(100 * wins / values.length)}%` : "—" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        wins,
+        " of ",
+        values.length,
+        " reported days"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: futures ? "Trades this session" : "Closed today" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: (today == null ? void 0 : today.openedTrades) ?? (today == null ? void 0 : today.closed) ?? "—" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        dateLabel(date),
+        " ·",
+        " ",
+        (today == null ? void 0 : today.closed) != null ? `${today.closed} closed` : futures ? "Waiting for fills" : "No saved trades"
+      ] })
+    ] })
+  ] }) });
+}
+function SyncTime({ at }) {
+  const [now2, tick] = reactExports.useState(Date.now);
+  reactExports.useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), 1e3);
+    return () => clearInterval(id);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now2 - at) / 1e3));
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { title: new Date(at).toLocaleString(), children: [
+    "Synced · ",
+    seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m`,
+    " ",
+    "ago"
+  ] });
+}
+function Restore({ account }) {
+  const journal = useJournal();
+  const [message2, report] = reactExports.useState("");
+  const [busy, setBusy] = reactExports.useState(false);
+  const [date, setDate] = reactExports.useState("");
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    " ",
+    account && journal.files && /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { children: "Restore day notes and charts" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Choose a .pyjournal backup for this account and date. Selecting a file uploads its notes and screenshots to your private journal. Fills and P&L stay unchanged." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { children: [
+        "Session date",
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "date",
+            value: date,
+            disabled: busy,
+            onChange: (e) => setDate(e.target.value)
+          }
+        )
+      ] }),
+      " ",
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          disabled: busy || !date,
+          type: "file",
+          accept: ".pyjournal",
+          onChange: async (e) => {
+            var _a2;
+            const file = (_a2 = e.target.files) == null ? void 0 : _a2[0];
+            e.target.value = "";
+            if (!file || !journal.files) return;
+            setBusy(true);
+            try {
+              await restoreNotes(journal.files, account, date, file, report);
+              report("Notes and charts verified");
+              window.dispatchEvent(new Event("py-review-refresh"));
+            } catch {
+              report(
+                "Restore paused. Check account, date and conflicting notes or charts. Existing files are preserved."
+              );
+            } finally {
+              setBusy(false);
+            }
+          }
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("output", { children: message2 })
+    ] })
+  ] });
+}
+function Day({ d: d2, expanded }) {
+  const journal = useJournal();
+  const vOwner = journal.owner;
+  const fills = d2.rows.filter((x2) => x2.row.kind === "order").length;
+  const conflict = d2.reported != null && d2.broker != null && Math.abs(d2.reported - d2.broker) >= 5e-3;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "py-day", open: expanded || void 0, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: dateLabel(d2.date) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        d2.openedTrades != null ? `${d2.openedTrades} opened · ` : "",
+        d2.closed != null ? `${d2.closed} closed · ` : "",
+        fills ? `${fills} fills` : d2.rows.length ? `${d2.rows.length} records` : "No saved fills",
+        d2.note ? " · Note" : "",
+        d2.images.length ? " · Screenshot" : "",
+        conflict ? " · Check totals" : ""
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: tone(d2.pnl), children: money(d2.pnl) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-body", children: [
+      d2.source && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        "Source · ",
+        d2.source,
+        conflict && /* @__PURE__ */ jsxRuntimeExports.jsxs("em", { children: [
+          " ",
+          "· Lucid ",
+          money(d2.reported),
+          " · Broker ",
+          money(d2.broker),
+          ". Counting",
+          " ",
+          d2.source,
+          " only.",
+          " ",
+          d2.source === "Broker" && "The newer broker report covers the last saved fill."
+        ] })
+      ] }),
+      d2.note && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Day notes" }),
+        d2.note.split(
+          /(?=^[A-Za-z]+ \d+ \| \d{1,2}:\d{2} [ap]\.m\. ET \| [^\n]+ \| (?:PASS|Observation only))/m
+        ).map((part) => {
+          const match2 = part.match(
+            /^[A-Za-z]+ \d+ \| (\d{1,2}):(\d{2}) ([ap])\.m\. ET/
+          );
+          const time = match2 ? String(
+            Number(match2[1]) % 12 + (match2[3] === "p" ? 12 : 0)
+          ).padStart(2, "0") + match2[2] : "";
+          const charts = time ? d2.images.filter(
+            (uid) => ["pass", "observation"].some(
+              (kind) => uid.startsWith(
+                [kind, d2.date.replaceAll("-", ""), time, ""].join(
+                  "-"
+                )
+              )
+            )
+          ) : [];
+          const key = String(part.length) + part.slice(0, 95);
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+            time && /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Observation · No execution" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { whiteSpace: "pre-wrap" }, children: part.trim() }),
+            charts.map((uid) => {
+              const file = journal.listing.find(
+                ([n]) => n === `${uid}.image`
+              );
+              return file && journal.files ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Screenshot,
+                {
+                  file,
+                  files: journal.files
+                },
+                uid
+              ) : /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Chart pending sync" }, uid);
+            })
+          ] }, key);
+        })
+      ] }),
+      d2.tags.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: [...new Set(d2.tags)].map((t) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "py-tag", children: t }, t)) }),
+      d2.parts ? d2.parts.map(({ name, session }) => {
+        var _a2;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: name }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            JournalReviews,
+            {
+              day: {
+                ...session,
+                pairs: (_a2 = d2.pairs) == null ? void 0 : _a2.filter((t) => t.account === name)
+              }
+            },
+            vOwner + name + d2.date
+          )
+        ] }, name);
+      }) : /* @__PURE__ */ jsxRuntimeExports.jsx(JournalReviews, { day: d2 }, vOwner + d2.date),
+      d2.rows.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
+          "Execution details · ",
+          d2.rows.length
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "py-scroll", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("tr", { children: [
+            "Time",
+            "Symbol",
+            "Side",
+            "Qty",
+            "Price / levels",
+            "Order type"
+          ].map((label) => /* @__PURE__ */ jsxRuntimeExports.jsx("th", { children: label }, label)) }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: d2.rows.map(({ id, row: r2, stamp: stamp2 }) => {
+            var _a2;
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { title: stamp2, children: [
+                stamp2.slice(11) || "—",
+                r2.timeSource ? "*" : ""
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { children: [
+                r2.symbol || r2.chart || "—",
+                d2.parts && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                  " ",
+                  "·",
+                  " ",
+                  (_a2 = d2.parts.find(
+                    (x2) => x2.session.rows.some((y2) => y2.id === id)
+                  )) == null ? void 0 : _a2.name
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.kind === "pair" ? "Matched" : typeof r2.side === "number" ? r2.side > 0 ? "Long" : "Short" : r2.side || "—" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.qty ?? "—" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.kind === "pair" ? `Buy ${r2.buyPrice} / Sell ${r2.sellPrice}` : [r2.entry ?? r2.price, r2.exit].filter((n) => n != null).join(" → ") || "—" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: r2.orderType ?? "—" })
+            ] }, id);
+          }) })
+        ] }) })
+      ] }),
+      d2.rows.some((x2) => x2.row.timeSource) && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "* Order update time" }),
+      !d2.rows.length && !d2.note && !d2.images.length && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Daily summary only. No fills saved." })
+    ] })
+  ] });
+}
+function Calendar({ days }) {
+  var _a2;
+  const [chosen, setChosen] = reactExports.useState("");
+  const [selected, setSelected] = reactExports.useState("");
+  const month = chosen || ((_a2 = days[0]) == null ? void 0 : _a2.date.slice(0, 7));
+  if (!month) return /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "No dated sessions yet." });
+  const start = /* @__PURE__ */ new Date(`${month}-01T12:00:00Z`);
+  const move = (offset2) => {
+    const next = new Date(start);
+    next.setUTCMonth(start.getUTCMonth() + offset2);
+    setChosen(next.toISOString().slice(0, 7));
+    setSelected("");
+  };
+  const end = new Date(start);
+  end.setUTCMonth(start.getUTCMonth() + 1, 0);
+  const rows = days.filter((d2) => d2.date.startsWith(month));
+  const reported = rows.filter((d2) => d2.pnl != null);
+  const net = reported.reduce((total, d2) => total + (d2.pnl ?? 0), 0);
+  const detail = rows.find((d2) => d2.date === selected);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "py-days py-calendar", "aria-label": "Session calendar", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: start.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: tone(net), children: reported.length ? money(net) : "—" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "month-tools", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        reported.length,
+        " reported ",
+        reported.length === 1 ? "day" : "days"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          "aria-label": "Previous month",
+          onClick: () => move(-1),
+          children: "‹"
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            setChosen("");
+            setSelected("");
+          },
+          children: "Latest"
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", "aria-label": "Next month", onClick: () => move(1), children: "›" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "month-grid", children: [
+      ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: w2 }, w2)),
+      Array.from({ length: end.getUTCDate() }, (_2, i) => {
+        const date = `${month}-${String(i + 1).padStart(2, "0")}`;
+        const row = rows.find((d2) => d2.date === date);
+        const value = row == null ? void 0 : row.pnl;
+        const label = dateLabel(date) + (row ? ` · ${value == null ? "Details" : money(value)}` : "");
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            disabled: !row,
+            "aria-pressed": selected === date,
+            title: label,
+            "aria-label": label,
+            style: i === 0 ? { gridColumnStart: start.getUTCDay() + 1 } : void 0,
+            className: tone(value),
+            onClick: () => setSelected(date === selected ? "" : date),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: i + 1 }),
+              row && /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: value == null ? "Details" : money(value) })
+            ]
+          },
+          date
+        );
+      })
+    ] }),
+    detail && /* @__PURE__ */ jsxRuntimeExports.jsx(Day, { d: detail, expanded: true }, detail.date)
+  ] });
+}
+function SyncedJournal({
+  mode = "journal"
+}) {
+  var _a2;
+  const v2 = useJournal();
+  const groups = reactExports.useMemo(() => sessions(v2.snapshots), [v2.snapshots]);
+  const [picked, setPicked] = reactExports.useState("");
+  const [query, setQuery] = reactExports.useState("");
+  const [month, setMonth] = reactExports.useState("");
+  const key = `py-mode-v2:${v2.owner}`;
+  const storage = typeof localStorage === "undefined" ? sessionStorage : localStorage;
+  const choice = picked || storage.getItem(key) || "auto";
+  const all = choice === "all" || choice === "all-paper";
+  const matched = groups.find((g2) => g2.name === choice);
+  const selected = all ? choice : matched ? choice : "auto";
+  const account = reactExports.useMemo(
+    () => all ? combined(
+      groups.filter(
+        (g2) => choice === "all-paper" || !g2.name.startsWith("Paper Trading/")
+      )
+    ) : matched ?? groups[0],
+    [all, groups, choice, matched]
+  );
+  const days = reactExports.useMemo(() => {
+    const raw = (account == null ? void 0 : account.days) ?? [];
+    const pairs = performanceFor(raw).trades;
+    return raw.map((d2) => ({
+      ...d2,
+      pairs: pairs.filter((t) => t.date === d2.date)
+    }));
+  }, [account]);
+  function choose(value) {
+    storage.setItem(key, value);
+    setPicked(value);
+    setMonth("");
+    setQuery("");
+  }
+  const journal = mode === "journal";
+  const q2 = query.toLowerCase().trim();
+  const match2 = days.filter(
+    (d2) => (!month || d2.date.startsWith(month)) && (!q2 || [
+      d2.date,
+      d2.note,
+      ...d2.tags,
+      ...d2.rows.map((x2) => x2.row.chart || x2.row.symbol || "")
+    ].join(" ").toLowerCase().includes(q2))
+  );
+  const count2 = days.reduce((n, d2) => n + d2.rows.length, 0);
+  const activeDays = reactExports.useMemo(
+    () => days.filter((d2) => !isSummaryZero(d2)),
+    [days]
+  );
+  const visible = journal ? match2 : activeDays.filter((d2) => d2.date);
+  const firstDetail = visible.find(
+    (d2) => d2.rows.length || d2.note || d2.images.length || d2.tags.length
+  ) ?? visible[0];
+  const list = visible;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "py-view", "aria-label": "Profit Yellow journal", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-tools", children: [
+      groups.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "select",
+          {
+            "aria-label": "Account mode",
+            value: all ? "all" : selected === "auto" ? "auto" : "pin",
+            onChange: (e) => choose(
+              e.target.value === "pin" ? (groups.find((g2) => g2.name === (account == null ? void 0 : account.name)) ?? groups[0]).name : e.target.value
+            ),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "auto", children: "Auto · Last traded" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "pin", children: "Pinned account" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "all", children: "All accounts" })
+            ]
+          }
+        ),
+        all ? /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "checkbox",
+              checked: choice === "all-paper",
+              onChange: (e) => choose(e.target.checked ? "all-paper" : "all")
+            }
+          ),
+          " ",
+          "Include paper"
+        ] }) : selected === "auto" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+          account == null ? void 0 : account.name.replace("/", " · "),
+          !((_a2 = groups[0]) == null ? void 0 : _a2.last) ? " · No timed fills" : ""
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "select",
+          {
+            "aria-label": "Account",
+            value: selected,
+            onChange: (e) => choose(e.target.value),
+            children: groups.map((g2) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: g2.name, children: g2.name.replace("/", " · ") }, g2.name))
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "output",
+        {
+          className: v2.issue ? "py-warning" : v2.status === "Synced" ? "gain" : "",
+          children: v2.issue ? (account ? "Showing saved data · " : "") + v2.issue : v2.status === "Link this device" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: v2.link, children: "Link this device" }) : v2.status === "Synced" && v2.lastSync ? /* @__PURE__ */ jsxRuntimeExports.jsx(SyncTime, { at: v2.lastSync }) : v2.status
+        }
+      )
+    ] }),
+    journal && account && !all && v2.files && /* @__PURE__ */ jsxRuntimeExports.jsx(Restore, { account: account.name }, account.name),
+    account ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-stack", children: [
+      mode === "dashboard" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        !all && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          ChallengeBalance,
+          {
+            account: account.name,
+            snapshots: v2.snapshots
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Metrics,
+          {
+            futures: all || account.name.startsWith("Tradovate/"),
+            days: activeDays.filter((d2) => d2.date)
+          }
+        )
+      ] }),
+      mode === "dashboard" && /* @__PURE__ */ jsxRuntimeExports.jsx(Calendar, { days: activeDays.filter((d2) => d2.date) }),
+      mode === "analytics" && /* @__PURE__ */ jsxRuntimeExports.jsx(Performance, { days: activeDays, detail: true }),
+      journal && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-days", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { children: [
+          "Trading days",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+            list.length,
+            " of ",
+            days.length,
+            " sessions · ",
+            count2,
+            " total records"
+          ] })
+        ] }),
+        journal && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-tools", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "search",
+              "aria-label": "Search journal",
+              placeholder: "Search symbols, notes or tags",
+              value: query,
+              onChange: (e) => setQuery(e.target.value)
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "month",
+              "aria-label": "Month",
+              value: month,
+              onChange: (e) => setMonth(e.target.value)
+            }
+          ),
+          (query || month) && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                setMonth("");
+                setQuery("");
+              },
+              children: "Reset"
+            }
+          )
+        ] }),
+        list.map((d2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Day,
+          {
+            d: d2,
+            expanded: d2 === firstDetail && journal
+          },
+          d2.date
+        )),
+        !list.length && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: journal ? "No matching sessions." : "No dated activity yet. See Journal for all records." })
+      ] })
+    ] }, all ? selected : account.name) : v2.issue ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-days", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: v2.owner ? "Waiting for saved sessions" : "Sign in to see your journal" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: v2.owner ? "Open Profit Yellow in Chrome and link this device when prompted." : "Use the same identity on each device to see your trading history." })
     ] })
   ] });
 }
@@ -44391,7 +47245,7 @@ function ThresholdBar({
   threshold,
   hint
 }) {
-  const pct = Math.min(100, Math.max(0, value));
+  const pct2 = Math.min(100, Math.max(0, value));
   const reached = value >= threshold;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-baseline justify-between", children: [
@@ -44407,7 +47261,7 @@ function ThresholdBar({
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       Progress,
       {
-        value: pct,
+        value: pct2,
         className: `h-1.5 ${reached ? "[&>div]:bg-emerald-500" : "[&>div]:bg-sky-500"}`
       }
     ),
@@ -44753,17 +47607,6 @@ function useMonthlyFomoAnalysis(monthStartNs, monthEndNs) {
     enabled: !!actor && !isFetching
   });
 }
-function useDailySummary(dayStartNs) {
-  const { actor, isFetching } = useActor(createActor);
-  return useQuery({
-    queryKey: ["dailySummary", dayStartNs.toString()],
-    queryFn: async () => {
-      if (!actor) return [];
-      return actor.getDailySummary(dayStartNs);
-    },
-    enabled: !!actor && !isFetching
-  });
-}
 function useHasApiToken() {
   const { actor, isFetching } = useActor(createActor);
   return useQuery({
@@ -44819,6 +47662,15 @@ function StatRow({ label, value }) {
   ] });
 }
 function Analytics() {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(SyncedJournal, { mode: "analytics" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "py-extra", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { children: "Manual entries · Self-assessment" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(WebsiteAnalytics, {})
+    ] })
+  ] });
+}
+function WebsiteAnalytics() {
   const [range, setRange] = reactExports.useState("weekly");
   const week = reactExports.useMemo(() => weekBounds(), []);
   const month = reactExports.useMemo(() => monthBounds(), []);
@@ -44850,11 +47702,8 @@ function Analytics() {
   );
   const targetedFixes = useTargetedFixes(targetedBiasTypes);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-4", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "font-display text-2xl font-semibold tracking-tight", children: "Analytics" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Bias signatures, confidence outcomes, and self-assessment." })
-      ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-start justify-between gap-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Bias signatures, confidence outcomes, and self-assessment." }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1 rounded-md border border-border/60 bg-muted/30 p-1", children: ["weekly", "monthly"].map((r2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
         Button,
         {
@@ -45000,168 +47849,27 @@ function Analytics() {
     )
   ] });
 }
-function startOfDayNs(d2 = /* @__PURE__ */ new Date()) {
-  const start = new Date(d2);
-  start.setHours(0, 0, 0, 0);
-  return dateToNs(start.toISOString());
-}
-function pnlTone$1(v2) {
-  if (v2 > 0) return "text-emerald-400";
-  if (v2 < 0) return "text-rose-400";
-  return "text-muted-foreground";
-}
 function Dashboard() {
-  var _a2;
-  const dayStartNs = reactExports.useMemo(() => startOfDayNs(), []);
-  const tradesQuery = useListTrades({ sortBy: "dateDesc" }, 5n, 0n);
-  const dailyQuery = useDailySummary(dayStartNs ?? 0n);
-  const assessmentQuery = useSelfAssessment();
-  const trades = ((_a2 = tradesQuery.data) == null ? void 0 : _a2.items) ?? [];
-  const daily = dailyQuery.data ?? [];
-  const dailyStats = reactExports.useMemo(() => {
-    const count2 = daily.length;
-    const pnl = daily.reduce((s, d2) => s + Number(d2.realizedPnl ?? 0), 0);
-    const wins = daily.filter((d2) => Number(d2.realizedPnl ?? 0) > 0).length;
-    const winRate = count2 > 0 ? wins / count2 * 100 : 0;
-    return { count: count2, pnl, winRate };
-  }, [daily]);
-  const assessment = assessmentQuery.data;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "font-display text-2xl font-semibold tracking-tight", children: "Dashboard" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Today's activity and recent trades." })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-4 sm:grid-cols-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-xs font-medium uppercase tracking-wider text-muted-foreground", children: "Trades today" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-3xl font-semibold tabular-nums", children: dailyStats.count }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-xs font-medium uppercase tracking-wider text-muted-foreground", children: "Daily PnL" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          "p",
-          {
-            className: `font-mono text-3xl font-semibold tabular-nums ${pnlTone$1(dailyStats.pnl)}`,
-            children: [
-              dailyStats.pnl >= 0 ? "+" : "",
-              dailyStats.pnl.toFixed(2)
-            ]
-          }
-        ) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-xs font-medium uppercase tracking-wider text-muted-foreground", children: "Win rate" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-3xl font-semibold tabular-nums", children: [
-          dailyStats.winRate.toFixed(0),
-          "%"
-        ] }) })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-sm font-medium tracking-tight", children: "Recent trades" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Link,
-          {
-            to: "/trades/new",
-            className: "text-xs font-medium text-sky-400 hover:text-sky-300",
-            children: "+ New trade"
-          }
-        )
-      ] }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { children: trades.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex h-32 items-center justify-center text-sm text-muted-foreground", children: [
-        "No trades yet.",
-        " ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Link,
-          {
-            to: "/trades/new",
-            className: "ml-1 text-sky-400 hover:text-sky-300",
-            children: "Add your first trade."
-          }
-        )
-      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "divide-y divide-border/40", children: trades.map((t) => {
-        const pnl = Number(t.realizedPnl ?? 0);
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          Link,
-          {
-            to: "/trades/$tradeId",
-            params: { tradeId: t.id.toString() },
-            className: "flex items-center justify-between py-3 transition-colors hover:bg-muted/20",
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  Badge,
-                  {
-                    variant: "outline",
-                    className: `font-mono text-[10px] uppercase ${t.direction === "long" ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300"}`,
-                    children: t.direction
-                  }
-                ),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-sm font-medium", children: t.symbol }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
-                    "conf ",
-                    Number(t.confidenceRating ?? 0),
-                    " ·",
-                    " ",
-                    t.tradeOrigin
-                  ] })
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "span",
-                {
-                  className: `font-mono text-sm font-semibold tabular-nums ${pnlTone$1(pnl)}`,
-                  children: [
-                    pnl >= 0 ? "+" : "",
-                    pnl.toFixed(2)
-                  ]
-                }
-              )
-            ]
-          },
-          t.id
-        );
-      }) }) })
-    ] }),
-    assessment && /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "border-border/60 bg-card/60 backdrop-blur-sm", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-sm font-medium tracking-tight", children: "Self-assessment snapshot" }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-3", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-4 sm:grid-cols-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Progress to 20" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-lg font-semibold", children: [
-              Number(assessment.progressTo20).toFixed(0),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: " / 20" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Progress to 50" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-lg font-semibold", children: [
-              Number(assessment.progressTo50).toFixed(0),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: " / 50" })
-            ] })
-          ] })
-        ] }),
-        assessment.topBiases && assessment.topBiases.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5", children: assessment.topBiases.map((b2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Badge,
-          {
-            variant: "outline",
-            className: "font-mono text-[10px] uppercase bg-muted/40",
-            children: b2
-          },
-          b2
-        )) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Link,
-          {
-            to: "/analytics",
-            className: "inline-block text-xs font-medium text-sky-400 hover:text-sky-300",
-            children: "View full analytics →"
-          }
-        )
-      ] })
+  const { data } = useListTrades({ sortBy: "dateDesc" }, 5n, 0n);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(SyncedJournal, { mode: "dashboard" }),
+    !!(data == null ? void 0 : data.items.length) && /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "py-extra", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { children: "Recent manual entries" }),
+      data.items.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        Link,
+        {
+          className: "block py-2",
+          to: "/trades/$tradeId",
+          params: { tradeId: t.id.toString() },
+          children: [
+            t.symbol,
+            " ·",
+            " ",
+            new Date(Number(t.entryAtNs) / 1e6).toLocaleDateString()
+          ]
+        },
+        String(t.id)
+      ))
     ] })
   ] });
 }
@@ -48165,7 +50873,7 @@ var Portal$2 = reactExports.forwardRef((props, forwardedRef) => {
   const [mounted, setMounted] = reactExports.useState(false);
   useLayoutEffect2(() => setMounted(true), []);
   const container = containerProp || mounted && ((_a2 = globalThis == null ? void 0 : globalThis.document) == null ? void 0 : _a2.body);
-  return container ? vt.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Primitive.div, { ...portalProps, ref: forwardedRef }), container) : null;
+  return container ? ReactDOM$2.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Primitive.div, { ...portalProps, ref: forwardedRef }), container) : null;
 });
 Portal$2.displayName = PORTAL_NAME$3;
 var useInsertionEffect = React$5[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
@@ -50324,8 +53032,8 @@ const EMOTION_LABELS = {
   [EmotionalState.neutral]: "Neutral"
 };
 const DIRECTION_LABELS = {
-  [Direction.long_]: "Long",
-  [Direction.short_]: "Short"
+  long: "Long",
+  short: "Short"
 };
 function originLabel(origin) {
   return ORIGIN_LABELS[origin] ?? origin;
@@ -50477,7 +53185,7 @@ function Textarea({ className, ...props }) {
     }
   );
 }
-function cleanNumber$1(value) {
+function cleanNumber(value) {
   if (!value) return void 0;
   const parsed = Number(value.replace(/[$,%\s,]/g, ""));
   return Number.isFinite(parsed) ? parsed : void 0;
@@ -50495,32 +53203,38 @@ function parseCsvNotifications(input) {
   const rows = parseCsv(input.trim());
   if (rows.length < 2) return [];
   const [header, ...body] = rows;
-  const indexes = new Map(header.map((name, index2) => [name.trim().toLowerCase(), index2]));
+  const indexes = new Map(
+    header.map((name, index2) => [name.trim().toLowerCase(), index2])
+  );
   const fills = body.flatMap((row) => {
     var _a2, _b2, _c2, _d2, _e2;
     const symbol = (_a2 = row[indexes.get("symbol") ?? -1]) == null ? void 0 : _a2.trim();
     const occurredAt = (_b2 = row[indexes.get("time") ?? -1]) == null ? void 0 : _b2.trim();
     const title = ((_c2 = row[indexes.get("title") ?? -1]) == null ? void 0 : _c2.trim()) ?? "";
     const text = ((_d2 = row[indexes.get("text") ?? -1]) == null ? void 0 : _d2.trim()) ?? "";
-    const match2 = text.match(/\b(Buy|Sell)\s+([\d.]+)\s+at\s+([\d,]+(?:\.\d+)?)/i);
+    const match2 = text.match(
+      /\b(Buy|Sell)\s+([\d.]+)\s+at\s+([\d,]+(?:\.\d+)?)/i
+    );
     const orderId = (_e2 = title.match(/\((\d+)\)/)) == null ? void 0 : _e2[1];
     if (!symbol || !occurredAt || !match2 || !/executed/i.test(title)) return [];
     const side = match2[1].toLowerCase();
-    const size2 = cleanNumber$1(match2[2]);
-    const price = cleanNumber$1(match2[3]);
+    const size2 = cleanNumber(match2[2]);
+    const price = cleanNumber(match2[3]);
     if (!size2 || price === void 0) return [];
-    return [{
-      symbol,
-      side,
-      orderType: title.replace(/\s+on\s+.*$/i, "").replace(/\s+executed/i, "").trim() || "Order",
-      size: size2,
-      price,
-      status: "filled",
-      occurredAt,
-      orderId,
-      raw: [title, text].join(" - "),
-      source: "csv"
-    }];
+    return [
+      {
+        symbol,
+        side,
+        orderType: title.replace(/\s+on\s+.*$/i, "").replace(/\s+executed/i, "").trim() || "Order",
+        size: size2,
+        price,
+        status: "filled",
+        occurredAt,
+        orderId,
+        raw: [title, text].join(" - "),
+        source: "csv"
+      }
+    ];
   });
   return fillsToTrades(fills);
 }
@@ -50536,15 +53250,14 @@ function parsePastedTradingPanel(input) {
     }
     const orderLine = lines[index2 + 2] ?? "";
     const orderParts = orderLine.split(/\s+/);
-    const numericParts = orderParts.map((part) => cleanNumber$1(part)).filter((value) => value !== void 0);
+    const numericParts = orderParts.map((part) => cleanNumber(part)).filter((value) => value !== void 0);
     const orderType = orderLine.replace(/[\d.\s]+/g, " ").trim() || "Order";
     const size2 = numericParts[0];
-    numericParts[1];
     if (!size2) continue;
     let cursor = index2 + 3;
     const prices = [];
     while (cursor < lines.length) {
-      const value = cleanNumber$1(lines[cursor]);
+      const value = cleanNumber(lines[cursor]);
       if (value === void 0) break;
       prices.push(value);
       cursor += 1;
@@ -50553,7 +53266,9 @@ function parsePastedTradingPanel(input) {
     const detail = lines[cursor + 1] ?? "";
     const detailParts = detail.split(/\t+/).map((part) => part.trim());
     const occurredAt = detailParts.find((part) => /^\d{4}-\d{2}-\d{2}/.test(part)) ?? "";
-    const linkedOrderId = detailParts.find((part) => /^[A-Z0-9._:-]+:\d+$/i.test(part));
+    const linkedOrderId = detailParts.find(
+      (part) => /^[A-Z0-9._:-]+:\d+$/i.test(part)
+    );
     const orderId = detailParts.find((part) => /^\d{6,}$/.test(part));
     const pnl = pnlFromDetailParts(detailParts);
     const price = prices.at(-1);
@@ -50578,7 +53293,9 @@ function parsePastedTradingPanel(input) {
 }
 function pnlFromDetailParts(parts) {
   var _a2;
-  const numeric = parts.map((part) => ({ raw: part, value: cleanNumber$1(part) })).filter((part) => part.value !== void 0);
+  const numeric = parts.map((part) => ({ raw: part, value: cleanNumber(part) })).filter(
+    (part) => part.value !== void 0
+  );
   const withoutIds = numeric.filter(
     (part) => !/^\d{6,}$/.test(part.raw) && !/^\d{4}-\d{2}-\d{2}/.test(part.raw)
   );
@@ -50589,7 +53306,9 @@ function fillsToTrades(fills) {
   var _a2, _b2;
   const positions = /* @__PURE__ */ new Map();
   const trades = [];
-  const sorted = [...fills].filter((fill) => fill.status === "filled").sort((a2, b2) => Date.parse(a2.occurredAt.replace(" ", "T")) - Date.parse(b2.occurredAt.replace(" ", "T")));
+  const sorted = [...fills].filter((fill) => fill.status === "filled").sort(
+    (a2, b2) => Date.parse(a2.occurredAt.replace(" ", "T")) - Date.parse(b2.occurredAt.replace(" ", "T"))
+  );
   const used = /* @__PURE__ */ new Set();
   for (const close of sorted) {
     const linkedOrderId = (_a2 = close.linkedOrderId) == null ? void 0 : _a2.split(":").pop();
@@ -50603,7 +53322,14 @@ function fillsToTrades(fills) {
     used.add(entry);
     used.add(close);
     trades.push({
-      id: makeId([close.symbol, entry.occurredAt, close.occurredAt, entry.orderId, close.orderId, entry.size]),
+      id: makeId([
+        close.symbol,
+        entry.occurredAt,
+        close.occurredAt,
+        entry.orderId,
+        close.orderId,
+        entry.size
+      ]),
       symbol: close.symbol,
       direction: directionFor(entry.side),
       entryOrderType: entry.orderType,
@@ -50629,7 +53355,13 @@ function fillsToTrades(fills) {
         continue;
       }
       trades.push({
-        id: makeId([fill.symbol, fill.occurredAt, fill.orderId, fill.side, fill.size]),
+        id: makeId([
+          fill.symbol,
+          fill.occurredAt,
+          fill.orderId,
+          fill.side,
+          fill.size
+        ]),
         symbol: fill.symbol,
         direction: directionFor(fill.side),
         entryOrderType: fill.orderType,
@@ -50671,7 +53403,14 @@ function fillsToTrades(fills) {
     }
     const closeSize = Math.min(open.remaining, fill.size);
     trades.push({
-      id: makeId([fill.symbol, open.openedAt, fill.occurredAt, open.orderId, fill.orderId, closeSize]),
+      id: makeId([
+        fill.symbol,
+        open.openedAt,
+        fill.occurredAt,
+        open.orderId,
+        fill.orderId,
+        closeSize
+      ]),
       symbol: fill.symbol,
       direction: open.direction,
       entryOrderType: open.orderType,
@@ -50694,7 +53433,13 @@ function fillsToTrades(fills) {
   }
   for (const open of positions.values()) {
     trades.push({
-      id: makeId([open.symbol, open.openedAt, open.orderId, open.direction, open.remaining]),
+      id: makeId([
+        open.symbol,
+        open.openedAt,
+        open.orderId,
+        open.direction,
+        open.remaining
+      ]),
       symbol: open.symbol,
       direction: open.direction,
       entryOrderType: open.orderType,
@@ -50747,282 +53492,6 @@ function parseCsv(input) {
   rows.push(row);
   return rows.filter((items) => items.some((item) => item.trim().length > 0));
 }
-var jt = (n) => {
-  switch (n) {
-    case "success":
-      return ee;
-    case "info":
-      return ae;
-    case "warning":
-      return oe;
-    case "error":
-      return se;
-    default:
-      return null;
-  }
-}, te = Array(12).fill(0), Yt = ({ visible: n, className: e }) => React$4.createElement("div", { className: ["sonner-loading-wrapper", e].filter(Boolean).join(" "), "data-visible": n }, React$4.createElement("div", { className: "sonner-spinner" }, te.map((t, a2) => React$4.createElement("div", { className: "sonner-loading-bar", key: `spinner-bar-${a2}` })))), ee = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z", clipRule: "evenodd" })), oe = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z", clipRule: "evenodd" })), ae = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z", clipRule: "evenodd" })), se = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React$4.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z", clipRule: "evenodd" })), Ot = React$4.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }, React$4.createElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }), React$4.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }));
-var Ft = () => {
-  let [n, e] = React$4.useState(document.hidden);
-  return React$4.useEffect(() => {
-    let t = () => {
-      e(document.hidden);
-    };
-    return document.addEventListener("visibilitychange", t), () => window.removeEventListener("visibilitychange", t);
-  }, []), n;
-};
-var bt = 1, yt = class {
-  constructor() {
-    this.subscribe = (e) => (this.subscribers.push(e), () => {
-      let t = this.subscribers.indexOf(e);
-      this.subscribers.splice(t, 1);
-    });
-    this.publish = (e) => {
-      this.subscribers.forEach((t) => t(e));
-    };
-    this.addToast = (e) => {
-      this.publish(e), this.toasts = [...this.toasts, e];
-    };
-    this.create = (e) => {
-      var S2;
-      let { message: t, ...a2 } = e, u2 = typeof (e == null ? void 0 : e.id) == "number" || ((S2 = e.id) == null ? void 0 : S2.length) > 0 ? e.id : bt++, f2 = this.toasts.find((g2) => g2.id === u2), w2 = e.dismissible === void 0 ? true : e.dismissible;
-      return this.dismissedToasts.has(u2) && this.dismissedToasts.delete(u2), f2 ? this.toasts = this.toasts.map((g2) => g2.id === u2 ? (this.publish({ ...g2, ...e, id: u2, title: t }), { ...g2, ...e, id: u2, dismissible: w2, title: t }) : g2) : this.addToast({ title: t, ...a2, dismissible: w2, id: u2 }), u2;
-    };
-    this.dismiss = (e) => (this.dismissedToasts.add(e), e || this.toasts.forEach((t) => {
-      this.subscribers.forEach((a2) => a2({ id: t.id, dismiss: true }));
-    }), this.subscribers.forEach((t) => t({ id: e, dismiss: true })), e);
-    this.message = (e, t) => this.create({ ...t, message: e });
-    this.error = (e, t) => this.create({ ...t, message: e, type: "error" });
-    this.success = (e, t) => this.create({ ...t, type: "success", message: e });
-    this.info = (e, t) => this.create({ ...t, type: "info", message: e });
-    this.warning = (e, t) => this.create({ ...t, type: "warning", message: e });
-    this.loading = (e, t) => this.create({ ...t, type: "loading", message: e });
-    this.promise = (e, t) => {
-      if (!t) return;
-      let a2;
-      t.loading !== void 0 && (a2 = this.create({ ...t, promise: e, type: "loading", message: t.loading, description: typeof t.description != "function" ? t.description : void 0 }));
-      let u2 = e instanceof Promise ? e : e(), f2 = a2 !== void 0, w2, S2 = u2.then(async (i) => {
-        if (w2 = ["resolve", i], React$4.isValidElement(i)) f2 = false, this.create({ id: a2, type: "default", message: i });
-        else if (ie(i) && !i.ok) {
-          f2 = false;
-          let T2 = typeof t.error == "function" ? await t.error(`HTTP error! status: ${i.status}`) : t.error, F2 = typeof t.description == "function" ? await t.description(`HTTP error! status: ${i.status}`) : t.description;
-          this.create({ id: a2, type: "error", message: T2, description: F2 });
-        } else if (t.success !== void 0) {
-          f2 = false;
-          let T2 = typeof t.success == "function" ? await t.success(i) : t.success, F2 = typeof t.description == "function" ? await t.description(i) : t.description;
-          this.create({ id: a2, type: "success", message: T2, description: F2 });
-        }
-      }).catch(async (i) => {
-        if (w2 = ["reject", i], t.error !== void 0) {
-          f2 = false;
-          let D = typeof t.error == "function" ? await t.error(i) : t.error, T2 = typeof t.description == "function" ? await t.description(i) : t.description;
-          this.create({ id: a2, type: "error", message: D, description: T2 });
-        }
-      }).finally(() => {
-        var i;
-        f2 && (this.dismiss(a2), a2 = void 0), (i = t.finally) == null || i.call(t);
-      }), g2 = () => new Promise((i, D) => S2.then(() => w2[0] === "reject" ? D(w2[1]) : i(w2[1])).catch(D));
-      return typeof a2 != "string" && typeof a2 != "number" ? { unwrap: g2 } : Object.assign(a2, { unwrap: g2 });
-    };
-    this.custom = (e, t) => {
-      let a2 = (t == null ? void 0 : t.id) || bt++;
-      return this.create({ jsx: e(a2), id: a2, ...t }), a2;
-    };
-    this.getActiveToasts = () => this.toasts.filter((e) => !this.dismissedToasts.has(e.id));
-    this.subscribers = [], this.toasts = [], this.dismissedToasts = /* @__PURE__ */ new Set();
-  }
-}, v = new yt(), ne = (n, e) => {
-  let t = (e == null ? void 0 : e.id) || bt++;
-  return v.addToast({ title: n, ...e, id: t }), t;
-}, ie = (n) => n && typeof n == "object" && "ok" in n && typeof n.ok == "boolean" && "status" in n && typeof n.status == "number", le = ne, ce = () => v.toasts, de = () => v.getActiveToasts(), ue = Object.assign(le, { success: v.success, info: v.info, warning: v.warning, error: v.error, custom: v.custom, message: v.message, promise: v.promise, dismiss: v.dismiss, loading: v.loading }, { getHistory: ce, getToasts: de });
-function wt(n, { insertAt: e } = {}) {
-  if (typeof document == "undefined") return;
-  let t = document.head || document.getElementsByTagName("head")[0], a2 = document.createElement("style");
-  a2.type = "text/css", e === "top" && t.firstChild ? t.insertBefore(a2, t.firstChild) : t.appendChild(a2), a2.styleSheet ? a2.styleSheet.cssText = n : a2.appendChild(document.createTextNode(n));
-}
-wt(`:where(html[dir="ltr"]),:where([data-sonner-toaster][dir="ltr"]){--toast-icon-margin-start: -3px;--toast-icon-margin-end: 4px;--toast-svg-margin-start: -1px;--toast-svg-margin-end: 0px;--toast-button-margin-start: auto;--toast-button-margin-end: 0;--toast-close-button-start: 0;--toast-close-button-end: unset;--toast-close-button-transform: translate(-35%, -35%)}:where(html[dir="rtl"]),:where([data-sonner-toaster][dir="rtl"]){--toast-icon-margin-start: 4px;--toast-icon-margin-end: -3px;--toast-svg-margin-start: 0px;--toast-svg-margin-end: -1px;--toast-button-margin-start: 0;--toast-button-margin-end: auto;--toast-close-button-start: unset;--toast-close-button-end: 0;--toast-close-button-transform: translate(35%, -35%)}:where([data-sonner-toaster]){position:fixed;width:var(--width);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;--gray1: hsl(0, 0%, 99%);--gray2: hsl(0, 0%, 97.3%);--gray3: hsl(0, 0%, 95.1%);--gray4: hsl(0, 0%, 93%);--gray5: hsl(0, 0%, 90.9%);--gray6: hsl(0, 0%, 88.7%);--gray7: hsl(0, 0%, 85.8%);--gray8: hsl(0, 0%, 78%);--gray9: hsl(0, 0%, 56.1%);--gray10: hsl(0, 0%, 52.3%);--gray11: hsl(0, 0%, 43.5%);--gray12: hsl(0, 0%, 9%);--border-radius: 8px;box-sizing:border-box;padding:0;margin:0;list-style:none;outline:none;z-index:999999999;transition:transform .4s ease}:where([data-sonner-toaster][data-lifted="true"]){transform:translateY(-10px)}@media (hover: none) and (pointer: coarse){:where([data-sonner-toaster][data-lifted="true"]){transform:none}}:where([data-sonner-toaster][data-x-position="right"]){right:var(--offset-right)}:where([data-sonner-toaster][data-x-position="left"]){left:var(--offset-left)}:where([data-sonner-toaster][data-x-position="center"]){left:50%;transform:translate(-50%)}:where([data-sonner-toaster][data-y-position="top"]){top:var(--offset-top)}:where([data-sonner-toaster][data-y-position="bottom"]){bottom:var(--offset-bottom)}:where([data-sonner-toast]){--y: translateY(100%);--lift-amount: calc(var(--lift) * var(--gap));z-index:var(--z-index);position:absolute;opacity:0;transform:var(--y);filter:blur(0);touch-action:none;transition:transform .4s,opacity .4s,height .4s,box-shadow .2s;box-sizing:border-box;outline:none;overflow-wrap:anywhere}:where([data-sonner-toast][data-styled="true"]){padding:16px;background:var(--normal-bg);border:1px solid var(--normal-border);color:var(--normal-text);border-radius:var(--border-radius);box-shadow:0 4px 12px #0000001a;width:var(--width);font-size:13px;display:flex;align-items:center;gap:6px}:where([data-sonner-toast]:focus-visible){box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast][data-y-position="top"]){top:0;--y: translateY(-100%);--lift: 1;--lift-amount: calc(1 * var(--gap))}:where([data-sonner-toast][data-y-position="bottom"]){bottom:0;--y: translateY(100%);--lift: -1;--lift-amount: calc(var(--lift) * var(--gap))}:where([data-sonner-toast]) :where([data-description]){font-weight:400;line-height:1.4;color:inherit}:where([data-sonner-toast]) :where([data-title]){font-weight:500;line-height:1.5;color:inherit}:where([data-sonner-toast]) :where([data-icon]){display:flex;height:16px;width:16px;position:relative;justify-content:flex-start;align-items:center;flex-shrink:0;margin-left:var(--toast-icon-margin-start);margin-right:var(--toast-icon-margin-end)}:where([data-sonner-toast][data-promise="true"]) :where([data-icon])>svg{opacity:0;transform:scale(.8);transform-origin:center;animation:sonner-fade-in .3s ease forwards}:where([data-sonner-toast]) :where([data-icon])>*{flex-shrink:0}:where([data-sonner-toast]) :where([data-icon]) svg{margin-left:var(--toast-svg-margin-start);margin-right:var(--toast-svg-margin-end)}:where([data-sonner-toast]) :where([data-content]){display:flex;flex-direction:column;gap:2px}[data-sonner-toast][data-styled=true] [data-button]{border-radius:4px;padding-left:8px;padding-right:8px;height:24px;font-size:12px;color:var(--normal-bg);background:var(--normal-text);margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end);border:none;cursor:pointer;outline:none;display:flex;align-items:center;flex-shrink:0;transition:opacity .4s,box-shadow .2s}:where([data-sonner-toast]) :where([data-button]):focus-visible{box-shadow:0 0 0 2px #0006}:where([data-sonner-toast]) :where([data-button]):first-of-type{margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end)}:where([data-sonner-toast]) :where([data-cancel]){color:var(--normal-text);background:rgba(0,0,0,.08)}:where([data-sonner-toast][data-theme="dark"]) :where([data-cancel]){background:rgba(255,255,255,.3)}:where([data-sonner-toast]) :where([data-close-button]){position:absolute;left:var(--toast-close-button-start);right:var(--toast-close-button-end);top:0;height:20px;width:20px;display:flex;justify-content:center;align-items:center;padding:0;color:var(--gray12);border:1px solid var(--gray4);transform:var(--toast-close-button-transform);border-radius:50%;cursor:pointer;z-index:1;transition:opacity .1s,background .2s,border-color .2s}[data-sonner-toast] [data-close-button]{background:var(--gray1)}:where([data-sonner-toast]) :where([data-close-button]):focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast]) :where([data-disabled="true"]){cursor:not-allowed}:where([data-sonner-toast]):hover :where([data-close-button]):hover{background:var(--gray2);border-color:var(--gray5)}:where([data-sonner-toast][data-swiping="true"]):before{content:"";position:absolute;left:-50%;right:-50%;height:100%;z-index:-1}:where([data-sonner-toast][data-y-position="top"][data-swiping="true"]):before{bottom:50%;transform:scaleY(3) translateY(50%)}:where([data-sonner-toast][data-y-position="bottom"][data-swiping="true"]):before{top:50%;transform:scaleY(3) translateY(-50%)}:where([data-sonner-toast][data-swiping="false"][data-removed="true"]):before{content:"";position:absolute;inset:0;transform:scaleY(2)}:where([data-sonner-toast]):after{content:"";position:absolute;left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}:where([data-sonner-toast][data-mounted="true"]){--y: translateY(0);opacity:1}:where([data-sonner-toast][data-expanded="false"][data-front="false"]){--scale: var(--toasts-before) * .05 + 1;--y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}:where([data-sonner-toast])>*{transition:opacity .4s}:where([data-sonner-toast][data-expanded="false"][data-front="false"][data-styled="true"])>*{opacity:0}:where([data-sonner-toast][data-visible="false"]){opacity:0;pointer-events:none}:where([data-sonner-toast][data-mounted="true"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}:where([data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"]){--y: translateY(calc(var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"]){--y: translateY(40%);opacity:0;transition:transform .5s,opacity .2s}:where([data-sonner-toast][data-removed="true"][data-front="false"]):before{height:calc(var(--initial-height) + 20%)}[data-sonner-toast][data-swiping=true]{transform:var(--y) translateY(var(--swipe-amount-y, 0px)) translate(var(--swipe-amount-x, 0px));transition:none}[data-sonner-toast][data-swiped=true]{user-select:none}[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],[data-sonner-toast][data-swipe-out=true][data-y-position=top]{animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:forwards}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{animation-name:swipe-out-left}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{animation-name:swipe-out-right}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{animation-name:swipe-out-up}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{animation-name:swipe-out-down}@keyframes swipe-out-left{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) - 100%));opacity:0}}@keyframes swipe-out-right{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) + 100%));opacity:0}}@keyframes swipe-out-up{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}@keyframes swipe-out-down{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}@media (max-width: 600px){[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);left:var(--mobile-offset-left);width:100%}[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}[data-sonner-toaster] [data-sonner-toast]{left:0;right:0;width:calc(100% - var(--mobile-offset-left) * 2)}[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);right:var(--mobile-offset-right);transform:none}}[data-sonner-toaster][data-theme=light]{--normal-bg: #fff;--normal-border: var(--gray4);--normal-text: var(--gray12);--success-bg: hsl(143, 85%, 96%);--success-border: hsl(145, 92%, 91%);--success-text: hsl(140, 100%, 27%);--info-bg: hsl(208, 100%, 97%);--info-border: hsl(221, 91%, 91%);--info-text: hsl(210, 92%, 45%);--warning-bg: hsl(49, 100%, 97%);--warning-border: hsl(49, 91%, 91%);--warning-text: hsl(31, 92%, 45%);--error-bg: hsl(359, 100%, 97%);--error-border: hsl(359, 100%, 94%);--error-text: hsl(360, 100%, 45%)}[data-sonner-toaster][data-theme=light] [data-sonner-toast][data-invert=true]{--normal-bg: #000;--normal-border: hsl(0, 0%, 20%);--normal-text: var(--gray1)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast][data-invert=true]{--normal-bg: #fff;--normal-border: var(--gray3);--normal-text: var(--gray12)}[data-sonner-toaster][data-theme=dark]{--normal-bg: #000;--normal-bg-hover: hsl(0, 0%, 12%);--normal-border: hsl(0, 0%, 20%);--normal-border-hover: hsl(0, 0%, 25%);--normal-text: var(--gray1);--success-bg: hsl(150, 100%, 6%);--success-border: hsl(147, 100%, 12%);--success-text: hsl(150, 86%, 65%);--info-bg: hsl(215, 100%, 6%);--info-border: hsl(223, 100%, 12%);--info-text: hsl(216, 87%, 65%);--warning-bg: hsl(64, 100%, 6%);--warning-border: hsl(60, 100%, 12%);--warning-text: hsl(46, 87%, 65%);--error-bg: hsl(358, 76%, 10%);--error-border: hsl(357, 89%, 16%);--error-text: hsl(358, 100%, 81%)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]{background:var(--normal-bg);border-color:var(--normal-border);color:var(--normal-text)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]:hover{background:var(--normal-bg-hover);border-color:var(--normal-border-hover)}[data-rich-colors=true][data-sonner-toast][data-type=success],[data-rich-colors=true][data-sonner-toast][data-type=success] [data-close-button]{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}[data-rich-colors=true][data-sonner-toast][data-type=info],[data-rich-colors=true][data-sonner-toast][data-type=info] [data-close-button]{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}[data-rich-colors=true][data-sonner-toast][data-type=warning],[data-rich-colors=true][data-sonner-toast][data-type=warning] [data-close-button]{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}[data-rich-colors=true][data-sonner-toast][data-type=error],[data-rich-colors=true][data-sonner-toast][data-type=error] [data-close-button]{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text)}.sonner-loading-wrapper{--size: 16px;height:var(--size);width:var(--size);position:absolute;inset:0;z-index:10}.sonner-loading-wrapper[data-visible=false]{transform-origin:center;animation:sonner-fade-out .2s ease forwards}.sonner-spinner{position:relative;top:50%;left:50%;height:var(--size);width:var(--size)}.sonner-loading-bar{animation:sonner-spin 1.2s linear infinite;background:var(--gray11);border-radius:6px;height:8%;left:-10%;position:absolute;top:-3.9%;width:24%}.sonner-loading-bar:nth-child(1){animation-delay:-1.2s;transform:rotate(.0001deg) translate(146%)}.sonner-loading-bar:nth-child(2){animation-delay:-1.1s;transform:rotate(30deg) translate(146%)}.sonner-loading-bar:nth-child(3){animation-delay:-1s;transform:rotate(60deg) translate(146%)}.sonner-loading-bar:nth-child(4){animation-delay:-.9s;transform:rotate(90deg) translate(146%)}.sonner-loading-bar:nth-child(5){animation-delay:-.8s;transform:rotate(120deg) translate(146%)}.sonner-loading-bar:nth-child(6){animation-delay:-.7s;transform:rotate(150deg) translate(146%)}.sonner-loading-bar:nth-child(7){animation-delay:-.6s;transform:rotate(180deg) translate(146%)}.sonner-loading-bar:nth-child(8){animation-delay:-.5s;transform:rotate(210deg) translate(146%)}.sonner-loading-bar:nth-child(9){animation-delay:-.4s;transform:rotate(240deg) translate(146%)}.sonner-loading-bar:nth-child(10){animation-delay:-.3s;transform:rotate(270deg) translate(146%)}.sonner-loading-bar:nth-child(11){animation-delay:-.2s;transform:rotate(300deg) translate(146%)}.sonner-loading-bar:nth-child(12){animation-delay:-.1s;transform:rotate(330deg) translate(146%)}@keyframes sonner-fade-in{0%{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes sonner-fade-out{0%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}@keyframes sonner-spin{0%{opacity:1}to{opacity:.15}}@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*,.sonner-loading-bar{transition:none!important;animation:none!important}}.sonner-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center;transition:opacity .2s,transform .2s}.sonner-loader[data-visible=false]{opacity:0;transform:scale(.8) translate(-50%,-50%)}
-`);
-function tt(n) {
-  return n.label !== void 0;
-}
-var pe = 3, me = "32px", ge = "16px", Wt = 4e3, he = 356, be = 14, ye = 20, we = 200;
-function M(...n) {
-  return n.filter(Boolean).join(" ");
-}
-function xe(n) {
-  let [e, t] = n.split("-"), a2 = [];
-  return e && a2.push(e), t && a2.push(t), a2;
-}
-var ve = (n) => {
-  var Dt, Pt, Nt, Bt, Ct, kt, It, Mt, Ht, At, Lt;
-  let { invert: e, toast: t, unstyled: a2, interacting: u2, setHeights: f2, visibleToasts: w2, heights: S2, index: g2, toasts: i, expanded: D, removeToast: T2, defaultRichColors: F2, closeButton: et2, style: ut2, cancelButtonStyle: ft2, actionButtonStyle: l2, className: ot2 = "", descriptionClassName: at = "", duration: X2, position: st2, gap: pt, loadingIcon: rt2, expandByDefault: B2, classNames: s, icons: P2, closeButtonAriaLabel: nt2 = "Close toast", pauseWhenPageIsHidden: it2 } = n, [Y2, C2] = React$4.useState(null), [lt, J2] = React$4.useState(null), [W2, H2] = React$4.useState(false), [A, mt] = React$4.useState(false), [L2, z2] = React$4.useState(false), [ct2, d2] = React$4.useState(false), [h2, y2] = React$4.useState(false), [R2, j2] = React$4.useState(0), [p2, _2] = React$4.useState(0), O2 = React$4.useRef(t.duration || X2 || Wt), G2 = React$4.useRef(null), k2 = React$4.useRef(null), Vt = g2 === 0, Ut = g2 + 1 <= w2, N2 = t.type, V2 = t.dismissible !== false, Kt = t.className || "", Xt = t.descriptionClassName || "", dt = React$4.useMemo(() => S2.findIndex((r2) => r2.toastId === t.id) || 0, [S2, t.id]), Jt = React$4.useMemo(() => {
-    var r2;
-    return (r2 = t.closeButton) != null ? r2 : et2;
-  }, [t.closeButton, et2]), Tt = React$4.useMemo(() => t.duration || X2 || Wt, [t.duration, X2]), gt2 = React$4.useRef(0), U2 = React$4.useRef(0), St = React$4.useRef(0), K2 = React$4.useRef(null), [Gt, Qt] = st2.split("-"), Rt = React$4.useMemo(() => S2.reduce((r2, m2, c2) => c2 >= dt ? r2 : r2 + m2.height, 0), [S2, dt]), Et = Ft(), qt = t.invert || e, ht = N2 === "loading";
-  U2.current = React$4.useMemo(() => dt * pt + Rt, [dt, Rt]), React$4.useEffect(() => {
-    O2.current = Tt;
-  }, [Tt]), React$4.useEffect(() => {
-    H2(true);
-  }, []), React$4.useEffect(() => {
-    let r2 = k2.current;
-    if (r2) {
-      let m2 = r2.getBoundingClientRect().height;
-      return _2(m2), f2((c2) => [{ toastId: t.id, height: m2, position: t.position }, ...c2]), () => f2((c2) => c2.filter((b2) => b2.toastId !== t.id));
-    }
-  }, [f2, t.id]), React$4.useLayoutEffect(() => {
-    if (!W2) return;
-    let r2 = k2.current, m2 = r2.style.height;
-    r2.style.height = "auto";
-    let c2 = r2.getBoundingClientRect().height;
-    r2.style.height = m2, _2(c2), f2((b2) => b2.find((x2) => x2.toastId === t.id) ? b2.map((x2) => x2.toastId === t.id ? { ...x2, height: c2 } : x2) : [{ toastId: t.id, height: c2, position: t.position }, ...b2]);
-  }, [W2, t.title, t.description, f2, t.id]);
-  let $2 = React$4.useCallback(() => {
-    mt(true), j2(U2.current), f2((r2) => r2.filter((m2) => m2.toastId !== t.id)), setTimeout(() => {
-      T2(t);
-    }, we);
-  }, [t, T2, f2, U2]);
-  React$4.useEffect(() => {
-    if (t.promise && N2 === "loading" || t.duration === 1 / 0 || t.type === "loading") return;
-    let r2;
-    return D || u2 || it2 && Et ? (() => {
-      if (St.current < gt2.current) {
-        let b2 = (/* @__PURE__ */ new Date()).getTime() - gt2.current;
-        O2.current = O2.current - b2;
-      }
-      St.current = (/* @__PURE__ */ new Date()).getTime();
-    })() : (() => {
-      O2.current !== 1 / 0 && (gt2.current = (/* @__PURE__ */ new Date()).getTime(), r2 = setTimeout(() => {
-        var b2;
-        (b2 = t.onAutoClose) == null || b2.call(t, t), $2();
-      }, O2.current));
-    })(), () => clearTimeout(r2);
-  }, [D, u2, t, N2, it2, Et, $2]), React$4.useEffect(() => {
-    t.delete && $2();
-  }, [$2, t.delete]);
-  function Zt() {
-    var r2, m2, c2;
-    return P2 != null && P2.loading ? React$4.createElement("div", { className: M(s == null ? void 0 : s.loader, (r2 = t == null ? void 0 : t.classNames) == null ? void 0 : r2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, P2.loading) : rt2 ? React$4.createElement("div", { className: M(s == null ? void 0 : s.loader, (m2 = t == null ? void 0 : t.classNames) == null ? void 0 : m2.loader, "sonner-loader"), "data-visible": N2 === "loading" }, rt2) : React$4.createElement(Yt, { className: M(s == null ? void 0 : s.loader, (c2 = t == null ? void 0 : t.classNames) == null ? void 0 : c2.loader), visible: N2 === "loading" });
-  }
-  return React$4.createElement("li", { tabIndex: 0, ref: k2, className: M(ot2, Kt, s == null ? void 0 : s.toast, (Dt = t == null ? void 0 : t.classNames) == null ? void 0 : Dt.toast, s == null ? void 0 : s.default, s == null ? void 0 : s[N2], (Pt = t == null ? void 0 : t.classNames) == null ? void 0 : Pt[N2]), "data-sonner-toast": "", "data-rich-colors": (Nt = t.richColors) != null ? Nt : F2, "data-styled": !(t.jsx || t.unstyled || a2), "data-mounted": W2, "data-promise": !!t.promise, "data-swiped": h2, "data-removed": A, "data-visible": Ut, "data-y-position": Gt, "data-x-position": Qt, "data-index": g2, "data-front": Vt, "data-swiping": L2, "data-dismissible": V2, "data-type": N2, "data-invert": qt, "data-swipe-out": ct2, "data-swipe-direction": lt, "data-expanded": !!(D || B2 && W2), style: { "--index": g2, "--toasts-before": g2, "--z-index": i.length - g2, "--offset": `${A ? R2 : U2.current}px`, "--initial-height": B2 ? "auto" : `${p2}px`, ...ut2, ...t.style }, onDragEnd: () => {
-    z2(false), C2(null), K2.current = null;
-  }, onPointerDown: (r2) => {
-    ht || !V2 || (G2.current = /* @__PURE__ */ new Date(), j2(U2.current), r2.target.setPointerCapture(r2.pointerId), r2.target.tagName !== "BUTTON" && (z2(true), K2.current = { x: r2.clientX, y: r2.clientY }));
-  }, onPointerUp: () => {
-    var x2, Q2, q2, Z2;
-    if (ct2 || !V2) return;
-    K2.current = null;
-    let r2 = Number(((x2 = k2.current) == null ? void 0 : x2.style.getPropertyValue("--swipe-amount-x").replace("px", "")) || 0), m2 = Number(((Q2 = k2.current) == null ? void 0 : Q2.style.getPropertyValue("--swipe-amount-y").replace("px", "")) || 0), c2 = (/* @__PURE__ */ new Date()).getTime() - ((q2 = G2.current) == null ? void 0 : q2.getTime()), b2 = Y2 === "x" ? r2 : m2, I = Math.abs(b2) / c2;
-    if (Math.abs(b2) >= ye || I > 0.11) {
-      j2(U2.current), (Z2 = t.onDismiss) == null || Z2.call(t, t), J2(Y2 === "x" ? r2 > 0 ? "right" : "left" : m2 > 0 ? "down" : "up"), $2(), d2(true), y2(false);
-      return;
-    }
-    z2(false), C2(null);
-  }, onPointerMove: (r2) => {
-    var Q2, q2, Z2, zt;
-    if (!K2.current || !V2 || ((Q2 = window.getSelection()) == null ? void 0 : Q2.toString().length) > 0) return;
-    let c2 = r2.clientY - K2.current.y, b2 = r2.clientX - K2.current.x, I = (q2 = n.swipeDirections) != null ? q2 : xe(st2);
-    !Y2 && (Math.abs(b2) > 1 || Math.abs(c2) > 1) && C2(Math.abs(b2) > Math.abs(c2) ? "x" : "y");
-    let x2 = { x: 0, y: 0 };
-    Y2 === "y" ? (I.includes("top") || I.includes("bottom")) && (I.includes("top") && c2 < 0 || I.includes("bottom") && c2 > 0) && (x2.y = c2) : Y2 === "x" && (I.includes("left") || I.includes("right")) && (I.includes("left") && b2 < 0 || I.includes("right") && b2 > 0) && (x2.x = b2), (Math.abs(x2.x) > 0 || Math.abs(x2.y) > 0) && y2(true), (Z2 = k2.current) == null || Z2.style.setProperty("--swipe-amount-x", `${x2.x}px`), (zt = k2.current) == null || zt.style.setProperty("--swipe-amount-y", `${x2.y}px`);
-  } }, Jt && !t.jsx ? React$4.createElement("button", { "aria-label": nt2, "data-disabled": ht, "data-close-button": true, onClick: ht || !V2 ? () => {
-  } : () => {
-    var r2;
-    $2(), (r2 = t.onDismiss) == null || r2.call(t, t);
-  }, className: M(s == null ? void 0 : s.closeButton, (Bt = t == null ? void 0 : t.classNames) == null ? void 0 : Bt.closeButton) }, (Ct = P2 == null ? void 0 : P2.close) != null ? Ct : Ot) : null, t.jsx || reactExports.isValidElement(t.title) ? t.jsx ? t.jsx : typeof t.title == "function" ? t.title() : t.title : React$4.createElement(React$4.Fragment, null, N2 || t.icon || t.promise ? React$4.createElement("div", { "data-icon": "", className: M(s == null ? void 0 : s.icon, (kt = t == null ? void 0 : t.classNames) == null ? void 0 : kt.icon) }, t.promise || t.type === "loading" && !t.icon ? t.icon || Zt() : null, t.type !== "loading" ? t.icon || (P2 == null ? void 0 : P2[N2]) || jt(N2) : null) : null, React$4.createElement("div", { "data-content": "", className: M(s == null ? void 0 : s.content, (It = t == null ? void 0 : t.classNames) == null ? void 0 : It.content) }, React$4.createElement("div", { "data-title": "", className: M(s == null ? void 0 : s.title, (Mt = t == null ? void 0 : t.classNames) == null ? void 0 : Mt.title) }, typeof t.title == "function" ? t.title() : t.title), t.description ? React$4.createElement("div", { "data-description": "", className: M(at, Xt, s == null ? void 0 : s.description, (Ht = t == null ? void 0 : t.classNames) == null ? void 0 : Ht.description) }, typeof t.description == "function" ? t.description() : t.description) : null), reactExports.isValidElement(t.cancel) ? t.cancel : t.cancel && tt(t.cancel) ? React$4.createElement("button", { "data-button": true, "data-cancel": true, style: t.cancelButtonStyle || ft2, onClick: (r2) => {
-    var m2, c2;
-    tt(t.cancel) && V2 && ((c2 = (m2 = t.cancel).onClick) == null || c2.call(m2, r2), $2());
-  }, className: M(s == null ? void 0 : s.cancelButton, (At = t == null ? void 0 : t.classNames) == null ? void 0 : At.cancelButton) }, t.cancel.label) : null, reactExports.isValidElement(t.action) ? t.action : t.action && tt(t.action) ? React$4.createElement("button", { "data-button": true, "data-action": true, style: t.actionButtonStyle || l2, onClick: (r2) => {
-    var m2, c2;
-    tt(t.action) && ((c2 = (m2 = t.action).onClick) == null || c2.call(m2, r2), !r2.defaultPrevented && $2());
-  }, className: M(s == null ? void 0 : s.actionButton, (Lt = t == null ? void 0 : t.classNames) == null ? void 0 : Lt.actionButton) }, t.action.label) : null));
-};
-function _t() {
-  if (typeof window == "undefined" || typeof document == "undefined") return "ltr";
-  let n = document.documentElement.getAttribute("dir");
-  return n === "auto" || !n ? window.getComputedStyle(document.documentElement).direction : n;
-}
-function Te(n, e) {
-  let t = {};
-  return [n, e].forEach((a2, u2) => {
-    let f2 = u2 === 1, w2 = f2 ? "--mobile-offset" : "--offset", S2 = f2 ? ge : me;
-    function g2(i) {
-      ["top", "right", "bottom", "left"].forEach((D) => {
-        t[`${w2}-${D}`] = typeof i == "number" ? `${i}px` : i;
-      });
-    }
-    typeof a2 == "number" || typeof a2 == "string" ? g2(a2) : typeof a2 == "object" ? ["top", "right", "bottom", "left"].forEach((i) => {
-      a2[i] === void 0 ? t[`${w2}-${i}`] = S2 : t[`${w2}-${i}`] = typeof a2[i] == "number" ? `${a2[i]}px` : a2[i];
-    }) : g2(S2);
-  }), t;
-}
-reactExports.forwardRef(function(e, t) {
-  let { invert: a2, position: u2 = "bottom-right", hotkey: f2 = ["altKey", "KeyT"], expand: w2, closeButton: S2, className: g2, offset: i, mobileOffset: D, theme: T2 = "light", richColors: F2, duration: et2, style: ut2, visibleToasts: ft2 = pe, toastOptions: l2, dir: ot2 = _t(), gap: at = be, loadingIcon: X2, icons: st2, containerAriaLabel: pt = "Notifications", pauseWhenPageIsHidden: rt2 } = e, [B2, s] = React$4.useState([]), P2 = React$4.useMemo(() => Array.from(new Set([u2].concat(B2.filter((d2) => d2.position).map((d2) => d2.position)))), [B2, u2]), [nt2, it2] = React$4.useState([]), [Y2, C2] = React$4.useState(false), [lt, J2] = React$4.useState(false), [W2, H2] = React$4.useState(T2 !== "system" ? T2 : typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), A = React$4.useRef(null), mt = f2.join("+").replace(/Key/g, "").replace(/Digit/g, ""), L2 = React$4.useRef(null), z2 = React$4.useRef(false), ct2 = React$4.useCallback((d2) => {
-    s((h2) => {
-      var y2;
-      return (y2 = h2.find((R2) => R2.id === d2.id)) != null && y2.delete || v.dismiss(d2.id), h2.filter(({ id: R2 }) => R2 !== d2.id);
-    });
-  }, []);
-  return React$4.useEffect(() => v.subscribe((d2) => {
-    if (d2.dismiss) {
-      s((h2) => h2.map((y2) => y2.id === d2.id ? { ...y2, delete: true } : y2));
-      return;
-    }
-    setTimeout(() => {
-      vt.flushSync(() => {
-        s((h2) => {
-          let y2 = h2.findIndex((R2) => R2.id === d2.id);
-          return y2 !== -1 ? [...h2.slice(0, y2), { ...h2[y2], ...d2 }, ...h2.slice(y2 + 1)] : [d2, ...h2];
-        });
-      });
-    });
-  }), []), React$4.useEffect(() => {
-    if (T2 !== "system") {
-      H2(T2);
-      return;
-    }
-    if (T2 === "system" && (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? H2("dark") : H2("light")), typeof window == "undefined") return;
-    let d2 = window.matchMedia("(prefers-color-scheme: dark)");
-    try {
-      d2.addEventListener("change", ({ matches: h2 }) => {
-        H2(h2 ? "dark" : "light");
-      });
-    } catch (h2) {
-      d2.addListener(({ matches: y2 }) => {
-        try {
-          H2(y2 ? "dark" : "light");
-        } catch (R2) {
-          console.error(R2);
-        }
-      });
-    }
-  }, [T2]), React$4.useEffect(() => {
-    B2.length <= 1 && C2(false);
-  }, [B2]), React$4.useEffect(() => {
-    let d2 = (h2) => {
-      var R2, j2;
-      f2.every((p2) => h2[p2] || h2.code === p2) && (C2(true), (R2 = A.current) == null || R2.focus()), h2.code === "Escape" && (document.activeElement === A.current || (j2 = A.current) != null && j2.contains(document.activeElement)) && C2(false);
-    };
-    return document.addEventListener("keydown", d2), () => document.removeEventListener("keydown", d2);
-  }, [f2]), React$4.useEffect(() => {
-    if (A.current) return () => {
-      L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null, z2.current = false);
-    };
-  }, [A.current]), React$4.createElement("section", { ref: t, "aria-label": `${pt} ${mt}`, tabIndex: -1, "aria-live": "polite", "aria-relevant": "additions text", "aria-atomic": "false", suppressHydrationWarning: true }, P2.map((d2, h2) => {
-    var j2;
-    let [y2, R2] = d2.split("-");
-    return B2.length ? React$4.createElement("ol", { key: d2, dir: ot2 === "auto" ? _t() : ot2, tabIndex: -1, ref: A, className: g2, "data-sonner-toaster": true, "data-theme": W2, "data-y-position": y2, "data-lifted": Y2 && B2.length > 1 && !w2, "data-x-position": R2, style: { "--front-toast-height": `${((j2 = nt2[0]) == null ? void 0 : j2.height) || 0}px`, "--width": `${he}px`, "--gap": `${at}px`, ...ut2, ...Te(i, D) }, onBlur: (p2) => {
-      z2.current && !p2.currentTarget.contains(p2.relatedTarget) && (z2.current = false, L2.current && (L2.current.focus({ preventScroll: true }), L2.current = null));
-    }, onFocus: (p2) => {
-      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || z2.current || (z2.current = true, L2.current = p2.relatedTarget);
-    }, onMouseEnter: () => C2(true), onMouseMove: () => C2(true), onMouseLeave: () => {
-      lt || C2(false);
-    }, onDragEnd: () => C2(false), onPointerDown: (p2) => {
-      p2.target instanceof HTMLElement && p2.target.dataset.dismissible === "false" || J2(true);
-    }, onPointerUp: () => J2(false) }, B2.filter((p2) => !p2.position && h2 === 0 || p2.position === d2).map((p2, _2) => {
-      var O2, G2;
-      return React$4.createElement(ve, { key: p2.id, icons: st2, index: _2, toast: p2, defaultRichColors: F2, duration: (O2 = l2 == null ? void 0 : l2.duration) != null ? O2 : et2, className: l2 == null ? void 0 : l2.className, descriptionClassName: l2 == null ? void 0 : l2.descriptionClassName, invert: a2, visibleToasts: ft2, closeButton: (G2 = l2 == null ? void 0 : l2.closeButton) != null ? G2 : S2, interacting: lt, position: d2, style: l2 == null ? void 0 : l2.style, unstyled: l2 == null ? void 0 : l2.unstyled, classNames: l2 == null ? void 0 : l2.classNames, cancelButtonStyle: l2 == null ? void 0 : l2.cancelButtonStyle, actionButtonStyle: l2 == null ? void 0 : l2.actionButtonStyle, removeToast: ct2, toasts: B2.filter((k2) => k2.position == p2.position), heights: nt2.filter((k2) => k2.position == p2.position), setHeights: it2, expandByDefault: w2, gap: at, loadingIcon: X2, expanded: Y2, pauseWhenPageIsHidden: rt2, swipeDirections: e.swipeDirections });
-    })) : null;
-  }));
-});
 function nsFromDateTime(value) {
   const normalized = value.includes("T") ? value : value.replace(" ", "T");
   const ms2 = Date.parse(normalized);
@@ -51122,7 +53591,7 @@ function TradeImportPanel() {
     /* @__PURE__ */ jsxRuntimeExports.jsx(CardHeader, { className: "pb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { className: "text-sm font-semibold", children: "Import broker executions to drafts" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-xs text-muted-foreground", children: "Upload a TradingView notification CSV or paste broker panel rows here. Caffeine owns execution matching; the extension only captures charts and voice notes." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-xs text-muted-foreground", children: "Upload a TradingView notification CSV or paste broker panel rows here to review entries before saving." })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap gap-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -51138,13 +53607,22 @@ function TradeImportPanel() {
             }
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { type: "button", size: "sm", variant: "outline", onClick: () => {
-          var _a2;
-          return (_a2 = fileRef.current) == null ? void 0 : _a2.click();
-        }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { className: "size-4" }),
-          "CSV"
-        ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Button,
+          {
+            type: "button",
+            size: "sm",
+            variant: "outline",
+            onClick: () => {
+              var _a2;
+              return (_a2 = fileRef.current) == null ? void 0 : _a2.click();
+            },
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { className: "size-4" }),
+              "CSV"
+            ]
+          }
+        )
       ] })
     ] }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-3", children: [
@@ -51158,7 +53636,16 @@ function TradeImportPanel() {
             placeholder: "Paste copied TradingView broker panel rows here..."
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", variant: "secondary", onClick: parseText, disabled: !rawText.trim(), children: "Parse text" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Button,
+          {
+            type: "button",
+            variant: "secondary",
+            onClick: parseText,
+            disabled: !rawText.trim(),
+            children: "Parse text"
+          }
+        )
       ] }),
       rows.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground", children: [
@@ -51166,18 +53653,46 @@ function TradeImportPanel() {
             rows.length,
             " filled execution",
             rows.length === 1 ? "" : "s",
-            " from ",
+            " ",
+            "from ",
             sourceLabel
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", variant: "ghost", onClick: () => setSelected(new Set(rows.map((row) => row.id))), children: "Select all" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { type: "button", size: "sm", variant: "ghost", onClick: () => setSelected(/* @__PURE__ */ new Set()), children: "Clear" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { type: "button", size: "sm", onClick: createSelectedDrafts, disabled: selectedRows.length === 0 || createTrade.isPending, children: [
-              "Create ",
-              selectedRows.length,
-              " draft",
-              selectedRows.length === 1 ? "" : "s"
-            ] })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Button,
+              {
+                type: "button",
+                size: "sm",
+                variant: "ghost",
+                onClick: () => setSelected(new Set(rows.map((row) => row.id))),
+                children: "Select all"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Button,
+              {
+                type: "button",
+                size: "sm",
+                variant: "ghost",
+                onClick: () => setSelected(/* @__PURE__ */ new Set()),
+                children: "Clear"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              Button,
+              {
+                type: "button",
+                size: "sm",
+                onClick: createSelectedDrafts,
+                disabled: selectedRows.length === 0 || createTrade.isPending,
+                children: [
+                  "Create ",
+                  selectedRows.length,
+                  " draft",
+                  selectedRows.length === 1 ? "" : "s"
+                ]
+              }
+            )
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-hidden rounded-md border border-border", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "w-full text-left text-xs", children: [
@@ -51213,208 +53728,6 @@ function TradeImportPanel() {
         ] }) })
       ] })
     ] })
-  ] });
-}
-async function journalFiles(identity) {
-  const config = await loadConfig();
-  const agent = HttpAgent.createSync({ identity, host: config.backend_host });
-  return Actor.createActor(({ IDL: IDL2 }) => {
-    const t = IDL2.Text, n = IDL2.Nat, b2 = IDL2.Vec(IDL2.Nat8);
-    return IDL2.Service({
-      pyList: IDL2.Func([], [IDL2.Vec(IDL2.Tuple(t, t, n))], ["query"]),
-      pyRead: IDL2.Func([t, t, n], [b2], ["query"]),
-      pyChunk: IDL2.Func([t, t, n, b2], [], []),
-      pyCommit: IDL2.Func([t, t, t, n], [], []),
-      pyRemoveImage: IDL2.Func([t, t], [], [])
-    });
-  }, { agent, canisterId: config.backend_canister_id });
-}
-async function loadFile(files, [name, version, count2]) {
-  const parts = [];
-  for (let i = 0; i < Number(count2); i++) parts.push(Uint8Array.from(await files.pyRead(name, version, BigInt(i))).buffer);
-  return new Blob(parts);
-}
-async function fileRequest(files, op, args) {
-  const [name, version, index2, data] = args.map(String);
-  if (op === "list") return (await files.pyList()).map(([n, v2, c2]) => [n, v2, Number(c2)]);
-  if (!/^(device-[a-zA-Z0-9-]+\.json|[a-zA-Z0-9-]+\.image)$/.test(name)) throw Error("Invalid journal file");
-  switch (op) {
-    case "read": {
-      const bytes = await files.pyRead(name, version, BigInt(index2));
-      let raw = "";
-      for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.slice(i, i + 8192));
-      return btoa(raw);
-    }
-    case "chunk":
-      return files.pyChunk(name, version, BigInt(index2), Uint8Array.from(atob(data), (c2) => c2.charCodeAt(0)));
-    case "commit":
-      return files.pyCommit(name, version, index2, BigInt(data));
-    case "remove":
-      return files.pyRemoveImage(name, version);
-    default:
-      throw Error("Unknown journal operation");
-  }
-}
-function renderEntries(snapshots) {
-  var _a2;
-  const records = /* @__PURE__ */ new Map(), fields = /* @__PURE__ */ new Map(), images = /* @__PURE__ */ new Map();
-  for (const s of snapshots) {
-    for (const [account, rows] of s.trades) {
-      if (account.startsWith("py-connections/")) continue;
-      for (const r2 of Object.values(rows)) {
-        if (r2 && (r2.key || r2.id)) records.set(JSON.stringify([account, r2.key ?? r2.id]), { account: account.slice(account.indexOf("/") + 1), row: r2 });
-      }
-    }
-    for (const [key, row] of Object.entries(s.fields)) {
-      const old = fields.get(key);
-      if (!old || row.time > old.time || row.time === old.time && row.device > old.device) fields.set(key, row);
-    }
-    for (const [uid, row] of Object.entries(s.images)) if (!((_a2 = images.get(uid)) == null ? void 0 : _a2.deleted)) images.set(uid, row);
-  }
-  return { records, fields, images };
-}
-const initial = { owner: "", status: "Sign in to sync", snapshots: [], listing: [], link: () => {
-} };
-const JournalContext = reactExports.createContext(initial);
-function JournalSync({ children }) {
-  const { identity } = useInternetIdentity();
-  const owner = (identity == null ? void 0 : identity.getPrincipal().toText()) ?? "";
-  const [view, setView] = reactExports.useState(initial);
-  reactExports.useEffect(() => {
-    if (!identity || owner === "2vxsx-fae") return;
-    let active = true, loading = false;
-    const cloud = journalFiles(identity);
-    const cache = /* @__PURE__ */ new Map();
-    function send(message2) {
-      if (active) window.postMessage({ source: "py-website", message: message2 }, location.origin);
-    }
-    function update(changes) {
-      if (active) setView((v2) => ({ ...v2, ...changes }));
-    }
-    setView({ ...initial, owner, status: "Checking extension connection", link: () => send({ type: "sync", link: true, owner }) });
-    async function refresh() {
-      var _a2;
-      if (loading) return;
-      loading = true;
-      try {
-        const files = await cloud, listing = await files.pyList(), snapshots = [];
-        for (const file of listing.filter(([name]) => name.endsWith(".json"))) {
-          const [name, version] = file;
-          if (((_a2 = cache.get(name)) == null ? void 0 : _a2.version) !== version) cache.set(name, { version, snapshot: JSON.parse(await (await loadFile(files, file)).text()) });
-          snapshots.push(cache.get(name).snapshot);
-        }
-        update({ files, listing, snapshots });
-      } catch (e) {
-        update({ status: "Journal unavailable · " + String(e) });
-      } finally {
-        loading = false;
-      }
-    }
-    async function receive(event) {
-      var _a2;
-      if (!active || event.origin !== location.origin || event.source !== window || ((_a2 = event.data) == null ? void 0 : _a2.source) !== "py-extension") return;
-      const m2 = event.data.message;
-      if (m2.type === "status") {
-        update({ status: m2.state });
-        if (m2.state === "Synced") void refresh();
-      } else if (m2.type === "call" && m2.owner === owner) {
-        try {
-          const value = await fileRequest(await cloud, m2.op, m2.args);
-          send({ type: "reply", id: m2.id, value });
-        } catch (e) {
-          send({ type: "reply", id: m2.id, error: String(e) });
-        }
-      }
-    }
-    window.addEventListener("message", receive);
-    function poll() {
-      send({ type: "sync", owner });
-    }
-    poll();
-    void refresh();
-    const timer = setInterval(poll, 5e3), reload = setInterval(refresh, 2e4);
-    const notice = setTimeout(() => {
-      if (active) setView((v2) => v2.status === "Checking extension connection" ? { ...v2, status: "No sync response yet. Check that Profit Yellow is enabled for this site." } : v2);
-    }, 15e3);
-    return () => {
-      active = false;
-      clearTimeout(notice);
-      clearInterval(timer);
-      clearInterval(reload);
-      window.removeEventListener("message", receive);
-    };
-  }, [identity, owner]);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(JournalContext.Provider, { value: view.owner === owner ? view : initial, children });
-}
-function Screenshot({ file, files }) {
-  const [url, setUrl] = reactExports.useState(""), [error, setError] = reactExports.useState("");
-  reactExports.useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
-  return url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: url, alt: "Trading journal screenshot", className: "max-h-80 rounded" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: async () => {
-    try {
-      setUrl(URL.createObjectURL(await loadFile(files, file)));
-    } catch {
-      setError("Could not load screenshot");
-    }
-  }, children: error || "View screenshot" });
-}
-function SyncedJournal() {
-  const v2 = reactExports.useContext(JournalContext), { records, fields, images } = renderEntries(v2.snapshots);
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-2 rounded border p-4", "aria-label": "Synced Profit Yellow journal", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold", children: "Profit Yellow sync" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", children: v2.status }),
-    v2.status === "Link this device" && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "underline", onClick: v2.link, children: "Link this device and sync its saved journal" }),
-    !!records.size && /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { open: true, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
-        records.size,
-        " ",
-        records.size === 1 ? "journal record" : "journal records"
-      ] }),
-      Array.from(records, ([key, { account, row: r2 }]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-        account,
-        " · ",
-        r2.time || r2.sold || (r2.closed ? new Date(r2.closed).toLocaleString() : ""),
-        " · ",
-        r2.chart || r2.symbol,
-        " · ",
-        typeof r2.side === "number" ? r2.side > 0 ? "Long" : "Short" : r2.side,
-        " ",
-        r2.qty,
-        " · ",
-        [r2.entry ?? r2.price ?? r2.buyPrice, r2.exit ?? r2.sellPrice].filter((x2) => x2 != null).join(" → "),
-        " ",
-        r2.pnl != null ? " · P&L $" + r2.pnl : ""
-      ] }, key))
-    ] }),
-    Array.from(fields, ([key, row]) => {
-      const [path, date] = JSON.parse(key);
-      const [prefix2, ...parts] = path.split("/");
-      const body = parts.join("/").replace(/\/tags$/, "");
-      let label = body;
-      try {
-        const value = JSON.parse(body);
-        label = Array.isArray(value) ? value.join(" · ") : body;
-      } catch {
-      }
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-        label,
-        " ",
-        date,
-        " · ",
-        prefix2 === "py-day-note" ? path.endsWith("/tags") ? "Tags" : "Note" : "Daily P&L",
-        " · ",
-        row.value
-      ] }, key);
-    }),
-    Array.from(images, ([uid, image]) => {
-      const file = v2.listing.find(([name]) => name === uid + ".image");
-      return !image.deleted && file && v2.files ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        image.entry.slice("py-day-note/".length),
-        " · ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Screenshot, { files: v2.files, file })
-      ] }, uid) : null;
-    })
   ] });
 }
 function ShareLinkButton({
@@ -51513,8 +53826,8 @@ function startOfWeek(date, options) {
   const defaultOptions2 = getDefaultOptions();
   const weekStartsOn = (options == null ? void 0 : options.weekStartsOn) ?? ((_b2 = (_a2 = options == null ? void 0 : options.locale) == null ? void 0 : _a2.options) == null ? void 0 : _b2.weekStartsOn) ?? defaultOptions2.weekStartsOn ?? ((_d2 = (_c2 = defaultOptions2.locale) == null ? void 0 : _c2.options) == null ? void 0 : _d2.weekStartsOn) ?? 0;
   const _date2 = toDate(date);
-  const day = _date2.getDay();
-  const diff = (day < weekStartsOn ? 7 : 0) + day - weekStartsOn;
+  const day2 = _date2.getDay();
+  const diff = (day2 < weekStartsOn ? 7 : 0) + day2 - weekStartsOn;
   _date2.setDate(_date2.getDate() - diff);
   _date2.setHours(0, 0, 0, 0);
   return _date2;
@@ -52972,7 +55285,9 @@ function TradeList({
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             TradeListHeader,
             {
-              allSelected: trades.every((trade) => selectedIds.has(trade.id.toString())),
+              allSelected: trades.every(
+                (trade) => selectedIds.has(trade.id.toString())
+              ),
               onToggleAll: onSelectedIdsChange ? () => {
                 const next = new Set(selectedIds);
                 const allSelected = trades.every(
@@ -53223,19 +55538,31 @@ function Journal() {
   function archiveSelected() {
     writeBins({
       archived: /* @__PURE__ */ new Set([...localBins.archived, ...selectedVisibleIds]),
-      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)))
+      trashed: new Set(
+        [...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id))
+      )
     });
   }
   function trashSelected() {
     writeBins({
-      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
+      archived: new Set(
+        [...localBins.archived].filter(
+          (id) => !selectedVisibleIds.includes(id)
+        )
+      ),
       trashed: /* @__PURE__ */ new Set([...localBins.trashed, ...selectedVisibleIds])
     });
   }
   function restoreSelected() {
     writeBins({
-      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
-      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)))
+      archived: new Set(
+        [...localBins.archived].filter(
+          (id) => !selectedVisibleIds.includes(id)
+        )
+      ),
+      trashed: new Set(
+        [...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id))
+      )
     });
   }
   async function deleteSelectedForever() {
@@ -53243,84 +55570,156 @@ function Journal() {
       await deleteTrade.mutateAsync(BigInt(id));
     }
     writeBins({
-      archived: new Set([...localBins.archived].filter((id) => !selectedVisibleIds.includes(id))),
-      trashed: new Set([...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id)))
+      archived: new Set(
+        [...localBins.archived].filter(
+          (id) => !selectedVisibleIds.includes(id)
+        )
+      ),
+      trashed: new Set(
+        [...localBins.trashed].filter((id) => !selectedVisibleIds.includes(id))
+      )
     });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 animate-fade-in", "data-ocid": "journal.page", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(SyncedJournal, {}),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-end justify-between gap-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-xl font-semibold tracking-tight", children: "Trade journal" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground text-sm", children: "Search, filter, and review every entry. Views are shareable via URL." })
-    ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(TradeImportPanel, {}),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      TradeFilters,
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "details",
       {
-        values: filterValues,
-        onChange: handleChange,
-        onReset: handleReset
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: ["active", "archive", "trash"].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          onClick: () => setView(item),
-          className: `rounded-md px-3 py-1.5 text-xs font-medium transition-smooth ${view === item ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`,
-          children: item === "active" ? "Active" : item === "archive" ? "Archive" : "Trash"
-        },
-        item
-      )) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs text-muted-foreground", children: [
-          selectedVisibleIds.length,
-          " selected"
-        ] }),
-        view === "active" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: archiveSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Archive, { className: "size-3.5" }),
-            " Archive"
+        className: "py-extra",
+        open: merged.view === "archive" || merged.view === "trash" || !!merged.q || void 0,
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("summary", { children: [
+            "Manual entries & CSV import",
+            " ",
+            (data == null ? void 0 : data.total) ? ` · ${String(data.total)}` : ""
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: trashSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
-            " Trash"
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(TradeImportPanel, {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              TradeFilters,
+              {
+                values: filterValues,
+                onChange: handleChange,
+                onReset: handleReset
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: ["active", "archive", "trash"].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setView(item),
+                  className: `rounded-md px-3 py-1.5 text-xs font-medium transition-smooth ${view === item ? "bg-primary text-primary-foreground" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`,
+                  children: item === "active" ? "Active" : item === "archive" ? "Archive" : "Trash"
+                },
+                item
+              )) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs text-muted-foreground", children: [
+                  selectedVisibleIds.length,
+                  " selected"
+                ] }),
+                view === "active" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: selectedVisibleIds.length === 0,
+                      onClick: archiveSelected,
+                      className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40",
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(Archive, { className: "size-3.5" }),
+                        " Archive"
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: selectedVisibleIds.length === 0,
+                      onClick: trashSelected,
+                      className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40",
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
+                        " Trash"
+                      ]
+                    }
+                  )
+                ] }),
+                view === "archive" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: selectedVisibleIds.length === 0,
+                      onClick: restoreSelected,
+                      className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40",
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "size-3.5" }),
+                        " Restore"
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: selectedVisibleIds.length === 0,
+                      onClick: trashSelected,
+                      className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40",
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
+                        " Move to trash"
+                      ]
+                    }
+                  )
+                ] }),
+                view === "trash" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: selectedVisibleIds.length === 0,
+                      onClick: restoreSelected,
+                      className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40",
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "size-3.5" }),
+                        " Restore"
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: selectedVisibleIds.length === 0 || deleteTrade.isPending,
+                      onClick: deleteSelectedForever,
+                      className: "inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40",
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
+                        " Delete forever"
+                      ]
+                    }
+                  )
+                ] })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              TradeList,
+              {
+                trades: visibleTrades,
+                isLoading,
+                isError,
+                total: data == null ? void 0 : data.total,
+                offset: offset2,
+                limit,
+                selectedIds,
+                onSelectedIdsChange: setSelectedIds
+              }
+            )
           ] })
-        ] }),
-        view === "archive" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: restoreSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "size-3.5" }),
-            " Restore"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: trashSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
-            " Move to trash"
-          ] })
-        ] }),
-        view === "trash" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0, onClick: restoreSelected, className: "inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs disabled:opacity-40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "size-3.5" }),
-            " Restore"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", disabled: selectedVisibleIds.length === 0 || deleteTrade.isPending, onClick: deleteSelectedForever, className: "inline-flex items-center gap-1 rounded-md bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "size-3.5" }),
-            " Delete forever"
-          ] })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      TradeList,
-      {
-        trades: visibleTrades,
-        isLoading,
-        isError,
-        total: data == null ? void 0 : data.total,
-        offset: offset2,
-        limit,
-        selectedIds,
-        onSelectedIdsChange: setSelectedIds
+        ]
       }
     )
   ] });
@@ -55648,10 +58047,7 @@ function NewTrade() {
     }
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mx-auto max-w-3xl space-y-6", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "font-display text-2xl font-semibold tracking-tight", children: "New Trade" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Capture the thesis, confidence, and counter-thesis before entry." })
-    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Manual trades stay separate from synced results." }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(TradeForm, { onSubmit, submitting: createTrade.isPending })
   ] });
 }
@@ -55736,208 +58132,185 @@ function Settings() {
     }
   })();
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mx-auto max-w-3xl space-y-6 p-6", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-semibold tracking-tight", children: "Settings" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Manage your Chrome extension API token, voice routing key, and capture endpoint." })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { "data-ocid": "settings.api_token.card", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { children: "API Token" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardDescription, { children: "Use this token to authenticate captures sent from your Chrome extension. Keep it private — anyone with this token can post captures to your journal." })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: "Status:" }),
-          checkingToken ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: "Checking…" }) : hasToken ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-emerald-500", children: "Token active" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-amber-500", children: "No token issued" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { children: "Journal sync" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(CardDescription, { children: "Sign in with the same identity on both computers. Open Journal in Chrome and link each device once. Keep the site open to sync trades, notes, tags and screenshots. Manual entries stay separate." })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "py-extra", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { children: "Optional chart capture and API token" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { "data-ocid": "settings.api_token.card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { children: "API Token" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(CardDescription, { children: "Use this token to authenticate captures sent from your Chrome extension. Keep it private — anyone with this token can post captures to your journal." })
         ] }),
-        token && revealed ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Input,
-              {
-                readOnly: true,
-                value: token,
-                className: "font-mono text-xs",
-                "aria-label": "API token",
-                "data-ocid": "settings.api_token.input"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Button,
-              {
-                type: "button",
-                onClick: handleCopy,
-                variant: "secondary",
-                "data-ocid": "settings.api_token.copy_button",
-                children: copied ? "Copied" : "Copy"
-              }
-            )
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: "Status:" }),
+            checkingToken ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: "Checking…" }) : hasToken ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-emerald-500", children: "Token active" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-amber-500", children: "No token issued" })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Copy this token now. For security, it is only shown once after generation." })
-        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2", children: hasToken ? /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Button,
-          {
-            type: "button",
-            onClick: handleRegenerate,
-            disabled: regenerate.isPending,
-            "data-ocid": "settings.api_token.regenerate_button",
-            children: regenerate.isPending ? "Regenerating…" : "Regenerate token"
-          }
-        ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Button,
-          {
-            type: "button",
-            onClick: handleGenerate,
-            disabled: generate.isPending,
-            "data-ocid": "settings.api_token.generate_button",
-            children: generate.isPending ? "Generating…" : "Generate token"
-          }
-        ) }),
-        (generate.isError || regenerate.isError) && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive", children: "Failed to issue token. Please try again." })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { "data-ocid": "settings.openai_key.card", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(CardTitle, { className: "flex items-center gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { className: "size-4 text-muted-foreground" }),
-          "OpenAI API Key"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(CardDescription, { children: [
-          "Powers the universal mic's voice-to-field routing. Your spoken trade notes are transcribed with",
-          " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "font-mono", children: "whisper-1" }),
-          " and routed to",
-          " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "font-mono", children: VOICE_ROUTING_MODEL }),
-          " to extract trade-form fields. Use a free or low-cost OpenAI key. The key is stored only in this browser and never sent anywhere except OpenAI."
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "label",
-            {
-              htmlFor: "openai-api-key",
-              className: "text-xs uppercase tracking-wide text-muted-foreground",
-              children: "API key"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex-1", children: [
+          token && revealed ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 Input,
                 {
-                  id: "openai-api-key",
-                  type: showKey ? "text" : "password",
-                  value: apiKey,
-                  onChange: (e) => {
-                    setApiKey(e.target.value);
-                    setKeySaved(false);
-                    setKeyError(null);
-                  },
-                  placeholder: "sk-…",
-                  className: "font-mono text-xs pr-10",
-                  autoComplete: "off",
-                  spellCheck: false,
-                  "data-ocid": "settings.openai_key.input"
+                  readOnly: true,
+                  value: token,
+                  className: "font-mono text-xs",
+                  "aria-label": "API token",
+                  "data-ocid": "settings.api_token.input"
                 }
               ),
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 Button,
                 {
                   type: "button",
-                  variant: "ghost",
-                  size: "icon",
-                  className: "absolute right-1 top-1/2 -translate-y-1/2 size-7",
-                  onClick: () => setShowKey((s) => !s),
-                  "aria-label": showKey ? "Hide API key" : "Show API key",
-                  "data-ocid": "settings.openai_key.toggle_visibility_button",
-                  children: showKey ? /* @__PURE__ */ jsxRuntimeExports.jsx(EyeOff, { className: "size-4" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Eye, { className: "size-4" })
+                  onClick: handleCopy,
+                  variant: "secondary",
+                  "data-ocid": "settings.api_token.copy_button",
+                  children: copied ? "Copied" : "Copy"
                 }
               )
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Button,
-              {
-                type: "button",
-                onClick: handleSaveKey,
-                disabled: apiKey.trim().length === 0,
-                "data-ocid": "settings.openai_key.save_button",
-                children: keySaved ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "size-4" }),
-                  " Saved"
-                ] }) : "Save"
-              }
-            ),
-            hasStoredKey && /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Button,
-              {
-                type: "button",
-                variant: "secondary",
-                onClick: handleClearKey,
-                "data-ocid": "settings.openai_key.clear_button",
-                children: "Clear"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
-            "Don't have one?",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "a",
-              {
-                href: OPENAI_KEY_URL,
-                target: "_blank",
-                rel: "noreferrer noopener",
-                className: "inline-flex items-center gap-1 text-primary hover:underline",
-                children: [
-                  "Create a key at OpenAI",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { className: "size-3" })
-                ]
-              }
-            ),
-            ". The free tier is enough for occasional use."
-          ] })
-        ] }),
-        keyError && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive", role: "alert", children: keyError }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: "Routing status:" }),
-          hasStoredKey ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-emerald-500", children: "Key configured" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-amber-500", children: "No key — voice routing unavailable" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Copy this token now. For security, it is only shown once after generation." })
+          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2", children: hasToken ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Button,
+            {
+              type: "button",
+              onClick: handleRegenerate,
+              disabled: regenerate.isPending,
+              "data-ocid": "settings.api_token.regenerate_button",
+              children: regenerate.isPending ? "Regenerating…" : "Regenerate token"
+            }
+          ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Button,
+            {
+              type: "button",
+              onClick: handleGenerate,
+              disabled: generate.isPending,
+              "data-ocid": "settings.api_token.generate_button",
+              children: generate.isPending ? "Generating…" : "Generate token"
+            }
+          ) }),
+          (generate.isError || regenerate.isError) && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive", children: "Failed to issue token. Please try again." })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { "data-ocid": "settings.extension.card", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardTitle, { children: "Chrome Extension" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(CardDescription, { children: "Sign in with the same Internet Identity on each computer. Open Journal and choose Link this device once per Chrome profile. Keep the site open to sync saved trades, notes, tags and screenshots." })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-5 text-sm", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Optional chart capture" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("ul", { className: "list-disc space-y-1 pl-5 text-muted-foreground", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "A screenshot of your TradingView chart at the moment you log the trade." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "The ticker symbol shown on the chart." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "The trade direction, read from your buy or sell action (long or short)." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "The entry price and exit price of the trade." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "The position size in shares or contracts." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "The realized profit or loss for the trade." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "Your post-trade reflection notes, if you add any." })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "py-extra", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { children: "Voice notes and routing" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { "data-ocid": "settings.openai_key.card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(CardHeader, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(CardTitle, { className: "flex items-center gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { className: "size-4 text-muted-foreground" }),
+            "OpenAI API Key"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(CardDescription, { children: [
+            "Powers the universal mic's voice-to-field routing. Your spoken trade notes are transcribed with",
+            " ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "font-mono", children: "whisper-1" }),
+            " and routed to",
+            " ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "font-mono", children: VOICE_ROUTING_MODEL }),
+            " to extract trade-form fields. Use a free or low-cost OpenAI key. The key is stored only in this browser and never sent anywhere except OpenAI."
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "How chart capture works" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-muted-foreground", children: [
-            "When you trigger the extension on a TradingView chart, it gathers the details above, opens this Caffeine app, and hands the capture to the app using your API token. Profit Yellow creates a",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-foreground", children: "draft trade" }),
-            " ",
-            "pre-filled with the symbol, direction, prices, size, realized P&L, and reflection notes. The draft is yours to review and edit before it becomes a permanent journal entry — nothing is committed until you save it."
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "label",
+              {
+                htmlFor: "openai-api-key",
+                className: "text-xs uppercase tracking-wide text-muted-foreground",
+                children: "API key"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  Input,
+                  {
+                    id: "openai-api-key",
+                    type: showKey ? "text" : "password",
+                    value: apiKey,
+                    onChange: (e) => {
+                      setApiKey(e.target.value);
+                      setKeySaved(false);
+                      setKeyError(null);
+                    },
+                    placeholder: "sk-…",
+                    className: "font-mono text-xs pr-10",
+                    autoComplete: "off",
+                    spellCheck: false,
+                    "data-ocid": "settings.openai_key.input"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  Button,
+                  {
+                    type: "button",
+                    variant: "ghost",
+                    size: "icon",
+                    className: "absolute right-1 top-1/2 -translate-y-1/2 size-7",
+                    onClick: () => setShowKey((s) => !s),
+                    "aria-label": showKey ? "Hide API key" : "Show API key",
+                    "data-ocid": "settings.openai_key.toggle_visibility_button",
+                    children: showKey ? /* @__PURE__ */ jsxRuntimeExports.jsx(EyeOff, { className: "size-4" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Eye, { className: "size-4" })
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Button,
+                {
+                  type: "button",
+                  onClick: handleSaveKey,
+                  disabled: apiKey.trim().length === 0,
+                  "data-ocid": "settings.openai_key.save_button",
+                  children: keySaved ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "size-4" }),
+                    " Saved"
+                  ] }) : "Save"
+                }
+              ),
+              hasStoredKey && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Button,
+                {
+                  type: "button",
+                  variant: "secondary",
+                  onClick: handleClearKey,
+                  "data-ocid": "settings.openai_key.clear_button",
+                  children: "Clear"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
+              "Don't have one?",
+              " ",
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "a",
+                {
+                  href: OPENAI_KEY_URL,
+                  target: "_blank",
+                  rel: "noreferrer noopener",
+                  className: "inline-flex items-center gap-1 text-primary hover:underline",
+                  children: [
+                    "Create a key at OpenAI",
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { className: "size-3" })
+                  ]
+                }
+              ),
+              ". The free tier is enough for occasional use."
+            ] })
+          ] }),
+          keyError && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive", role: "alert", children: keyError }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: "Routing status:" }),
+            hasStoredKey ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-emerald-500", children: "Key configured" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-amber-500", children: "No key — voice routing unavailable" })
           ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2 rounded-md border border-border/60 bg-muted/30 p-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Journal sync" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground", children: "Use the full Profit Yellow extension on Windows and macOS. Synced records appear in the Profit Yellow sync section of Journal. The API token below is only for optional chart capture." })
-        ] }),
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "py-extra", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { children: "Chart capture connection" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { "data-ocid": "settings.extension.card", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-5 pt-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Caffeine app URL" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -55951,19 +58324,10 @@ function Settings() {
           )
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Import method" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-xs", children: "Extension bridge to logged-in app" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Authentication" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs", children: `Paste the API token into the extension.
-The extension passes it to the Caffeine app bridge.` })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs uppercase tracking-wide text-muted-foreground", children: "Token format" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "An opaque, URL-safe string issued by the backend. Treat it as a password. Regenerating the token invalidates the previous one immediately." })
         ] })
-      ] })
+      ] }) })
     ] })
   ] });
 }
@@ -55980,7 +58344,7 @@ function AnnotationCanvas({ imageUrl, onSave }) {
   const canvasRef = reactExports.useRef(null);
   const imgRef = reactExports.useRef(null);
   const [tool, setTool] = reactExports.useState("pen");
-  const [color, setColor] = reactExports.useState(COLORS[0]);
+  const [color2, setColor] = reactExports.useState(COLORS[0]);
   const [width, setWidth] = reactExports.useState(3);
   const [strokes, setStrokes] = reactExports.useState([]);
   const [drawing, setDrawing] = reactExports.useState(false);
@@ -56085,7 +58449,7 @@ function AnnotationCanvas({ imageUrl, onSave }) {
       return;
     }
     setDrawing(true);
-    setCurrent({ tool, color, width, points: [pos(e)] });
+    setCurrent({ tool, color: color2, width, points: [pos(e)] });
   }
   function onMove(e) {
     if (!drawing || !current) return;
@@ -56108,7 +58472,7 @@ function AnnotationCanvas({ imageUrl, onSave }) {
         ...s,
         {
           tool: "text",
-          color,
+          color: color2,
           width,
           points: [{ x: textEdit.x, y: textEdit.y }],
           text: value
@@ -56174,7 +58538,7 @@ function AnnotationCanvas({ imageUrl, onSave }) {
           {
             type: "button",
             onClick: () => setColor(c2),
-            className: `h-6 w-6 rounded-full border-2 ${color === c2 ? "border-foreground" : "border-transparent"}`,
+            className: `h-6 w-6 rounded-full border-2 ${color2 === c2 ? "border-foreground" : "border-transparent"}`,
             style: { background: c2 },
             "aria-label": `Color ${c2}`
           },
@@ -56230,7 +58594,7 @@ function AnnotationCanvas({ imageUrl, onSave }) {
             style: {
               left: `${textEdit.x / (((_a2 = canvasRef.current) == null ? void 0 : _a2.width) ?? 1) * 100}%`,
               top: `${textEdit.y / (((_b2 = canvasRef.current) == null ? void 0 : _b2.height) ?? 1) * 100}%`,
-              color,
+              color: color2,
               minWidth: "8rem"
             }
           }
@@ -57877,252 +60241,6 @@ const router = createRouter({
   routeTree,
   defaultPreload: "intent"
 });
-function cleanText(value) {
-  return typeof value === "string" && value.trim() ? value.trim() : void 0;
-}
-function cleanNumber(value) {
-  return typeof value === "number" && Number.isFinite(value) ? value : void 0;
-}
-function cleanFiniteMs(value) {
-  return typeof value === "number" && Number.isFinite(value) ? value : void 0;
-}
-function rawOption(value) {
-  return value === void 0 ? [] : [value];
-}
-function rawDirectionFor(value) {
-  if (value === "long") return [{ long: null }];
-  if (value === "short") return [{ short: null }];
-  return [];
-}
-function extensionFromContentType(contentType) {
-  if (contentType === "image/jpeg") return "jpg";
-  if (contentType === "image/gif") return "gif";
-  if (contentType === "audio/webm") return "webm";
-  if (contentType === "audio/mp4") return "m4a";
-  if (contentType.startsWith("audio/")) return "webm";
-  return "png";
-}
-function ExtensionCaptureBridge() {
-  const { actor } = useActor(createActor);
-  const { identity } = useInternetIdentity();
-  const queryClient2 = useQueryClient();
-  const [pendingCapture, setPendingCapture] = reactExports.useState(null);
-  const pendingSinceRef = reactExports.useRef(0);
-  const legacyCapture = reactExports.useRef(false);
-  const inFlightCaptureIdsRef = reactExports.useRef(/* @__PURE__ */ new Set());
-  const processedCaptureIdsRef = reactExports.useRef(/* @__PURE__ */ new Set());
-  const reportResult = reactExports.useCallback((result) => {
-    window.postMessage(
-      {
-        source: legacyCapture.current ? "quantum-caffeine-app" : "profit-yellow-caffeine-app",
-        type: legacyCapture.current ? "QUANTUM_EXTENSION_CAPTURE_RESULT" : "PROFIT_YELLOW_EXTENSION_CAPTURE_RESULT",
-        result
-      },
-      window.location.origin
-    );
-  }, []);
-  const uploadDataUrl = reactExports.useCallback(
-    async (dataUrl, fallbackContentType, filenamePrefix) => {
-      if (!dataUrl) return "";
-      if (!dataUrl.startsWith("data:")) return dataUrl;
-      const blob = await fetch(dataUrl).then((response) => response.blob());
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const contentType = blob.type || fallbackContentType;
-      const config = await loadConfig();
-      const agent = identity ? HttpAgent.createSync({ identity }) : HttpAgent.createSync({});
-      const client2 = new StorageClient(
-        config.bucket_name,
-        config.storage_gateway_url,
-        config.backend_canister_id,
-        config.project_id,
-        agent
-      );
-      const key = await client2.putFile(
-        bytes,
-        void 0,
-        contentType,
-        `${filenamePrefix}-${Date.now()}.${extensionFromContentType(contentType)}`
-      );
-      return key.hash;
-    },
-    [identity]
-  );
-  const rawActor = actor ? actor.actor ?? null : null;
-  const importCapture = reactExports.useCallback(
-    async (capture) => {
-      if (!actor || !rawActor) return false;
-      const captureId = cleanText(capture.captureId);
-      const deliveryId = cleanText(capture.deliveryId);
-      const expiresAtMs = cleanFiniteMs(capture.expiresAtMs);
-      if (expiresAtMs && Date.now() > expiresAtMs) {
-        reportResult({
-          ok: false,
-          captureId,
-          deliveryId,
-          error: "This extension capture expired before Caffeine imported it. Send it again."
-        });
-        return true;
-      }
-      if (captureId && processedCaptureIdsRef.current.has(captureId)) {
-        reportResult({
-          ok: true,
-          duplicate: true,
-          captureId,
-          deliveryId
-        });
-        return true;
-      }
-      if (captureId && inFlightCaptureIdsRef.current.has(captureId)) {
-        return false;
-      }
-      if (!capture.token) {
-        ue.error("Extension capture missing API token");
-        reportResult({
-          ok: false,
-          error: "Extension capture missing API token."
-        });
-        return true;
-      }
-      try {
-        if (captureId) inFlightCaptureIdsRef.current.add(captureId);
-        const notes = [
-          cleanText(capture.outcomeNotes) ?? cleanText(capture.reflectionNotes),
-          cleanText(capture.transcript) ? `Transcript:
-${cleanText(capture.transcript)}` : void 0,
-          cleanText(capture.bucket) ? `Bucket: ${cleanText(capture.bucket)}` : void 0,
-          captureId ? `Extension capture: ${captureId}` : void 0,
-          [
-            cleanText(capture.direction) ? `Direction: ${cleanText(capture.direction)}` : void 0,
-            cleanNumber(capture.entryPrice) !== void 0 ? `Entry: ${cleanNumber(capture.entryPrice)}` : void 0,
-            cleanNumber(capture.exitPrice) !== void 0 ? `Exit: ${cleanNumber(capture.exitPrice)}` : void 0,
-            cleanNumber(capture.size) !== void 0 || cleanNumber(capture.positionSize) !== void 0 ? `Size: ${cleanNumber(capture.size) ?? cleanNumber(capture.positionSize)}` : void 0,
-            cleanNumber(capture.realizedPnl) !== void 0 ? `P/L: ${cleanNumber(capture.realizedPnl)}` : void 0
-          ].filter(Boolean).join(" | ") || void 0
-        ].filter(Boolean);
-        const mediaStorageKey = await uploadDataUrl(
-          capture.mediaStorageKey || capture.screenshotDataUrl,
-          "image/png",
-          `extension-screenshot-${captureId || "capture"}`
-        );
-        const result = await rawActor.receiveExtensionCapture({
-          token: capture.token,
-          symbol: rawOption(cleanText(capture.symbol)),
-          timeframe: rawOption(cleanText(capture.timeframe)),
-          price: rawOption(cleanNumber(capture.price)),
-          mediaStorageKey,
-          mediaType: { screenshot: null },
-          caption: rawOption(
-            cleanText(capture.caption) || cleanText(capture.bucket)
-          ),
-          direction: rawDirectionFor(capture.direction),
-          entryPrice: rawOption(cleanNumber(capture.entryPrice)),
-          exitPrice: rawOption(cleanNumber(capture.exitPrice)),
-          size: rawOption(
-            cleanNumber(capture.size) ?? cleanNumber(capture.positionSize)
-          ),
-          realizedPnl: rawOption(cleanNumber(capture.realizedPnl)),
-          outcomeNotes: rawOption(
-            notes.length > 0 ? notes.join("\n\n") : void 0
-          ),
-          targetTradeId: []
-        });
-        if (capture.audioDataUrl) {
-          const audioStorageKey = await uploadDataUrl(
-            capture.audioDataUrl,
-            cleanText(capture.audioMimeType) || "audio/webm",
-            `extension-audio-${captureId || "capture"}`
-          );
-          if (audioStorageKey) {
-            await rawActor.addAudioRecapToTrade(result.tradeId, {
-              audioStorageKey,
-              transcript: cleanText(capture.transcript) || "",
-              durationSecs: BigInt(
-                Math.max(
-                  0,
-                  Math.round(cleanNumber(capture.audioDurationSecs) || 0)
-                )
-              )
-            });
-          }
-        }
-        await queryClient2.invalidateQueries({ queryKey: ["trades"] });
-        if (result.tradeId) {
-          await queryClient2.invalidateQueries({
-            queryKey: ["media", result.tradeId.toString()]
-          });
-          await queryClient2.invalidateQueries({
-            queryKey: ["audioRecaps", result.tradeId.toString()]
-          });
-        }
-        if (captureId) processedCaptureIdsRef.current.add(captureId);
-        ue.success(`Extension draft created: trade ${result.tradeId}`);
-        reportResult({
-          ok: true,
-          captureId,
-          deliveryId,
-          tradeId: result.tradeId.toString(),
-          mediaId: result.mediaId.toString(),
-          wasDraftCreated: result.wasDraftCreated
-        });
-      } catch (error) {
-        const message2 = error instanceof Error ? error.message : "Unknown import error";
-        ue.error(`Extension import failed: ${message2}`);
-        reportResult({
-          ok: false,
-          captureId,
-          deliveryId,
-          error: message2
-        });
-      } finally {
-        if (captureId) inFlightCaptureIdsRef.current.delete(captureId);
-      }
-      return true;
-    },
-    [actor, queryClient2, rawActor, reportResult, uploadDataUrl]
-  );
-  reactExports.useEffect(() => {
-    async function handleMessage(event) {
-      var _a2, _b2, _c2, _d2;
-      if (event.source !== window || event.origin !== window.location.origin) return;
-      const legacy = ((_a2 = event.data) == null ? void 0 : _a2.source) === "quantum-extension" && ((_b2 = event.data) == null ? void 0 : _b2.type) === "QUANTUM_EXTENSION_CAPTURE";
-      if (!legacy && (((_c2 = event.data) == null ? void 0 : _c2.source) !== "profit-yellow-extension" || ((_d2 = event.data) == null ? void 0 : _d2.type) !== "PROFIT_YELLOW_EXTENSION_CAPTURE")) return;
-      legacyCapture.current = legacy;
-      const capture = event.data.capture || {};
-      pendingSinceRef.current = Date.now();
-      setPendingCapture(capture);
-      ue("Extension capture received. Waiting for Caffeine backend...");
-    }
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, []);
-  reactExports.useEffect(() => {
-    if (!pendingCapture) return;
-    let cancelled = false;
-    const captureToImport = pendingCapture;
-    async function tryImport() {
-      const imported = await importCapture(captureToImport);
-      if (cancelled) return;
-      if (imported) {
-        setPendingCapture(null);
-        return;
-      }
-      if (Date.now() - pendingSinceRef.current > 45e3) {
-        reportResult({
-          ok: false,
-          error: "Caffeine backend was not ready after 45 seconds. Confirm you are signed in, then click Send to Caffeine again."
-        });
-        setPendingCapture(null);
-      }
-    }
-    tryImport();
-    const interval = window.setInterval(tryImport, 1500);
-    return () => {
-      cancelled = true;
-      window.clearInterval(interval);
-    };
-  }, [importCapture, pendingCapture, reportResult]);
-  return null;
-}
 function App() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(JournalSync, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(ExtensionCaptureBridge, {}),
@@ -58132,10 +60250,14 @@ function App() {
 BigInt.prototype.toJSON = function() {
   return this.toString();
 };
-for (const [oldKey, newKey] of [["quantumJournalBins", "profitYellowJournalBins"], ["quantum.openaiApiKey", "profitYellow.openaiApiKey"]]) {
+for (const [oldKey, newKey] of [
+  ["quantumJournalBins", "profitYellowJournalBins"],
+  ["quantum.openaiApiKey", "profitYellow.openaiApiKey"]
+]) {
   const saved = localStorage.getItem(oldKey);
   if (saved !== null) {
-    if (localStorage.getItem(newKey) === null) localStorage.setItem(newKey, saved);
+    if (localStorage.getItem(newKey) === null)
+      localStorage.setItem(newKey, saved);
     localStorage.removeItem(oldKey);
   }
 }

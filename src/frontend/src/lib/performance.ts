@@ -23,6 +23,7 @@ export type Trade = {
   mfe?: number;
 };
 const points: Record<string, number> = {
+  MGC: 10,
   MNQ: 2,
   NQ: 20,
   MES: 5,
@@ -186,7 +187,7 @@ function matchTrades(days: Session[]) {
         .split(":")
         .pop()
         ?.match(
-          /^(MNQ|NQ|MES|ES|MYM|YM|M2K|RTY)(?:[FGHJKMNQUVXZ]\d{1,4}|1!)?$/,
+          /^(MGC|MNQ|NQ|MES|ES|MYM|YM|M2K|RTY)(?:[FGHJKMNQUVXZ]\d{1,4}|1!)?$/,
         )?.[1];
       const time = Date.parse(`${stamp.replace("T", " ")} GMT`);
       if (
