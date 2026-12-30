@@ -35719,6 +35719,7 @@ function JournalSync({ children }) {
     let loading = false;
     let queued = false;
     let heartbeat = Date.now();
+    let transferring = false;
     let cloud;
     const connect = () => {
       cloud ?? (cloud = journalFiles(identity));
@@ -35782,6 +35783,7 @@ function JournalSync({ children }) {
       if (!m2 || m2.owner && m2.owner !== owner) return;
       if (m2.type === "status") {
         heartbeat = Date.now();
+        transferring = false;
         update({
           status: typeof m2.state === "string" && m2.state.length <= 84 && !/reject|error|request id|canister|principal/i.test(m2.state) ? m2.state : "Extension sync paused",
           exportOnly: m2.direction === "export",
@@ -35789,6 +35791,10 @@ function JournalSync({ children }) {
         });
         if (m2.state === "Synced") void refresh();
       } else if (m2.type === "call" && m2.owner === owner) {
+        heartbeat = Date.now();
+        transferring = true;
+        if (["chunk", "commit"].includes(m2.op))
+          update({ status: "Syncing journal files…" });
         try {
           const value = await fileRequest(await connect(), m2.op, m2.args);
           send({ type: "reply", id: m2.id, value });
@@ -35799,9 +35805,9 @@ function JournalSync({ children }) {
     }
     window.addEventListener("message", receive);
     function poll() {
-      if (Date.now() - heartbeat > 3e4)
+      if (Date.now() - heartbeat > (transferring ? 65e3 : 3e4))
         update({
-          status: "Extension offline",
+          status: transferring ? "Transfer stalled · Retrying" : "No response from PY · Showing saved data",
           lastSync: void 0
         });
       send({ type: "sync", owner });
@@ -35822,9 +35828,9 @@ function JournalSync({ children }) {
     const notice = setTimeout(() => {
       if (active)
         setView(
-          (v2) => v2.status === "Checking extension connection" ? {
+          (v2) => v2.status === "Checking extension connection" && !transferring ? {
             ...v2,
-            status: "Extension offline"
+            status: "No response from PY · Showing saved data"
           } : v2
         );
     }, 15e3);
