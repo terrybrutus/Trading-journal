@@ -106,6 +106,8 @@ export type Snapshot = {
   trades: [string, Record<string, Row> | Row[]][];
 };
 export type Row = {
+  executionIds?: string[];
+  commission?: number;
   samples?: Sample[];
   kind?: string;
   timeSource?: string;
@@ -143,11 +145,26 @@ export function renderEntries(snapshots: Snapshot[]) {
         if (r && (r.key || r.id)) {
           const id = JSON.stringify([account, r.key ?? r.id]);
           const old = records.get(id)?.row;
+          // A second device may still have the rounded TradingView order.
+          // Preserve the weighted Tradovate fills regardless of arrival order.
+          const keepFills =
+            account.startsWith("py-tradovate-records/") &&
+            old?.kind === "order" && r.kind === "order" &&
+            old.symbol === r.symbol && old.side === r.side && old.qty === r.qty &&
+            Array.isArray(old.executionIds) && old.executionIds.length > 0 &&
+            Number.isFinite(old.price) && !r.executionIds?.length;
           records.set(id, {
             account: account.slice(account.indexOf("/") + 1),
             row: {
               ...old,
               ...r,
+              ...(keepFills ? {
+                price: old.price,
+                executionIds: old.executionIds,
+                commission: old.commission,
+                time: old.time,
+                timeSource: old.timeSource,
+              } : {}),
               samples: [
                 ...(old?.samples ?? []),
                 ...(Array.isArray(s.excursions?.[id]) ? s.excursions[id] : []),
