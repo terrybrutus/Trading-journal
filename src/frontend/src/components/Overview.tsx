@@ -3,6 +3,7 @@ import { captureStatus } from "../lib/captureStatus";
 import { performanceFor } from "../lib/performance";
 import { restoreNotes } from "../lib/restoreNotes";
 import { type Session, combined, sessions } from "../lib/sessions";
+import { ChallengeReader } from "./ChallengeReader";
 import { JournalReviews } from "./JournalReviews";
 import { useJournal } from "./JournalSync";
 import { Performance } from "./Performance";
@@ -635,6 +636,13 @@ export function SyncedJournal({
       )}
       {account ? (
         <div className="py-stack" key={all ? selected : account.name}>
+          {!all && /^Tradovate\/LTE\d{6,}$/.test(account.name) && v.files && (
+            <ChallengeReader
+              key={v.owner + account.name}
+              name={account.name}
+              days={days}
+            />
+          )}
           {capture && (
             <aside className="py-warning" aria-live="polite">
               <strong>{capture}</strong>
