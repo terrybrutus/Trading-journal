@@ -11,6 +11,7 @@ export type Session = {
   closed?: number;
   openedTrades?: number;
   sessionFlat?: boolean;
+  verifiedCash?: { pnl: number; orders: Row[] };
   reported?: number;
   reportedTime?: number;
   brokerTime?: number;
@@ -139,6 +140,26 @@ export function sessions(snapshots: Snapshot[]) {
       }
     }
   }
+  for (const s of snapshots) {
+    for (const [key, f] of Object.entries(s.fields)) {
+      const [path, date] = JSON.parse(key);
+      if (
+        typeof path !== "string" ||
+        !/^py-challenge-cash\/LTE\d+$/.test(path) ||
+        typeof f.value !== "number"
+      )
+        continue;
+      const account = path.split("/")[1];
+      const rows = s.trades.find(
+        ([p]) => p === `py-tradovate-records/${account}`,
+      )?.[1];
+      if (Array.isArray(rows) && rows.length)
+        get(`Tradovate/${account}`, date).verifiedCash = {
+          pnl: f.value,
+          orders: rows,
+        };
+    }
+  }
   for (const [uid, r] of images) if (!r.deleted) note(r.entry).images.push(uid);
   for (const [id, { account, row }] of records) {
     const path = JSON.parse(id)[0];
@@ -237,6 +258,24 @@ export function sessions(snapshots: Snapshot[]) {
           d.pnl = d.broker;
           d.source = "Broker";
         }
+      }
+      const cash = d.verifiedCash;
+      if (
+        cash &&
+        orders.length === cash.orders.length &&
+        cash.orders.every((r) =>
+          orders.some(
+            ({ row }) =>
+              row.key === r.key &&
+              row.qty === r.qty &&
+              row.symbol === r.symbol &&
+              row.side === r.side &&
+              Math.abs((row.price ?? 0) - (r.price ?? 0)) < 0.000001,
+          ),
+        )
+      ) {
+        d.pnl = cash.pnl;
+        d.source = "Challenge cash history";
       }
     }
   }
