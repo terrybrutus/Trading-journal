@@ -158,6 +158,8 @@ export function JournalSync({ children }: { children: ReactNode }) {
     }
     window.addEventListener("py-review-refresh", refresh);
     window.addEventListener("focus", resume);
+    window.addEventListener("online", resume);
+    window.addEventListener("pageshow", resume);
     document.addEventListener("visibilitychange", resume);
     poll();
     void refresh();
@@ -182,6 +184,8 @@ export function JournalSync({ children }: { children: ReactNode }) {
       window.removeEventListener("message", receive);
       window.removeEventListener("py-review-refresh", refresh);
       window.removeEventListener("focus", resume);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("pageshow", resume);
       document.removeEventListener("visibilitychange", resume);
     };
   }, [identity, owner]);
