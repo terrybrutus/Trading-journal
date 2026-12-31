@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { captureStatus } from "../lib/captureStatus";
 import { performanceFor } from "../lib/performance";
 import { restoreNotes } from "../lib/restoreNotes";
 import { type Session, combined, sessions } from "../lib/sessions";
@@ -140,7 +141,7 @@ function Metrics({ days, futures }: { days: Session[]; futures: boolean }) {
     <>
       <div className="py-metrics">
         <div>
-          <span>Latest P&L</span>
+          <span>Latest saved P&L</span>
           <strong className={tone(latest?.pnl)}>{money(latest?.pnl)}</strong>
           <small>{latest ? dateLabel(latest.date) : "Awaiting P&L"}</small>
         </div>
@@ -189,8 +190,8 @@ function SyncTime({ at }: { at: number }) {
   const seconds = Math.max(0, Math.floor((now - at) / 1000));
   return (
     <span title={new Date(at).toLocaleString()}>
-      Synced · {seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m`}{" "}
-      ago
+      Files synced ·{" "}
+      {seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m`} ago
     </span>
   );
 }
@@ -529,6 +530,8 @@ export function SyncedJournal({
     setQuery("");
   }
   const journal = mode === "journal";
+  const capture =
+    account?.name.startsWith("Tradovate/") && !all ? captureStatus(days) : null;
   const q = query.toLowerCase().trim();
   const match = days.filter(
     (d) =>
@@ -632,6 +635,15 @@ export function SyncedJournal({
       )}
       {account ? (
         <div className="py-stack" key={all ? selected : account.name}>
+          {capture && (
+            <aside className="py-warning" aria-live="polite">
+              <strong>{capture}</strong>
+              <div>
+                Saved history only. For missing fills, open Filled Orders with
+                PY on desktop and keep the linked journal open.
+              </div>
+            </aside>
+          )}
           {mode === "dashboard" && (
             <>
               {!all && (
